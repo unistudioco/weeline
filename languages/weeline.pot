@@ -1,0 +1,2992 @@
+# Copyright (C) 2026 UniStudio
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Weeline – Timeline Animations & Scroll Effects for Elementor 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/weeline/\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-16T00:44:29+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: weeline\n"
+
+#. Plugin Name of the plugin
+#: weeline.php
+msgid "Weeline – Timeline Animations & Scroll Effects for Elementor"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: weeline.php
+msgid "https://weeline.unistudio.co/"
+msgstr ""
+
+#. Description of the plugin
+#: weeline.php
+msgid "Timeline, entrance, hover and scroll animation for Elementor, in a visual motion panel."
+msgstr ""
+
+#. Author of the plugin
+#: weeline.php
+msgid "UniStudio"
+msgstr ""
+
+#. Author URI of the plugin
+#: weeline.php
+msgid "https://unistudio.co"
+msgstr ""
+
+#: src/Admin/Menu.php:53
+#: src/Admin/SettingsPage.php:92
+#: src/Admin/SettingsPage.php:271
+msgid "Weeline settings"
+msgstr ""
+
+#: src/Admin/Menu.php:54
+#: src/Elementor/Module.php:132
+#: src/Elementor/Widgets/Registrar.php:44
+#: assets/src/js/admin/view.js:59
+#: assets/src/js/editor/panel.js:682
+#: assets/src/js/spec/index.js:216
+msgid "Weeline"
+msgstr ""
+
+#: src/Admin/ProLink.php:76
+#: src/Admin/SettingsPage.php:93
+msgid "Settings"
+msgstr ""
+
+#: src/Admin/ProLink.php:85
+#: assets/src/js/admin/view.js:42
+#: assets/src/js/editor/panel.js:163
+#: assets/src/js/editor/ui.js:163
+msgid "Get Pro"
+msgstr ""
+
+#. translators: Accessibility text after a link that opens in a new browser tab.
+#: src/Admin/ProLink.php:87
+#: assets/src/js/admin/view.js:42
+msgid "(opens in a new tab)"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:267
+#: src/Rest/SettingsController.php:82
+msgid "Only an administrator can change Weeline’s settings."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:274
+msgid "Weeline’s settings need JavaScript."
+msgstr ""
+
+#: src/Elementor/Atomic/Module.php:169
+msgid "Weeline Motion"
+msgstr ""
+
+#: src/Elementor/Atomic/Module.php:174
+msgid "Entrance, hover, loop and scroll motion for this element, in the Motion panel (⌥M)."
+msgstr ""
+
+#: src/Elementor/Atomic/Module.php:175
+msgid "Edit motion"
+msgstr ""
+
+#: src/Elementor/Draw.php:166
+#: assets/src/js/editor/dock/draw-part.js:37
+#: assets/src/js/editor/effects.js:188
+msgid "SVG Draw"
+msgstr ""
+
+#: src/Elementor/Draw.php:171
+msgid "Draw the outlines of an inline SVG in or out, on page load or when it scrolls into view."
+msgstr ""
+
+#: src/Elementor/Draw.php:178
+#: src/Elementor/Widgets/AnimatedText.php:434
+#: src/Elementor/Widgets/AnimatedText.php:688
+msgid "Start"
+msgstr ""
+
+#: src/Elementor/Draw.php:182
+msgid "When in view"
+msgstr ""
+
+#: src/Elementor/Draw.php:183
+msgid "On page load"
+msgstr ""
+
+#: src/Elementor/Draw.php:192
+#: src/Elementor/InteractionTab.php:213
+#: src/Elementor/ScrollEffects.php:129
+#: src/Elementor/Widgets/AnimatedText.php:573
+msgid "Direction"
+msgstr ""
+
+#: src/Elementor/Draw.php:196
+msgid "Draw in"
+msgstr ""
+
+#: src/Elementor/Draw.php:197
+msgid "Draw out"
+msgstr ""
+
+#: src/Elementor/Draw.php:198
+msgid "In-out (draws in, then out)"
+msgstr ""
+
+#: src/Elementor/Draw.php:207
+msgid "Draw Duration (s)"
+msgstr ""
+
+#: src/Elementor/Draw.php:220
+msgid "Draw Delay (s)"
+msgstr ""
+
+#: src/Elementor/Draw.php:233
+msgid "Draw Easing"
+msgstr ""
+
+#: src/Elementor/Draw.php:244
+msgid "Stagger Paths (s)"
+msgstr ""
+
+#: src/Elementor/Draw.php:250
+msgid "Seconds between one path and the next. 0 draws them all together."
+msgstr ""
+
+#: src/Elementor/Draw.php:258
+msgid "Fill"
+msgstr ""
+
+#: src/Elementor/Draw.php:262
+msgid "Stroke only"
+msgstr ""
+
+#: src/Elementor/Draw.php:263
+msgid "Fade the fill in after drawing"
+msgstr ""
+
+#: src/Elementor/Draw.php:265
+msgid "Only shapes with a stroke are drawn; fill-only artwork has no outline to draw."
+msgstr ""
+
+#: src/Elementor/Draw.php:273
+msgid "Play Once"
+msgstr ""
+
+#: src/Elementor/Draw.php:277
+msgid "Off draws it again every time it enters the screen."
+msgstr ""
+
+#: src/Elementor/Draw.php:290
+#: src/Elementor/EntranceTab.php:406
+#: assets/src/js/editor/effects.js:86
+#: assets/src/js/editor/effects.js:196
+#: assets/src/js/editor/fields.js:50
+#: assets/src/js/editor/fields.js:299
+#: assets/src/js/editor/ui.js:158
+msgid "Repeat"
+msgstr ""
+
+#: src/Elementor/Draw.php:296
+#: src/Elementor/EntranceTab.php:172
+#: assets/src/js/editor/fields.js:262
+#: assets/src/js/editor/ui.js:98
+msgid "Off"
+msgstr ""
+
+#: src/Elementor/Draw.php:300
+#: src/Elementor/EntranceTab.php:569
+#: src/Elementor/Widgets/AnimatedText.php:649
+#: assets/src/js/editor/conflicts.js:80
+#: assets/src/js/editor/effects.js:42
+#: assets/src/js/editor/effects.js:96
+#: assets/src/js/editor/effects.js:100
+#: assets/src/js/editor/presets.js:17
+#: assets/src/js/editor/ui.js:99
+msgid "Loop"
+msgstr ""
+
+#: src/Elementor/Draw.php:304
+#: src/Elementor/EntranceTab.php:496
+#: assets/src/js/editor/ui.js:100
+msgid "Alternate"
+msgstr ""
+
+#: src/Elementor/Draw.php:308
+msgid "Loop draws it again from the start each round; Alternate draws it back the way it came. Inside a Timeline, the Timeline's Repeat decides."
+msgstr ""
+
+#: src/Elementor/Draw.php:316
+msgid "Hold (s)"
+msgstr ""
+
+#: src/Elementor/Draw.php:322
+msgid "How long it stays drawn each round."
+msgstr ""
+
+#: src/Elementor/Draw.php:330
+msgid "Rest (s)"
+msgstr ""
+
+#: src/Elementor/Draw.php:336
+msgid "The wait before the next round starts."
+msgstr ""
+
+#: src/Elementor/Draw.php:344
+msgid "Starts Drawn"
+msgstr ""
+
+#: src/Elementor/Draw.php:348
+msgid "Show it whole first, then start the rounds after the Hold: a logo that rests and animates now and then."
+msgstr ""
+
+#: src/Elementor/Draw.php:356
+#: src/Elementor/EntranceTab.php:248
+#: src/Elementor/InteractionTab.php:162
+msgid "Target Selector"
+msgstr ""
+
+#: src/Elementor/Draw.php:360
+msgid "CSS selector for the shapes inside this element. Empty draws every shape in it."
+msgstr ""
+
+#: src/Elementor/Draw.php:370
+msgid "Only an inline SVG can be drawn. An SVG loaded as an image (the Image widget, a background) is not touched. Use the Icon widget with Upload SVG, or paste the SVG code into an HTML widget."
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:211
+#: assets/src/js/editor/color.js:72
+msgid "Custom"
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:214
+msgid "Customize an effect: tune where it comes from — distance, scale, rotation, blur and clip — beyond the presets."
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:218
+msgid "Leave"
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:221
+msgid "Animation Out: play an effect as the element leaves, with its own duration, delay and easing."
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:225
+msgid "Motion Path"
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:228
+msgid "Send an element along a path, in step with the timeline or the scroll."
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:232
+msgid "Morph"
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:235
+msgid "Morph one shape into another, point by point."
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:239
+msgid "Keyframes"
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:242
+msgid "Move an element through keyframes on the Timeline, with a track per property and curves you draw."
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:246
+msgid "Cursor Effects"
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:249
+msgid "Change the cursor over this element, or show a label or media preview that follows it."
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:253
+msgid "Scroll Keyframes"
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:256
+msgid "Animate any property across the scroll with keyframes and curves, scrubbed by the scrollbar."
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:260
+msgid "Scroll Draw"
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:263
+msgid "Draw an SVG outline as the page scrolls, stroke by stroke."
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:267
+msgid "Scroll Pin"
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:270
+msgid "Pin an element while the page scrolls and play scenes over the pinned stretch."
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:274
+msgid "Horizontal Track"
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:277
+msgid "Pin a container and slide its row sideways while the page scrolls down."
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:281
+msgid "Text on Scroll"
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:284
+msgid "Each word of a heading or paragraph reaches its colour as you scroll past it."
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:288
+msgid "Image Distortion"
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:291
+msgid "Distort an image with the speed of the scroll, and let it settle when the page stops."
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:295
+msgid "Page Background"
+msgstr ""
+
+#: src/Elementor/EditorAssets.php:298
+msgid "Fade the page background to a colour while this container fills the screen, and back as it leaves."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:59
+#: src/Elementor/Module.php:143
+msgid "Entrance"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:79
+#: src/Elementor/InteractionTab.php:63
+#: src/Elementor/Widgets/AnimatedText.php:833
+#: assets/src/js/editor/ui.js:96
+msgid "None"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:80
+#: assets/src/js/editor/dock/glue.js:73
+msgid "Reveal"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:81
+msgid "Split Text"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:82
+msgid "Timeline (sequence children)"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:140
+#: src/Elementor/InteractionTab.php:91
+#: src/Elementor/Widgets/AnimatedText.php:142
+msgid "Effect"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:152
+msgid "Split By"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:156
+msgid "Words + Lines"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:157
+msgid "Words"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:158
+msgid "Lines"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:159
+msgid "Characters"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:168
+msgid "Mask Each"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:173
+#: src/Elementor/Widgets/AnimatedText.php:495
+msgid "Line"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:174
+#: src/Elementor/Widgets/AnimatedText.php:494
+msgid "Word"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:175
+msgid "Character"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:177
+msgid "Each piece slides out from behind its own edge, the classic editorial reveal. Pair it with Fade Up or Offset Y."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:195
+#: src/Elementor/InteractionTab.php:138
+msgid "Duration (s)"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:208
+#: src/Elementor/EntranceTab.php:506
+msgid "Delay (s)"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:222
+#: src/Elementor/InteractionTab.php:151
+#: src/Elementor/Widgets/AnimatedText.php:631
+#: assets/src/js/editor/dock/ease.js:89
+#: assets/src/js/editor/dock/ease.js:90
+#: assets/src/js/editor/dock/ease.js:121
+#: assets/src/js/editor/dock/ease.js:122
+#: assets/src/js/editor/fields.js:48
+#: assets/src/js/editor/views/ease.js:32
+msgid "Easing"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:225
+#: src/Elementor/InteractionTab.php:154
+#: assets/src/js/editor/dock/ease.js:35
+#: assets/src/js/editor/dock/rows.js:429
+msgid "Default"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:233
+#: src/Elementor/EntranceTab.php:728
+#: assets/src/js/editor/fields.js:44
+msgid "Plays"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:237
+#: src/Elementor/Widgets/AnimatedText.php:727
+#: assets/src/js/editor/fields.js:65
+#: assets/src/js/editor/fields.js:78
+msgid "Once"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:238
+msgid "Every time it enters"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:239
+msgid "And reverses when it leaves"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:252
+msgid "Animate a nested child instead of this element itself. Leave empty to animate this element (or, with Stagger on, its direct children)."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:264
+#: assets/src/js/editor/fields.js:45
+msgid "Stagger"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:267
+msgid "Reveal: animate the direct children (or every Target Selector match) one after another. Split Text: the pieces one after another."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:280
+msgid "Stagger (s)"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:295
+msgid "Sequence Position"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:299
+msgid "Only inside a Timeline parent — when this element starts, in seconds from the start of the Timeline. Leave empty to follow the one before."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:321
+msgid "Plays this element's children in order: give each child its own Reveal or Split Text; its Delay is the gap after the one before, or its Sequence Position decides when it starts (seconds from the start)."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:339
+msgid "Open Timeline Editor"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:362
+#: src/Elementor/Widgets/AnimatedText.php:682
+#: assets/src/js/editor/fields.js:28
+msgid "Trigger"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:366
+msgid "Autoplay: as the page opens. In View: as it comes on screen."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:375
+msgid "Plays from the start each time it comes into view, or its Tab, Accordion item, Swapper slide, Popup or Offcanvas opens, and pauses while it cannot be seen."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:388
+msgid "Replays"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:392
+msgid "Every time it shows"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:393
+msgid "First time only"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:395
+msgid "First time only: afterwards it carries on where it stopped, and a finished sequence stays finished."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:410
+msgid "-1 = forever. A repeating Timeline pauses while out of sight."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:431
+msgid "Hold at End (s)"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:438
+msgid "How long the finished sequence stays on screen before the next round. Loops keep moving meanwhile."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:449
+msgid "Fade Out Before Repeat (s)"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:456
+msgid "Fades the whole sequence out at the end of each round, so the next one starts on a clean slate."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:478
+msgid "Wait Before Next Round (s)"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:485
+msgid "A pause after each round has ended (and faded out) before the next one starts."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:517
+msgid "Reduced Motion"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:521
+msgid "Show at once"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:522
+msgid "Fade only"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:523
+msgid "Play as designed"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:525
+msgid "For visitors who ask for less motion. Fade only: same order and timing, nothing moves. Play as designed: for essential motion."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:541
+msgid "Autoplay"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:542
+msgid "In View"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:572
+msgid "Keeps moving after the entrance, and pauses while off screen — for floating shapes, badges and glows. Inside a Timeline it starts as its element arrives."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:588
+#: assets/src/js/editor/fields.js:27
+msgid "Motion"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:600
+msgid "Shine Color"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:602
+msgid "The band that sweeps across — a light tint on a dark block, a dark one on a light block."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:611
+msgid "Cycle (s)"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:624
+msgid "Strength"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:641
+msgid "Reverse Direction"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:652
+msgid "Rest Between Cycles (s)"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:659
+msgid "Stands still this long after each cycle — shake, wait, shake again."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:667
+msgid "Times"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:673
+msgid "Forever"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:674
+msgid "How many cycles it plays, then rests — 1 for a single pulse."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:682
+msgid "Start Offset (s)"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:689
+msgid "Waits this long before the first cycle, so neighbours with the same loop move one after another."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:702
+msgid "Random Offset"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:706
+msgid "Adds up to one cycle at random, so a page of floating shapes never moves in step."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:714
+msgid "Organic"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:718
+msgid "Each cycle comes out a little different in size and pace, like something alive."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:732
+#: src/Elementor/Widgets/AnimatedText.php:726
+msgid "Always"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:733
+msgid "Always, paused on hover"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:734
+msgid "Only while hovered"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:736
+msgid "Inside a Timeline the loop follows the Timeline instead. Touch screens have no hover: Only While Hovered stays still there."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:750
+msgid "Wave Through Children"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:754
+msgid "Moves each child instead of the container, one after another — three typing dots from one setting."
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:767
+msgid "Delay Between (s)"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:804
+#: src/Elementor/EntranceTab.php:807
+msgid "Drift"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:806
+#: assets/src/js/editor/panel.js:77
+msgid "Float"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:808
+msgid "Orbit"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:809
+msgid "Figure 8"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:810
+msgid "Bob"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:814
+#: src/Elementor/InteractionTab.php:298
+#: src/Elementor/ScrollEffects.php:192
+#: src/Elementor/Widgets/AnimatedText.php:513
+msgid "Scale"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:816
+#: assets/src/js/editor/presets.js:26
+msgid "Pulse"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:817
+msgid "Breathe"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:818
+msgid "Heartbeat"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:819
+msgid "Jelly"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:823
+#: src/Elementor/ScrollEffects.php:191
+msgid "Rotate"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:825
+msgid "Spin"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:826
+msgid "Wiggle"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:827
+msgid "Swing"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:828
+msgid "Rock"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:829
+msgid "Tilt 3D"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:833
+msgid "Attention"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:835
+msgid "Shake"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:836
+#: src/Support/Easing.php:122
+msgid "Bounce"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:837
+msgid "Tada"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:841
+msgid "Skeleton Loading"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:843
+msgid "Blink (pulse)"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:844
+msgid "Shimmer"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:860
+msgid "X Anchor Point"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:865
+#: src/Elementor/ScrollEffects.php:209
+#: src/Elementor/Widgets/AnimatedText.php:768
+msgid "Left"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:869
+#: src/Elementor/EntranceTab.php:893
+#: src/Elementor/Widgets/AnimatedText.php:435
+#: src/Elementor/Widgets/AnimatedText.php:772
+msgid "Center"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:873
+#: src/Elementor/ScrollEffects.php:210
+#: src/Elementor/Widgets/AnimatedText.php:776
+msgid "Right"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:884
+msgid "Y Anchor Point"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:889
+msgid "Top"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:897
+msgid "Bottom"
+msgstr ""
+
+#: src/Elementor/EntranceTab.php:901
+msgid "Where it turns and grows from. Empty keeps the motion's own: Swing hangs from the top, Rock and Bounce stand on the bottom."
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:59
+#: src/Elementor/Module.php:153
+#: assets/src/js/editor/effects.js:44
+#: assets/src/js/editor/presets.js:18
+msgid "Interaction"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:64
+msgid "Hover"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:65
+msgid "Click"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:73
+msgid "Triggered By"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:77
+#: src/Elementor/InteractionTab.php:243
+msgid "This element"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:78
+#: src/Elementor/InteractionTab.php:244
+msgid "Parent container"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:80
+msgid "Parent container: plays when the container around this element is hovered or clicked, so a whole card can move its parts together."
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:95
+msgid "Grow"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:96
+msgid "Shrink"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:97
+msgid "Lift Up"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:98
+msgid "Sink Down"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:99
+msgid "Tilt"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:100
+msgid "Pop (lift + grow)"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:101
+msgid "Fade Only"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:114
+msgid "Hidden Until Triggered"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:118
+msgid "Invisible until the trigger, then fades in with the effect. Keyboard focus shows it too."
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:126
+msgid "Hidden on Touch Screens"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:130
+msgid "A phone cannot hover, so by default it stays visible there. On, it waits for a tap."
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:165
+msgid "Leave empty for this element"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:166
+msgid "Move a nested child instead — hover the card, grow the image inside it."
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:182
+msgid "Mouse"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:192
+msgid "Follows the pointer. Off on touch screens."
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:200
+#: assets/src/js/editor/conflicts.js:76
+#: assets/src/js/editor/effects.js:127
+msgid "Mouse Follow"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:217
+msgid "With the pointer"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:218
+msgid "Against the pointer"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:227
+msgid "Strength (px)"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:239
+#: src/Elementor/ScrollEffects.php:84
+msgid "Relative To"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:245
+msgid "Whole page"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:247
+msgid "Parent container: moves while the pointer is anywhere over the container around it, so shapes in a hero react together."
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:258
+msgid "Smoothing (s)"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:273
+#: assets/src/js/editor/conflicts.js:77
+#: assets/src/js/editor/effects.js:135
+msgid "3D Tilt"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:286
+msgid "Max Angle (°)"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:311
+msgid "Speed (ms)"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:324
+msgid "Glare"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:334
+msgid "Depth Layers"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:338
+msgid "Children matching this selector drift the other way as it tilts, for depth. Leave empty for none."
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:352
+#: assets/src/js/editor/conflicts.js:75
+#: assets/src/js/editor/effects.js:143
+msgid "Magnetic"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:365
+msgid "Pull Strength"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:378
+msgid "Reach (px)"
+msgstr ""
+
+#: src/Elementor/InteractionTab.php:384
+msgid "How far beyond its edges the pointer starts pulling it."
+msgstr ""
+
+#: src/Elementor/Module.php:162
+#: assets/src/js/editor/effects.js:45
+#: assets/src/js/editor/presets.js:19
+msgid "Scroll"
+msgstr ""
+
+#: src/Elementor/Module.php:195
+msgid "Open the Motion panel"
+msgstr ""
+
+#. translators: the keyboard shortcut that opens the Motion panel: Option (Alt) + M.
+#: src/Elementor/Module.php:197
+msgid "⌥M"
+msgstr ""
+
+#: src/Elementor/Module.php:198
+#: assets/src/js/editor/summary.js:53
+msgid "Hide the controls"
+msgstr ""
+
+#: src/Elementor/Module.php:277
+msgid "Turn off on mobile"
+msgstr ""
+
+#: src/Elementor/Module.php:282
+msgid "Applies to everything in all three tabs. On phones the element simply shows, without motion."
+msgstr ""
+
+#: src/Elementor/Module.php:290
+msgid "Live Preview in Editor"
+msgstr ""
+
+#: src/Elementor/Module.php:294
+msgid "Play the Entrance, SVG Draw, Hover/Click, Mouse and Scroll Effects in the editor canvas. Turn off if the editor feels slow — the frontend and Preview always play them."
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:69
+#: assets/src/js/editor/conflicts.js:79
+#: assets/src/js/editor/effects.js:175
+msgid "Scroll Effects"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:73
+msgid "Move, fade, blur, rotate or scale the element as the page scrolls. Effects combine freely."
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:88
+msgid "Viewport"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:89
+msgid "Entire page"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:91
+msgid "Viewport measures each effect while the element crosses the screen. Entire page measures it over the whole document, for background-style drift."
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:140
+msgid "Level"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:140
+msgid "Speed"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:153
+msgid "Range Start (%)"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:159
+msgid "Where in the viewport the effect starts: 0 is the element entering at the bottom, 100 leaving at the top."
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:167
+msgid "Range End (%)"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:187
+msgid "Vertical"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:188
+msgid "Horizontal"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:189
+msgid "Transparency"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:190
+#: src/Elementor/Vocabulary.php:508
+#: src/Elementor/Widgets/AnimatedText.php:383
+#: src/Elementor/Widgets/AnimatedText.php:511
+msgid "Blur"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:205
+msgid "Scale Up"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:205
+msgid "Up"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:206
+msgid "Scale Down"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:206
+msgid "Down"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:207
+msgid "Scale Up-Down"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:208
+msgid "Scale Down-Up"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:211
+msgid "Fade In"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:212
+msgid "Fade Out"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:213
+msgid "Fade In-Out"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:214
+msgid "Fade Out-In"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:215
+msgid "Clockwise"
+msgstr ""
+
+#: src/Elementor/ScrollEffects.php:216
+msgid "Counter-clockwise"
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:45
+msgid "Everything in this tab plays on the frontend and in Preview, so content stays visible and editable while you build. Scroll Effects also play in the canvas when the element's Live Preview switch is on."
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:68
+#: assets/src/js/editor/conflicts.js:74
+#: assets/src/js/editor/effects.js:152
+msgid "Sticky"
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:82
+msgid "Top Offset (px)"
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:87
+msgid "Gap kept between the top of the viewport and the element while pinned — e.g. to clear a sticky header."
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:98
+msgid "Offset on Scroll Up (px)"
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:103
+msgid "Auto"
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:104
+msgid "Optional. A different top gap while scrolling up; Top Offset applies scrolling down. The element glides between them."
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:115
+msgid "Ends At"
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:119
+msgid "Parent bottom (Auto)"
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:120
+msgid "Custom element"
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:122
+msgid "Auto keeps it pinned until its bottom reaches the bottom of its parent — the classic sticky sidebar."
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:133
+msgid "Boundary Selector"
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:137
+msgid "The element or section this sticks within / hands off to — see Release When."
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:146
+msgid "Release When"
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:150
+msgid "Pin Through"
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:151
+msgid "Hand Off"
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:153
+msgid "Pin Through: pins until the element bottom meets the selector bottom. Hand Off: releases when the selector reaches the pin line."
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:164
+msgid "Placeholder on Sticky"
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:174
+msgid "Z-Index While Pinned"
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:179
+msgid "Optional. While pinned it sits above page content by default. Set 0 to let a following section scroll over it."
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:190
+msgid "Debug Markers"
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:193
+msgid "Development only — remove before publishing."
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:210
+#: src/Elementor/ScrollTab.php:219
+#: assets/src/js/editor/conflicts.js:82
+#: assets/src/js/editor/effects.js:164
+msgid "Scroll Speed"
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:222
+msgid "Leans with the scroll — the faster the scroll, the stronger — and settles when it stops."
+msgstr ""
+
+#: src/Elementor/ScrollTab.php:231
+msgid "Max Skew (°)"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:471
+#: src/Elementor/Vocabulary.php:506
+#: src/Elementor/Widgets/AnimatedText.php:382
+#: src/Elementor/Widgets/AnimatedText.php:510
+#: assets/src/js/editor/dock/rows.js:208
+msgid "Fade"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:472
+msgid "Fade Up"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:473
+msgid "Fade Down"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:474
+msgid "Fade Left"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:475
+msgid "Fade Right"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:476
+msgid "Zoom In"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:477
+msgid "Zoom Out"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:478
+msgid "Zoom In Up"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:479
+#: assets/src/js/editor/presets.js:23
+msgid "Pop"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:480
+msgid "Blur In"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:481
+msgid "Blur Up"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:482
+msgid "Fade Up + Blur"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:483
+msgid "Flip Up"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:484
+msgid "Flip Left"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:485
+msgid "Swing In"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:486
+msgid "Rotate In"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:487
+msgid "Skew Up"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:488
+#: src/Elementor/Widgets/AnimatedText.php:508
+msgid "Rise"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:489
+msgid "Clip from Top"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:490
+msgid "Clip from Bottom"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:491
+msgid "Clip from Left"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:492
+msgid "Clip from Right"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:493
+msgid "Circle Reveal"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:494
+msgid "Diagonal Wipe"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:507
+#: src/Elementor/Widgets/AnimatedText.php:385
+msgid "Zoom"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:509
+msgid "3D"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:510
+msgid "Rotate & Skew"
+msgstr ""
+
+#: src/Elementor/Vocabulary.php:511
+msgid "Clip & Mask"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:88
+#: src/Elementor/Widgets/AnimatedText.php:170
+#: src/Elementor/Widgets/AnimatedText.php:185
+#: src/Elementor/Widgets/AnimatedText.php:852
+msgid "Animated Text"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:136
+#: src/Elementor/Widgets/AnimatedText.php:756
+msgid "Text"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:146
+msgid "Typewriter"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:147
+msgid "Rotating Words"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:148
+msgid "Split Reveal"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:149
+msgid "Highlight Shape"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:150
+msgid "Gradient Sweep"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:158
+msgid "Before Text"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:161
+msgid "We build"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:162
+#: src/Elementor/Widgets/AnimatedText.php:189
+#: src/Elementor/Widgets/AnimatedText.php:202
+msgid "A new line, or <br>, breaks the line here."
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:173
+msgid ""
+"websites\n"
+"mobile apps\n"
+"brands"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:174
+msgid "One per line, shown one after another."
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:176
+msgid "Type <br> inside one to break that line."
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:188
+msgid "amazing websites"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:198
+msgid "After Text"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:201
+msgid "that grow."
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:210
+msgid "HTML Tag"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:231
+msgid "Link"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:246
+#: assets/src/js/editor/dock/menu.js:177
+msgid "Animation"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:255
+msgid "Typing Speed (ms)"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:268
+msgid "Clear Line By"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:272
+msgid "Deleting letter by letter"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:273
+msgid "Selecting it, then clearing"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:282
+msgid "Deleting Speed (ms)"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:295
+msgid "Pause When Typed (ms)"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:307
+msgid "Pause When Cleared (ms)"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:319
+#: src/Elementor/Widgets/AnimatedText.php:930
+msgid "Cursor"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:331
+msgid "Cursor Shape"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:335
+msgid "Bar"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:336
+msgid "Underscore"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:337
+msgid "Block"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:346
+msgid "Blink"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:357
+msgid "Reserve Room for the Longest Line"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:361
+msgid "Keeps the text round the line where it is while it types and clears,"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:363
+msgid "and its height from jumping when a line wraps."
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:365
+msgid "Where the line sits in that room is Word Position."
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:376
+msgid "Transition"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:380
+msgid "Slide Up"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:381
+msgid "Slide Down"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:384
+#: src/Elementor/Widgets/AnimatedText.php:512
+msgid "Flip"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:386
+msgid "Letter by Letter"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:387
+msgid "Scramble"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:388
+msgid "Wipe"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:397
+msgid "Time on Each Word (ms)"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:411
+msgid "Width"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:415
+msgid "Resize to each word"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:416
+msgid "Fit the longest word"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:418
+msgid "Fit the longest word keeps the text after it from moving."
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:429
+msgid "Word Position"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:433
+msgid "Follow Alignment"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:436
+msgid "End"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:489
+msgid "Reveal By"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:493
+msgid "Letter"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:504
+msgid "Reveal Style"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:509
+msgid "Drop"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:522
+msgid "Stagger (ms)"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:538
+#: src/Elementor/Widgets/AnimatedText.php:1027
+msgid "Shape"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:542
+msgid "Circle"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:543
+#: src/Elementor/Widgets/AnimatedText.php:834
+msgid "Underline"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:544
+msgid "Curly"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:545
+msgid "Double Underline"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:546
+msgid "Zigzag"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:547
+#: assets/src/js/editor/dock/markers.js:74
+#: assets/src/js/editor/dock/markers.js:141
+msgid "Marker"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:548
+msgid "Strikethrough"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:549
+msgid "Diagonal"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:550
+msgid "Cross"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:561
+msgid "In Front of the Text"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:577
+msgid "Left to right"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:578
+msgid "Right to left"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:588
+msgid "Apply To"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:592
+msgid "Animated text only"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:593
+msgid "The whole text"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:602
+msgid "Duration (ms)"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:618
+msgid "Sweep Duration (ms)"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:635
+#: src/Support/Easing.php:113
+msgid "Smooth"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:636
+#: src/Support/Easing.php:117
+msgid "Sharp"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:637
+#: src/Support/Easing.php:115
+msgid "Ease In Out"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:638
+#: src/Support/Easing.php:119
+msgid "Overshoot"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:639
+#: src/Support/Easing.php:121
+msgid "Elastic"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:640
+#: src/Support/Easing.php:127
+msgid "Linear"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:653
+msgid "Off plays it through once and stops."
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:661
+msgid "Pause Between Loops (ms)"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:692
+msgid "On Viewport (scrolled into view)"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:693
+msgid "On Page Load"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:694
+msgid "On Hover"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:696
+msgid "A looping animation pauses while it is scrolled out of view."
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:697
+msgid "On Hover, it plays while the pointer is over it."
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:704
+msgid "Viewport Offset"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:717
+msgid "0% starts as soon as it touches the viewport; 100% waits until it reaches the top."
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:724
+msgid "Replay"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:730
+msgid "Every Time replays it on each re-entry. A looping animation just keeps going."
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:738
+msgid "Delay (ms)"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:764
+msgid "Alignment"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:780
+msgid "Justify"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:808
+#: src/Elementor/Widgets/AnimatedText.php:942
+#: src/Elementor/Widgets/AnimatedText.php:1039
+msgid "Color"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:829
+msgid "Underline on Hover"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:868
+msgid "Text Color"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:877
+msgid "Background"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:885
+msgid "Selection Color"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:898
+msgid "Padding"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:911
+msgid "Border Radius"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:951
+msgid "Thickness"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:974
+msgid "Height"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:989
+msgid "Empty = the height of the text (1em)."
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:999
+#: assets/src/js/editor/fields.js:39
+msgid "Gap"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:1051
+msgid "Line Width"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:1068
+msgid "Line Ends"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:1072
+msgid "Round"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:1073
+msgid "Flat"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:1074
+msgid "Square"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:1085
+msgid "Marker Height"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:1109
+msgid "Marker Offset"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:1127
+msgid "Marker Radius"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:1151
+msgid "Gradient"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:1158
+msgid "First Color"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:1159
+msgid "Second Color"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:1160
+msgid "Third Color"
+msgstr ""
+
+#: src/Elementor/Widgets/AnimatedText.php:1224
+msgid "Add some text in the Content tab."
+msgstr ""
+
+#: src/Rest/SettingsController.php:78
+msgid "Sign in to change Weeline’s settings."
+msgstr ""
+
+#: src/Rest/SettingsController.php:150
+msgid "No settings were sent."
+msgstr ""
+
+#: src/Settings.php:159
+#: src/Settings.php:188
+msgid "Unknown setting."
+msgstr ""
+
+#: src/Settings.php:169
+msgid "Send on or off."
+msgstr ""
+
+#: src/Settings.php:178
+msgid "Enter a number."
+msgstr ""
+
+#: src/Settings.php:185
+msgid "Choose one of the options."
+msgstr ""
+
+#: src/Spec/Validator.php:356
+#: assets/src/js/spec/validate.js:19
+msgid "Out of range: brought to the nearest allowed value."
+msgstr ""
+
+#: src/Spec/Validator.php:357
+#: assets/src/js/spec/validate.js:20
+msgid "Characters that are not allowed were removed."
+msgstr ""
+
+#: src/Spec/Validator.php:358
+#: assets/src/js/spec/validate.js:21
+msgid "Not one of the choices: left out."
+msgstr ""
+
+#: src/Spec/Validator.php:359
+#: assets/src/js/spec/validate.js:22
+msgid "No part of Weeline (or an active extension) reads this: left out."
+msgstr ""
+
+#: src/Spec/Validator.php:360
+#: assets/src/js/spec/validate.js:23
+msgid "This position text does not start at \"at\": \"at\" is used."
+msgstr ""
+
+#: src/Spec/Validator.php:361
+#: assets/src/js/spec/validate.js:24
+msgid "Not a Motion Spec this version of Weeline reads."
+msgstr ""
+
+#: src/Spec/Validator.php:362
+#: assets/src/js/spec/validate.js:25
+msgid "Too many elements: the rest were left out."
+msgstr ""
+
+#: src/Spec/Validator.php:363
+#: assets/src/js/spec/validate.js:26
+msgid "Nested too deeply: left out."
+msgstr ""
+
+#: src/Spec/Validator.php:364
+#: assets/src/js/spec/validate.js:29
+msgid "Not a valid value: left out."
+msgstr ""
+
+#: src/Support/Easing.php:114
+msgid "Smooth In"
+msgstr ""
+
+#: src/Support/Easing.php:116
+msgid "Expo In Out"
+msgstr ""
+
+#: src/Support/Easing.php:118
+msgid "Sharp In"
+msgstr ""
+
+#: src/Support/Easing.php:120
+msgid "Anticipate"
+msgstr ""
+
+#: src/Support/Easing.php:123
+msgid "Spring: Gentle"
+msgstr ""
+
+#: src/Support/Easing.php:124
+msgid "Spring: Bouncy"
+msgstr ""
+
+#: src/Support/Easing.php:125
+msgid "Spring: Snappy"
+msgstr ""
+
+#: src/Support/Easing.php:126
+msgid "Spring: Wobbly"
+msgstr ""
+
+#: assets/src/js/admin.js:66
+msgid "Settings saved. A number outside its range was set to the nearest allowed value."
+msgstr ""
+
+#: assets/src/js/admin.js:67
+msgid "Settings saved."
+msgstr ""
+
+#: assets/src/js/admin.js:70
+msgid "The settings were not saved. The stored settings are unchanged."
+msgstr ""
+
+#: assets/src/js/admin.js:86
+msgid "Defaults restored for this section. Save changes to apply them."
+msgstr ""
+
+#: assets/src/js/admin/api.js:46
+msgid "Could not reach the server. Check your connection and try again."
+msgstr ""
+
+#: assets/src/js/admin/api.js:53
+msgid "The server did not answer with JSON."
+msgstr ""
+
+#: assets/src/js/admin/api.js:57
+msgid "The settings were not saved."
+msgstr ""
+
+#: assets/src/js/admin/ui.js:113
+msgid "Dismiss"
+msgstr ""
+
+#: assets/src/js/admin/view.js:49
+msgid "Reset to defaults"
+msgstr ""
+
+#: assets/src/js/admin/view.js:63
+msgid "Save changes"
+msgstr ""
+
+#: assets/src/js/admin/view.js:63
+msgid "Saving…"
+msgstr ""
+
+#: assets/src/js/admin/view.js:69
+msgid "Smooth scroll"
+msgstr ""
+
+#: assets/src/js/admin/view.js:70
+msgid "Glide the page when visitors scroll with the wheel or trackpad, on every page of the site."
+msgstr ""
+
+#: assets/src/js/admin/view.js:71
+msgid "Smooth scrolling"
+msgstr ""
+
+#: assets/src/js/admin/view.js:71
+msgid "Off by default. Visitors who ask their device for reduced motion always get the normal scroll."
+msgstr ""
+
+#: assets/src/js/admin/view.js:72
+msgid "Smoothness"
+msgstr ""
+
+#: assets/src/js/admin/view.js:72
+msgid "From 1 (glides the longest) to 10 (most immediate). 5 is a good start."
+msgstr ""
+
+#: assets/src/js/admin/view.js:76
+msgid "Smooth anchors"
+msgstr ""
+
+#: assets/src/js/admin/view.js:77
+msgid "Links to a section of the same page (like #contact) glide there instead of jumping."
+msgstr ""
+
+#: assets/src/js/admin/view.js:78
+msgid "Smooth anchor links"
+msgstr ""
+
+#: assets/src/js/admin/view.js:78
+msgid "Off by default: it changes how every in-page link behaves."
+msgstr ""
+
+#: assets/src/js/admin/view.js:79
+msgid "Stop offset"
+msgstr ""
+
+#: assets/src/js/admin/view.js:79
+msgid "How far below the top of the window the page stops, so a sticky header does not cover the section. Leave empty to measure the header when the link is clicked. From 0 to 400."
+msgstr ""
+
+#: assets/src/js/admin/view.js:79
+msgid "px"
+msgstr ""
+
+#: assets/src/js/admin/view.js:83
+msgid "Data"
+msgstr ""
+
+#: assets/src/js/admin/view.js:84
+msgid "What happens to Weeline’s data when you delete the plugin."
+msgstr ""
+
+#: assets/src/js/admin/view.js:85
+msgid "Delete data on uninstall"
+msgstr ""
+
+#: assets/src/js/admin/view.js:85
+msgid "Remove these settings when the plugin is deleted. The motion you added to your pages stays in Elementor either way."
+msgstr ""
+
+#: assets/src/js/editor/color.js:73
+msgid "Shade"
+msgstr ""
+
+#: assets/src/js/editor/color.js:74
+msgid "Hue"
+msgstr ""
+
+#: assets/src/js/editor/color.js:77
+msgid "Hex"
+msgstr ""
+
+#: assets/src/js/editor/conflicts.js:78
+#: assets/src/js/editor/effects.js:112
+#: assets/src/js/editor/effects.js:118
+msgid "Hover / Click"
+msgstr ""
+
+#: assets/src/js/editor/conflicts.js:81
+msgid "the Entrance"
+msgstr ""
+
+#: assets/src/js/editor/conflicts.js:89
+msgid "horizontal position"
+msgstr ""
+
+#: assets/src/js/editor/conflicts.js:90
+msgid "vertical position"
+msgstr ""
+
+#: assets/src/js/editor/conflicts.js:91
+msgid "scale"
+msgstr ""
+
+#: assets/src/js/editor/conflicts.js:92
+msgid "rotation"
+msgstr ""
+
+#: assets/src/js/editor/conflicts.js:93
+#: assets/src/js/editor/conflicts.js:94
+msgid "3D rotation"
+msgstr ""
+
+#: assets/src/js/editor/conflicts.js:95
+msgid "skew"
+msgstr ""
+
+#: assets/src/js/editor/conflicts.js:96
+msgid "opacity"
+msgstr ""
+
+#: assets/src/js/editor/conflicts.js:97
+msgid "blur"
+msgstr ""
+
+#: assets/src/js/editor/conflicts.js:98
+msgid "clip"
+msgstr ""
+
+#. translators: joins the other items of a list: "scale, rotation and skew".
+#: assets/src/js/editor/conflicts.js:112
+msgid ", "
+msgstr ""
+
+#. translators: joins the last two items of a list: "scale, rotation and skew".
+#: assets/src/js/editor/conflicts.js:114
+msgid " and "
+msgstr ""
+
+#. translators: 1: the layer that is skipped, e.g. Loop. 2: the layer that keeps the property, e.g. Hover / Click. 3: what is shared, e.g. "vertical position".
+#: assets/src/js/editor/conflicts.js:129
+#, js-format
+msgid "%1$s is skipped here: %2$s already drives its %3$s."
+msgstr ""
+
+#. translators: 1: the layer that is partly skipped, e.g. Loop. 2: the layer that keeps the property. 3: what is shared, e.g. "vertical position".
+#: assets/src/js/editor/conflicts.js:132
+#, js-format
+msgid "%1$s is partly skipped: %2$s already drives its %3$s."
+msgstr ""
+
+#. translators: 1: the pinning effect, e.g. Sticky. 2: what is skipped, e.g. "vertical position and scale".
+#: assets/src/js/editor/conflicts.js:180
+#, js-format
+msgid "%1$s owns this element’s position, so the entrance skips its %2$s — fading and clipping still play. Put %1$s on the parent container to keep both."
+msgstr ""
+
+#. translators: 1: Scroll Effects. 2: what the Scroll Effect keeps, e.g. "opacity".
+#: assets/src/js/editor/conflicts.js:188
+#, js-format
+msgid "%1$s keeps this element’s %2$s while the page scrolls, so the entrance skips just that — its other motion still plays."
+msgstr ""
+
+#. translators: %s: Elementor's "Entrance Animation" control, in Motion Effects.
+#: assets/src/js/editor/conflicts.js:204
+#, js-format
+msgid "Elementor’s own %s (Motion Effects) is set too. Both animate the same wrapper — clear one of them."
+msgstr ""
+
+#: assets/src/js/editor/conflicts.js:205
+msgid "Entrance Animation"
+msgstr ""
+
+#. translators: 1: Mouse Follow. 2: Magnetic.
+#: assets/src/js/editor/conflicts.js:215
+#, js-format
+msgid "%1$s and %2$s both move this element. Only %2$s runs."
+msgstr ""
+
+#. translators: %s: the pinning effect, e.g. Sticky.
+#: assets/src/js/editor/conflicts.js:226
+#, js-format
+msgid "%s owns this element’s position, so the Mouse effects are skipped. Put them on the widget inside."
+msgstr ""
+
+#: assets/src/js/editor/conflicts.js:235
+msgid "Use the 3D Tilt’s own Scale instead."
+msgstr ""
+
+#. translators: %s: Scroll Speed.
+#: assets/src/js/editor/conflicts.js:242
+#, js-format
+msgid "%s is skipped: something else already skews this element."
+msgstr ""
+
+#. translators: %s: Elementor's "Interactions" tab of a V4 element.
+#: assets/src/js/editor/conflicts.js:327
+#, js-format
+msgid "Elementor’s own %s are set too. Both animate this element — clear one of them."
+msgstr ""
+
+#: assets/src/js/editor/conflicts.js:328
+msgid "Interactions"
+msgstr ""
+
+#: assets/src/js/editor/copy-paste.js:53
+msgid "Effects copied"
+msgstr ""
+
+#: assets/src/js/editor/dock/arrange.js:21
+msgid "Align starts"
+msgstr ""
+
+#: assets/src/js/editor/dock/arrange.js:22
+msgid "Align ends"
+msgstr ""
+
+#: assets/src/js/editor/dock/arrange.js:23
+msgid "Distribute"
+msgstr ""
+
+#: assets/src/js/editor/dock/arrange.js:24
+msgid "One after another"
+msgstr ""
+
+#: assets/src/js/editor/dock/arrange.js:95
+#, js-format
+msgid "%s selected"
+msgstr ""
+
+#: assets/src/js/editor/dock/arrange.js:108
+msgid "Seconds between starts"
+msgstr ""
+
+#: assets/src/js/editor/dock/arrange.js:117
+#: assets/src/js/editor/dock/arrange.js:119
+msgid "Cascade"
+msgstr ""
+
+#: assets/src/js/editor/dock/build.js:51
+#: assets/src/js/editor/dock/copy-paste.js:55
+#: assets/src/js/editor/dock/ease.js:63
+msgid "Animation In"
+msgstr ""
+
+#: assets/src/js/editor/dock/build.js:52
+#: assets/src/js/editor/dock/copy-paste.js:56
+msgid "Then Loop"
+msgstr ""
+
+#: assets/src/js/editor/dock/build.js:57
+#: assets/src/js/editor/dock/rows.js:193
+msgid "End of round"
+msgstr ""
+
+#: assets/src/js/editor/dock/build.js:83
+#: assets/src/js/editor/dock/glue.js:64
+#: assets/src/js/editor/dock/glue.js:148
+#: assets/src/js/editor/effects.js:77
+#: assets/src/js/editor/panel.js:130
+msgid "Timeline"
+msgstr ""
+
+#: assets/src/js/editor/dock/build.js:86
+#: assets/src/js/editor/dock/build.js:143
+msgid "Drag to resize"
+msgstr ""
+
+#: assets/src/js/editor/dock/build.js:98
+msgid "Previous element"
+msgstr ""
+
+#: assets/src/js/editor/dock/build.js:99
+#: assets/src/js/editor/dock/clock.js:183
+msgid "Play"
+msgstr ""
+
+#: assets/src/js/editor/dock/build.js:100
+msgid "Next element"
+msgstr ""
+
+#: assets/src/js/editor/dock/build.js:101
+msgid "Repeat the preview"
+msgstr ""
+
+#: assets/src/js/editor/dock/build.js:102
+msgid "Loop a range (A–B). Shift-drag on the ruler to pick one, drag its ends to change it."
+msgstr ""
+
+#: assets/src/js/editor/dock/build.js:103
+msgid "Playback speed"
+msgstr ""
+
+#: assets/src/js/editor/dock/build.js:109
+msgid "Snap"
+msgstr ""
+
+#: assets/src/js/editor/dock/build.js:111
+msgid "Zoom out"
+msgstr ""
+
+#: assets/src/js/editor/dock/build.js:112
+msgid "Zoom in"
+msgstr ""
+
+#: assets/src/js/editor/dock/build.js:113
+#: assets/src/js/editor/dock/layout.js:77
+msgid "Float the timeline"
+msgstr ""
+
+#: assets/src/js/editor/dock/build.js:114
+#: assets/src/js/editor/dock/layout.js:64
+msgid "Collapse"
+msgstr ""
+
+#: assets/src/js/editor/dock/build.js:115
+#: assets/src/js/editor/panel.js:76
+msgid "Close"
+msgstr ""
+
+#: assets/src/js/editor/dock/build.js:127
+msgid "Turn on Live Preview"
+msgstr ""
+
+#: assets/src/js/editor/dock/clock.js:183
+msgid "Pause"
+msgstr ""
+
+#: assets/src/js/editor/dock/drag.js:334
+#: assets/src/js/editor/dock/rows.js:99
+#, js-format
+msgid "%s apart"
+msgstr ""
+
+#: assets/src/js/editor/dock/draw-part.js:159
+msgid "Draw"
+msgstr ""
+
+#: assets/src/js/editor/dock/follow.js:48
+#: assets/src/js/editor/fields.js:66
+msgid "On load"
+msgstr ""
+
+#: assets/src/js/editor/dock/follow.js:49
+#: assets/src/js/editor/fields.js:66
+msgid "In view"
+msgstr ""
+
+#: assets/src/js/editor/dock/follow.js:111
+msgid "Live Preview in Editor is off for this element, so nothing plays here."
+msgstr ""
+
+#: assets/src/js/editor/dock/follow.js:112
+msgid "Waiting for the Timeline to start in the canvas…"
+msgstr ""
+
+#: assets/src/js/editor/dock/follow.js:144
+msgid "Repeats"
+msgstr ""
+
+#: assets/src/js/editor/dock/follow.js:149
+msgid "Nothing in this Timeline animates yet: give a child element an effect."
+msgstr ""
+
+#: assets/src/js/editor/dock/glue.js:67
+#, js-format
+msgid "Split · %s"
+msgstr ""
+
+#: assets/src/js/editor/dock/glue.js:72
+msgid "Timeline · its own sequence, played as one step"
+msgstr ""
+
+#: assets/src/js/editor/dock/glue.js:75
+msgid "words + lines"
+msgstr ""
+
+#: assets/src/js/editor/dock/glue.js:76
+msgid "words"
+msgstr ""
+
+#: assets/src/js/editor/dock/glue.js:77
+msgid "lines"
+msgstr ""
+
+#: assets/src/js/editor/dock/glue.js:78
+msgid "characters"
+msgstr ""
+
+#: assets/src/js/editor/dock/glue.js:81
+msgid "line"
+msgstr ""
+
+#: assets/src/js/editor/dock/glue.js:82
+msgid "word"
+msgstr ""
+
+#: assets/src/js/editor/dock/glue.js:83
+msgid "character"
+msgstr ""
+
+#: assets/src/js/editor/dock/glue.js:87
+#, js-format
+msgid "Split Text by %s"
+msgstr ""
+
+#: assets/src/js/editor/dock/glue.js:88
+#, js-format
+msgid "mask each %s"
+msgstr ""
+
+#: assets/src/js/editor/dock/layout.js:64
+msgid "Expand"
+msgstr ""
+
+#: assets/src/js/editor/dock/layout.js:77
+msgid "Dock to the bottom"
+msgstr ""
+
+#: assets/src/js/editor/dock/layout.js:184
+msgid "Drop to dock"
+msgstr ""
+
+#: assets/src/js/editor/dock/layout.js:318
+#, js-format
+msgid "Snapping to %s"
+msgstr ""
+
+#: assets/src/js/editor/dock/layout.js:318
+#, js-format
+msgid "Snap to %s"
+msgstr ""
+
+#: assets/src/js/editor/dock/markers.js:86
+#, js-format
+msgid "Marker %s"
+msgstr ""
+
+#: assets/src/js/editor/dock/markers.js:104
+msgid "Marker name"
+msgstr ""
+
+#: assets/src/js/editor/dock/markers.js:146
+msgid "Rename"
+msgstr ""
+
+#: assets/src/js/editor/dock/markers.js:147
+msgid "Delete marker"
+msgstr ""
+
+#: assets/src/js/editor/dock/markers.js:150
+msgid "Add marker here"
+msgstr ""
+
+#: assets/src/js/editor/dock/markers.js:154
+msgid "Copy this Timeline’s timing"
+msgstr ""
+
+#: assets/src/js/editor/dock/markers.js:155
+msgid "Paste timing onto this Timeline"
+msgstr ""
+
+#: assets/src/js/editor/dock/menu.js:153
+msgid "Play this element"
+msgstr ""
+
+#: assets/src/js/editor/dock/menu.js:161
+msgid "Easing…"
+msgstr ""
+
+#: assets/src/js/editor/dock/menu.js:169
+#, js-format
+msgid "Copy %s"
+msgstr ""
+
+#: assets/src/js/editor/dock/menu.js:170
+#: assets/src/js/editor/dock/menu.js:177
+#, js-format
+msgid "Paste %s"
+msgstr ""
+
+#: assets/src/js/editor/dock/menu.js:172
+#, js-format
+msgid "Delete %s"
+msgstr ""
+
+#: assets/src/js/editor/dock/menu.js:180
+msgid "Add Loop"
+msgstr ""
+
+#: assets/src/js/editor/dock/rows.js:70
+#, js-format
+msgid "Starts %ss before the row above ends"
+msgstr ""
+
+#: assets/src/js/editor/dock/rows.js:99
+#, js-format
+msgid "%s pieces"
+msgstr ""
+
+#: assets/src/js/editor/dock/rows.js:99
+#, js-format
+msgid "%s each"
+msgstr ""
+
+#: assets/src/js/editor/dock/rows.js:103
+msgid "Drag to change how far apart the pieces start"
+msgstr ""
+
+#: assets/src/js/editor/dock/rows.js:124
+msgid "wave"
+msgstr ""
+
+#: assets/src/js/editor/dock/rows.js:158
+msgid "Elements"
+msgstr ""
+
+#: assets/src/js/editor/dock/rows.js:159
+msgid "Drag to widen the column"
+msgstr ""
+
+#: assets/src/js/editor/dock/rows.js:201
+#: assets/src/js/editor/fields.js:32
+#: assets/src/js/editor/fields.js:51
+msgid "Hold"
+msgstr ""
+
+#: assets/src/js/editor/dock/rows.js:214
+#, js-format
+msgid "Wait %ss"
+msgstr ""
+
+#: assets/src/js/editor/dock/rows.js:288
+msgid "Loops until the page closes"
+msgstr ""
+
+#: assets/src/js/editor/dock/rows.js:410
+msgid "Select a row to see its timing. Click the ruler to scrub; press space to play."
+msgstr ""
+
+#: assets/src/js/editor/dock/rows.js:427
+msgid "In"
+msgstr ""
+
+#: assets/src/js/editor/dock/rows.js:431
+msgid "Loop until"
+msgstr ""
+
+#: assets/src/js/editor/dock/rows.js:431
+msgid "forever"
+msgstr ""
+
+#: assets/src/js/editor/effects.js:41
+msgid "Appear & leave"
+msgstr ""
+
+#: assets/src/js/editor/effects.js:43
+#: assets/src/js/editor/panel.js:116
+msgid "Sequence"
+msgstr ""
+
+#: assets/src/js/editor/effects.js:47
+msgid "Timing"
+msgstr ""
+
+#: assets/src/js/editor/effects.js:48
+msgid "Advanced"
+msgstr ""
+
+#: assets/src/js/editor/effects.js:51
+#: assets/src/js/editor/effects.js:58
+#: assets/src/js/editor/presets.js:16
+msgid "Appear"
+msgstr ""
+
+#: assets/src/js/editor/effects.js:57
+#: assets/src/js/editor/effects.js:71
+#: assets/src/js/editor/fields.js:260
+msgid "Text Effects"
+msgstr ""
+
+#: assets/src/js/editor/effects.js:69
+msgid "Fade in"
+msgstr ""
+
+#: assets/src/js/editor/effects.js:70
+msgid "Rise in"
+msgstr ""
+
+#: assets/src/js/editor/effects.js:91
+msgid "Only a Container can be a Timeline"
+msgstr ""
+
+#: assets/src/js/editor/effects.js:92
+msgid "For Containers: a Timeline plays the elements inside one"
+msgstr ""
+
+#: assets/src/js/editor/effects.js:225
+msgid "This SVG is an image and cannot be drawn — use the Icon widget with an uploaded SVG, or paste the SVG into an HTML widget"
+msgstr ""
+
+#. translators: %d: how many shapes have no stroke.
+#: assets/src/js/editor/effects.js:230
+#, js-format
+msgid "Needs a stroke: %d shape has no stroke and is not drawn. Fill-only artwork has no outline to draw."
+msgid_plural "Needs a stroke: %d shapes have no stroke and are not drawn. Fill-only artwork has no outline to draw."
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/src/js/editor/effects.js:314
+msgid "Remove its Appear effect first: a Timeline replaces it"
+msgstr ""
+
+#: assets/src/js/editor/effects.js:315
+msgid "This Container is a Timeline: it plays the elements inside it"
+msgstr ""
+
+#. translators: %s: the effect that pins the element, e.g. Scroll Pin.
+#: assets/src/js/editor/effects.js:319
+#, js-format
+msgid "%s already pins this element"
+msgstr ""
+
+#: assets/src/js/editor/effects.js:320
+msgid "A Mouse effect moves this element: a pin would switch it off"
+msgstr ""
+
+#: assets/src/js/editor/effects.js:322
+#: assets/src/js/editor/effects.js:324
+#: assets/src/js/editor/effects.js:326
+msgid "This element is pinned: Mouse effects would not run"
+msgstr ""
+
+#: assets/src/js/editor/effects.js:323
+msgid "Magnetic already moves this element"
+msgstr ""
+
+#: assets/src/js/editor/effects.js:325
+msgid "Mouse Follow already moves this element"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:26
+#: assets/src/js/editor/fields.js:29
+msgid "Preset"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:30
+msgid "Position"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:33
+msgid "Fade out"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:34
+#: assets/src/js/editor/fields.js:52
+#: assets/src/js/editor/fields.js:56
+msgid "Rest"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:35
+msgid "Reverse"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:36
+msgid "Selector"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:37
+msgid "Z-index"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:40
+#: assets/src/js/editor/fields.js:41
+#: assets/src/js/editor/fields.js:49
+msgid "Target"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:43
+msgid "Starts"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:46
+msgid "Duration"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:47
+#: assets/src/js/editor/views/ease.js:149
+msgid "Delay"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:53
+msgid "Starts drawn"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:54
+msgid "Live Preview"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:55
+msgid "Off on mobile"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:57
+msgid "Hidden at first"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:58
+msgid "Hidden on touch"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:59
+msgid "Offset going up"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:60
+msgid "Placeholder"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:65
+#: assets/src/js/editor/fields.js:78
+msgid "Every time"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:65
+msgid "Reverses"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:67
+msgid "Draw in, then out"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:68
+msgid "Fill fades in"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:281
+msgid "Inside another Timeline"
+msgstr ""
+
+#: assets/src/js/editor/fields.js:282
+msgid "It plays on its own, by its own trigger. With Weeline Pro, the outer Timeline plays it as one step of its sequence."
+msgstr ""
+
+#: assets/src/js/editor/fields.js:299
+msgid "Off plays it once. Loop starts it over each time; Alternate plays it forward, then back."
+msgstr ""
+
+#: assets/src/js/editor/listbox.js:22
+msgid "Search…"
+msgstr ""
+
+#: assets/src/js/editor/listbox.js:31
+#: assets/src/js/editor/panel.js:169
+msgid "Nothing matches"
+msgstr ""
+
+#: assets/src/js/editor/menu.js:120
+msgid "Edit motion effect"
+msgstr ""
+
+#: assets/src/js/editor/menu.js:120
+msgid "Add motion effect"
+msgstr ""
+
+#: assets/src/js/editor/menu.js:124
+#: assets/src/js/editor/panel.js:132
+msgid "Copy effects"
+msgstr ""
+
+#: assets/src/js/editor/menu.js:125
+#: assets/src/js/editor/panel.js:133
+msgid "Paste effects"
+msgstr ""
+
+#: assets/src/js/editor/menu.js:126
+msgid "Remove effects"
+msgstr ""
+
+#: assets/src/js/editor/panel.js:78
+msgid "Dock to the right"
+msgstr ""
+
+#: assets/src/js/editor/panel.js:79
+#: assets/src/js/editor/panel.js:140
+msgid "Add effect"
+msgstr ""
+
+#: assets/src/js/editor/panel.js:80
+#: assets/src/js/editor/panel.js:140
+msgid "Motion presets"
+msgstr ""
+
+#: assets/src/js/editor/panel.js:81
+msgid "Back to the effects"
+msgstr ""
+
+#: assets/src/js/editor/panel.js:86
+msgid "Nothing selected"
+msgstr ""
+
+#: assets/src/js/editor/panel.js:92
+msgid "This element has no motion settings"
+msgstr ""
+
+#: assets/src/js/editor/panel.js:92
+msgid "Select an element on the canvas"
+msgstr ""
+
+#: assets/src/js/editor/panel.js:95
+msgid "Effects"
+msgstr ""
+
+#: assets/src/js/editor/panel.js:100
+#: assets/src/js/editor/summary.js:67
+msgid "No effects yet"
+msgstr ""
+
+#: assets/src/js/editor/panel.js:108
+msgid "Show"
+msgstr ""
+
+#: assets/src/js/editor/panel.js:108
+msgid "Hide"
+msgstr ""
+
+#: assets/src/js/editor/panel.js:109
+msgid "Remove"
+msgstr ""
+
+#: assets/src/js/editor/panel.js:117
+msgid "Open in the Timeline"
+msgstr ""
+
+#: assets/src/js/editor/panel.js:119
+msgid "Give the elements inside it an Appear effect: they play here in order."
+msgstr ""
+
+#: assets/src/js/editor/panel.js:129
+#: assets/src/js/editor/panel.js:201
+#: assets/src/js/editor/views/ease.js:69
+msgid "Preview"
+msgstr ""
+
+#: assets/src/js/editor/panel.js:143
+msgid "Search"
+msgstr ""
+
+#: assets/src/js/editor/panel.js:177
+msgid "Play this effect"
+msgstr ""
+
+#: assets/src/js/editor/panel.js:193
+#: assets/src/js/editor/views/ease.js:31
+msgid "Back"
+msgstr ""
+
+#: assets/src/js/editor/panel.js:199
+#: assets/src/js/editor/ui.js:154
+msgid "Reset"
+msgstr ""
+
+#: assets/src/js/editor/panel.js:421
+msgid "Already added"
+msgstr ""
+
+#: assets/src/js/editor/presets.js:21
+msgid "Soft rise"
+msgstr ""
+
+#: assets/src/js/editor/presets.js:22
+msgid "Blur in"
+msgstr ""
+
+#: assets/src/js/editor/presets.js:24
+msgid "Words rise"
+msgstr ""
+
+#: assets/src/js/editor/presets.js:25
+msgid "Gentle float"
+msgstr ""
+
+#: assets/src/js/editor/presets.js:27
+msgid "Lift on hover"
+msgstr ""
+
+#: assets/src/js/editor/presets.js:28
+msgid "Grow on hover"
+msgstr ""
+
+#: assets/src/js/editor/presets.js:29
+msgid "Stick to the top"
+msgstr ""
+
+#: assets/src/js/editor/summary.js:53
+msgid "Show all controls"
+msgstr ""
+
+#: assets/src/js/editor/summary.js:59
+msgid "hidden"
+msgstr ""
+
+#: assets/src/js/editor/ui.js:62
+msgid "Pro"
+msgstr ""
+
+#: assets/src/js/editor/ui.js:73
+msgid "Coming soon to Weeline Pro"
+msgstr ""
+
+#: assets/src/js/editor/ui.js:74
+msgid "Soon"
+msgstr ""
+
+#: assets/src/js/editor/ui.js:106
+msgid "See the curve"
+msgstr ""
+
+#: assets/src/js/editor/ui.js:149
+msgid "Clear"
+msgstr ""
+
+#: assets/src/js/editor/ui.js:166
+msgid "Edit in the panel"
+msgstr ""
+
+#: assets/src/js/editor/ui.js:180
+msgid "About"
+msgstr ""
+
+#: assets/src/js/editor/views/ease.js:26
+#: assets/src/js/editor/views/ease.js:51
+msgid "Ease"
+msgstr ""
+
+#: assets/src/js/editor/views/ease.js:27
+#: assets/src/js/editor/views/ease.js:57
+msgid "Spring"
+msgstr ""
+
+#: assets/src/js/editor/views/ease.js:36
+msgid "Easing kind"
+msgstr ""
+
+#: assets/src/js/editor/views/ease.js:37
+msgid "Instant"
+msgstr ""
+
+#: assets/src/js/editor/views/ease.js:70
+msgid "Preview the easing"
+msgstr ""
+
+#: assets/src/js/editor/views/ease.js:149
+msgid "Time"
+msgstr ""
+
+#: assets/src/js/spec/validate.js:27
+msgid "No such element inside this one: left out."
+msgstr ""
+
+#: assets/src/js/spec/validate.js:28
+msgid "This element does not have this setting: left out."
+msgstr ""

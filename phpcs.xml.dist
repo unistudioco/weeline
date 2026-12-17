@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<ruleset name="Weeline">
+	<description>WordPress Coding Standards for Weeline (NovaWork's ruleset).</description>
+
+	<file>weeline.php</file>
+	<file>uninstall.php</file>
+	<file>src</file>
+
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+	<exclude-pattern>*/assets/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg value="sp"/>
+	<arg name="parallel" value="8"/>
+
+	<config name="minimum_wp_version" value="6.5"/>
+	<config name="testVersion" value="8.1-"/>
+
+	<rule ref="WordPress"/>
+	<rule ref="PHPCompatibilityWP"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="weeline"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="weeline"/>
+				<element value="Weeline"/>
+				<element value="WEELINE"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Classes are PSR-4 (src/Plugin.php holds Weeline\Plugin), not class-*.php. -->
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>src/*</exclude-pattern>
+	</rule>
+</ruleset>

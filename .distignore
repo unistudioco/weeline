@@ -1,0 +1,28 @@
+# Files and folders that never ship in the WordPress.org zip.
+# bin/build-zip.sh and bin/plugin-check.sh both read this list.
+/.git
+/.github
+/.gitignore
+/.distignore
+/.editorconfig
+/.dev.env
+/.dev.env.example
+/.vscode
+/.idea
+/.claude
+/node_modules
+/bin
+/build
+/tests
+/Docs
+/CLAUDE.md
+/HANDOFF.md
+/.wordpress-org
+/README.md
+/phpcs.xml.dist
+/phpstan.neon.dist
+/composer.lock
+.DS_Store
+/playwright.config.js
+/test-results
+/playwright-report

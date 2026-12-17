@@ -1,0 +1,1925 @@
+/*
+ * Weeline — the floating Motion panel in the Elementor editor
+ * (assets/src/js/editor/), and the summary at the top of the Weeline
+ * section in Elementor's own panel.
+ *
+ * Values from the design: Inter Medium (or the system font), 13px labels,
+ * 11.5px values, 10px uppercase headings, 26px fields with 6px corners, a
+ * 16px panel corner, #2857f3 for what is active, #1f2124 for the dark panel.
+ * Light or dark follows Elementor's UI Theme (data-theme on the root, set by
+ * theme.js).
+ *
+ * Everything is scoped under .weeline-panel: this lives in Elementor's own window
+ * and must neither style it nor be styled by it. The few rules for
+ * Elementor's panel (the summary, the fold, the warning slots) are scoped
+ * under #elementor-panel and Weeline's own classes.
+ *
+ * Ported from ns-framework assets/src/css/motion-editor.css
+ * (@62ac893), free parts: the keyframes, tracks, units, device, media and
+ * icon rules are Weeline Pro's.
+ */
+
+.weeline-panel {
+	--weeline-panel-bg: #1f2124;
+	--weeline-panel-border: rgba(139, 139, 139, 0.25);
+	--weeline-panel-divider: rgba(134, 134, 134, 0.2);
+	--weeline-panel-divider-soft: rgba(131, 131, 131, 0.15);
+	--weeline-panel-title: rgba(213, 216, 220, 0.66);
+	--weeline-panel-head: rgba(213, 216, 220, 0.62);
+	--weeline-panel-label: #d5d8dc;
+	--weeline-panel-value: #ffffff;
+	--weeline-panel-placeholder: rgba(255, 255, 255, 0.56);
+	--weeline-panel-field: rgba(131, 131, 131, 0.15);
+	--weeline-panel-outline: rgba(131, 131, 131, 0.3);
+	--weeline-panel-tab: rgba(133, 133, 133, 0.1);
+	--weeline-panel-tab-on: rgba(131, 131, 131, 0.2);
+	--weeline-panel-accent: #2857f3;
+	--weeline-panel-accent-text: #8aa6ff;
+	--weeline-panel-icon: #d5d8dc;
+	--weeline-panel-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+	--weeline-panel-drop: rgba(40, 87, 243, 0.18);
+	--weeline-panel-pop: #2e3033;
+	--weeline-panel-opt-on: rgba(131, 131, 131, 0.15);
+	--weeline-panel-unit-text: #efa5e5;
+	--weeline-panel-unit-list: #3b3c3f;
+	--weeline-panel-unit-edge: rgba(133, 133, 133, 0.3);
+	--weeline-panel-unit-off: #868686;
+	--weeline-panel-unit-on: rgba(133, 133, 133, 0.16);
+	--weeline-panel-swatch-edge: rgba(255, 255, 255, 0.34);
+	--weeline-panel-field-hover: rgba(126, 126, 126, 0.4);
+	--weeline-panel-tile: #2857f3;
+	--weeline-panel-tile-mark: rgba(255, 255, 255, 0.92);
+	--weeline-panel-tile-edge: rgba(255, 255, 255, 0.22);
+	--weeline-panel-info-bg: rgba(138, 166, 255, 0.12);
+	--weeline-panel-info-edge: rgba(138, 166, 255, 0.28);
+	/* Structure's width; resizable, the shell writes the person's own. */
+	--weeline-panel-width: 300px;
+	--weeline-panel-radius: 16px;
+	--weeline-panel-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+	position: fixed;
+	/* Over the canvas and Structure (100), under Elementor's own menus and
+	   dialogs (its top bar's Publish menu is a popover at 1300). */
+	z-index: 1250;
+	top: 80px;
+	left: 0;
+	width: var(--weeline-panel-width);
+	max-height: calc(100vh - 24px);
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	background: var(--weeline-panel-bg);
+	border: 1px solid var(--weeline-panel-border);
+	border-radius: var(--weeline-panel-radius);
+	box-shadow: var(--weeline-panel-shadow);
+	overflow: hidden;
+	color: var(--weeline-panel-label);
+	font: 500 13px/1.3 var(--weeline-panel-font);
+	-webkit-font-smoothing: antialiased;
+	text-align: left;
+}
+
+.weeline-panel[data-theme="light"] {
+	--weeline-panel-bg: #ffffff;
+	--weeline-panel-pop: #f5f5f7;
+	--weeline-panel-opt-on: rgba(131, 131, 131, 0.14);
+	--weeline-panel-unit-text: #b0368f;
+	--weeline-panel-unit-list: #ffffff;
+	--weeline-panel-unit-edge: rgba(131, 131, 131, 0.3);
+	--weeline-panel-unit-off: #7a7a7a;
+	--weeline-panel-unit-on: rgba(131, 131, 131, 0.14);
+	--weeline-panel-swatch-edge: rgba(0, 0, 0, 0.14);
+	--weeline-panel-field-hover: rgba(126, 126, 126, 0.35);
+	/* The tile the other way round in light: a pale tile, the mark in the accent. */
+	--weeline-panel-tile: #ffffff;
+	--weeline-panel-tile-mark: #2857f3;
+	--weeline-panel-tile-edge: rgba(0, 0, 0, 0.12);
+	--weeline-panel-info-bg: rgba(40, 87, 243, 0.07);
+	--weeline-panel-info-edge: rgba(40, 87, 243, 0.2);
+	--weeline-panel-divider-soft: rgba(131, 131, 131, 0.14);
+	/* Figma's title and headings are rgba(0,0,0,.4): darkened to pass AA (4.5:1). */
+	--weeline-panel-title: rgba(0, 0, 0, 0.6);
+	--weeline-panel-head: rgba(0, 0, 0, 0.56);
+	--weeline-panel-label: #4c4c4c;
+	--weeline-panel-value: #1f2124;
+	--weeline-panel-placeholder: rgba(0, 0, 0, 0.58);
+	--weeline-panel-field: rgba(131, 131, 131, 0.1);
+	--weeline-panel-tab: rgba(131, 131, 131, 0.1);
+	--weeline-panel-tab-on: rgba(131, 131, 131, 0.16);
+	--weeline-panel-accent-text: #2857f3;
+	--weeline-panel-icon: #4c4c4c;
+	--weeline-panel-shadow: 0 16px 48px rgba(16, 24, 40, 0.14);
+}
+
+.weeline-panel[hidden] {
+	display: none;
+}
+
+.weeline-panel *,
+.weeline-panel *::before,
+.weeline-panel *::after {
+	box-sizing: border-box;
+}
+
+/* Elementor styles bare buttons and inputs in its window: start ours from nothing. */
+.weeline-panel :where(button) {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	line-height: inherit;
+	cursor: pointer;
+}
+
+.weeline-panel :where(button):focus-visible {
+	outline: 2px solid var(--weeline-panel-accent);
+	outline-offset: 1px;
+}
+
+/*
+ * Docked: in Elementor's own row after the canvas. The canvas makes room the
+ * way it does for a docked Structure: Elementor sizes it from
+ * --e-preview-width (editor.css, body.elementor-navigator-docked), so the
+ * body class here takes the panel's width off that too, Structure or not.
+ */
+body.weeline-panel-docked {
+	--e-preview-width: calc(100% - var(--e-editor-panel-width, 300px) - var(--weeline-panel-dock-width, 300px));
+}
+
+body.weeline-panel-docked.elementor-navigator-docked {
+	--e-preview-width: calc(100% - var(--e-editor-panel-width, 300px) - var(--e-editor-navigator-width, 0px) - var(--weeline-panel-dock-width, 300px));
+}
+
+.weeline-panel.is-docked {
+	position: relative;
+	top: auto !important;
+	left: auto !important;
+	flex: none;
+	height: 100%;
+	max-height: none;
+	border-width: 0 0 0 1px;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+/* Structure docked beside it: a line between the two. */
+body.elementor-navigator-docked .weeline-panel.is-docked {
+	border-right-width: 1px;
+}
+
+.weeline-panel.is-dragging {
+	user-select: none;
+	cursor: grabbing;
+}
+
+/*
+ * Resizing, as Structure resizes: docked, by its left edge; floating, by
+ * either side and the bottom. The handles are invisible strips on the edges.
+ */
+.weeline-panel__resize {
+	position: absolute;
+	z-index: 3;
+	touch-action: none;
+}
+
+.weeline-panel__resize--w,
+.weeline-panel__resize--e {
+	top: 0;
+	bottom: 0;
+	width: 6px;
+	cursor: ew-resize;
+}
+
+/* Inside the edges: the panel clips what overflows it. */
+.weeline-panel__resize--w {
+	left: 0;
+}
+
+.weeline-panel__resize--e {
+	right: 0;
+}
+
+.weeline-panel__resize--s {
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 6px;
+	cursor: ns-resize;
+}
+
+.weeline-panel.is-docked .weeline-panel__resize--e,
+.weeline-panel.is-docked .weeline-panel__resize--s {
+	display: none;
+}
+
+.weeline-panel__resize--w:hover,
+.weeline-panel.is-resizing .weeline-panel__resize--w {
+	box-shadow: inset 2px 0 0 var(--weeline-panel-accent);
+}
+
+.weeline-panel.is-resizing {
+	user-select: none;
+}
+
+/* While dragged near the right edge: where it will dock. */
+.weeline-panel-drop {
+	position: fixed;
+	z-index: 1249;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	width: var(--weeline-panel-dock-width, 300px);
+	background: rgba(40, 87, 243, 0.12);
+	border-left: 2px solid #2857f3;
+	pointer-events: none;
+}
+
+.weeline-panel-drop[hidden] {
+	display: none;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+
+.weeline-panel__head {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 48px;
+	padding: 0 16px 0 16px;
+	border-bottom: 1px solid var(--weeline-panel-divider);
+	cursor: grab;
+}
+
+.weeline-panel.is-docked .weeline-panel__head {
+	cursor: default;
+}
+
+.weeline-panel__title {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	color: var(--weeline-panel-title);
+	font-size: 13px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.weeline-panel__title b {
+	font-weight: 500;
+	color: var(--weeline-panel-label);
+}
+
+.weeline-panel__btn {
+	flex: none;
+	width: 26px;
+	height: 26px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 6px;
+	color: var(--weeline-panel-icon);
+}
+
+.weeline-panel__btn--sm {
+	width: 24px;
+	height: 24px;
+}
+
+.weeline-panel__btn:hover,
+.weeline-panel__btn.is-on {
+	background: var(--weeline-panel-tab-on);
+}
+
+.weeline-panel__btn[disabled] {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.weeline-panel__btn[disabled]:hover {
+	background: none;
+}
+
+.weeline-panel-icon {
+	display: block;
+	flex: none;
+}
+
+/* ── Body ───────────────────────────────────────────────────────────────── */
+
+.weeline-panel__body {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+}
+
+.weeline-panel__section {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 14px 16px 16px;
+}
+
+.weeline-panel__section + .weeline-panel__section {
+	border-top: 1px solid var(--weeline-panel-divider-soft);
+}
+
+.weeline-panel__section-head {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	height: 26px;
+}
+
+.weeline-panel__section-title {
+	flex: 1;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--weeline-panel-value);
+}
+
+.weeline-panel__empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	height: 86px;
+	border: 1px dashed var(--weeline-panel-outline);
+	border-radius: 8px;
+	color: var(--weeline-panel-placeholder);
+	font-size: 12px;
+}
+
+.weeline-panel__primary {
+	height: 28px;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0 12px !important;
+	border-radius: 6px;
+	background: var(--weeline-panel-accent) !important;
+	color: #ffffff !important;
+	font-size: 12px !important;
+}
+
+/* ── Views ──────────────────────────────────────────────────────────────── */
+
+.weeline-panel {
+	--weeline-panel-track: rgba(131, 131, 131, 0.3);
+	--weeline-panel-graph: rgba(0, 0, 0, 0.22);
+	--weeline-panel-curve: rgba(213, 216, 220, 0.75);
+	--weeline-panel-end: rgba(213, 216, 220, 0.7);
+}
+
+.weeline-panel[data-theme="light"] {
+	--weeline-panel-track: rgba(131, 131, 131, 0.25);
+	--weeline-panel-graph: rgba(131, 131, 131, 0.1);
+	--weeline-panel-curve: rgba(31, 33, 36, 0.45);
+	--weeline-panel-end: rgba(31, 33, 36, 0.35);
+}
+
+.weeline-panel__view {
+	flex: 1 1 auto;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.weeline-panel__head--sub {
+	padding: 0 10px;
+}
+
+.weeline-panel__title--center {
+	text-align: center;
+	color: var(--weeline-panel-value);
+}
+
+.weeline-panel__section--tight {
+	padding-top: 10px;
+	padding-bottom: 12px;
+}
+
+.weeline-panel__grow {
+	flex: 1;
+}
+
+.weeline-panel__note {
+	margin: 0;
+	font-size: 11px;
+	color: var(--weeline-panel-placeholder);
+}
+
+/* ── The effects list ───────────────────────────────────────────────────── */
+
+.weeline-panel__effect {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+}
+
+.weeline-panel__item,
+.weeline-panel__pick {
+	flex: 1;
+	min-width: 0;
+	height: 30px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0 8px !important;
+	border: 1px solid var(--weeline-panel-outline) !important;
+	border-radius: 7px;
+	font-size: 12.5px !important;
+	color: var(--weeline-panel-value) !important;
+	text-align: left;
+}
+
+.weeline-panel__item:hover {
+	background: var(--weeline-panel-tab-on) !important;
+}
+
+.weeline-panel__item-icon {
+	display: inline-flex;
+	flex: none;
+	color: var(--weeline-panel-icon);
+	opacity: 0.85;
+}
+
+.weeline-panel__item-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+/* The eye shows on hover and focus, and always on a hidden effect. */
+.weeline-panel__eye {
+	opacity: 0;
+}
+
+.weeline-panel__effect:hover .weeline-panel__eye,
+.weeline-panel__effect:focus-within .weeline-panel__eye,
+.weeline-panel__effect.is-off .weeline-panel__eye {
+	opacity: 1;
+}
+
+.weeline-panel__effect.is-off .weeline-panel__item {
+	color: var(--weeline-panel-placeholder) !important;
+}
+
+.weeline-panel__effect.is-off .weeline-panel__item-icon {
+	opacity: 0.45;
+}
+
+.weeline-panel__empty .weeline-panel__primary {
+	margin-top: 2px;
+}
+
+.weeline-panel__foot {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 10px 16px 12px;
+	border-top: 1px solid var(--weeline-panel-divider);
+	container: weeline-foot / inline-size;
+}
+
+/* No room for the words (a narrow panel): icons only, the words as their tip.
+ * Measured in English: Preview, Timeline, Copy and Paste take 257px of the
+ * content box, which is 266px in the panel's default 300px. */
+@container weeline-foot (max-width: 260px) {
+	.weeline-panel__ghost-text {
+		display: none;
+	}
+
+	.weeline-panel__foot .weeline-panel__ghost {
+		width: 26px;
+		justify-content: center;
+		padding: 0 !important;
+	}
+}
+
+.weeline-panel__ghost {
+	height: 26px;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0 10px !important;
+	border: 1px solid var(--weeline-panel-outline) !important;
+	border-radius: 6px;
+	color: var(--weeline-panel-value) !important;
+	font-size: 11.5px !important;
+}
+
+.weeline-panel__ghost:hover {
+	background: var(--weeline-panel-tab-on) !important;
+}
+
+.weeline-panel__ghost[disabled] {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.weeline-panel__btn--box {
+	background: var(--weeline-panel-field);
+	/* Drawn as a field: no border at rest, on hover, the accent on focus. */
+	border: 1px solid transparent !important;
+	transition: border-color 0.12s ease;
+}
+
+.weeline-panel__btn--box:hover {
+	border-color: var(--weeline-panel-field-hover) !important;
+}
+
+.weeline-panel__btn--box:focus-visible {
+	outline: none;
+	border-color: var(--weeline-panel-accent) !important;
+}
+
+
+/* ── Add, presets ───────────────────────────────────────────────────────── */
+
+.weeline-panel__search {
+	flex: none;
+	margin: 12px 16px 4px;
+	height: 26px;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0 8px;
+	border-radius: 6px;
+	background: var(--weeline-panel-field);
+	border: 1px solid transparent;
+	transition: border-color 0.12s ease;
+	color: var(--weeline-panel-placeholder);
+}
+
+.weeline-panel .weeline-panel__search:hover {
+	border-color: var(--weeline-panel-field-hover);
+}
+
+.weeline-panel .weeline-panel__search:focus-within {
+	border-color: var(--weeline-panel-accent);
+}
+
+.weeline-panel .weeline-panel__search input {
+	flex: 1;
+	min-width: 0;
+	height: auto;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	background: transparent;
+	font: 500 11.5px/1 var(--weeline-panel-font);
+	color: var(--weeline-panel-value);
+	outline: none;
+}
+
+.weeline-panel__search input::placeholder {
+	color: var(--weeline-panel-placeholder);
+}
+
+.weeline-panel__group {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	padding: 8px 10px 6px;
+}
+
+.weeline-panel__group + .weeline-panel__group {
+	border-top: 1px solid var(--weeline-panel-divider-soft);
+}
+
+.weeline-panel__group-head {
+	padding: 4px 6px 6px;
+	font-size: 10px;
+	letter-spacing: 0.4px;
+	text-transform: uppercase;
+	color: var(--weeline-panel-head);
+}
+
+.weeline-panel__pick {
+	flex: none;
+	width: 100%;
+	gap: 10px;
+	padding: 0 6px !important;
+	border-color: transparent !important;
+	border-radius: 6px;
+}
+
+.weeline-panel__pick:hover,
+.weeline-panel__pick:focus-visible {
+	background: var(--weeline-panel-tab-on) !important;
+}
+
+.weeline-panel__pick[disabled] {
+	opacity: 0.45;
+	cursor: default;
+	background: none !important;
+}
+
+/* ── An effect's editor ─────────────────────────────────────────────────── */
+
+.weeline-panel__group--fields {
+	gap: 12px;
+	padding: 16px;
+}
+
+.weeline-panel__group--fields .weeline-panel__group-head {
+	padding: 0;
+}
+
+.weeline-panel__row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 26px;
+}
+
+.weeline-panel__label {
+	flex: 1 1 0;
+	min-width: 0;
+	font-size: 13px;
+	color: var(--weeline-panel-label);
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.weeline-panel__ctl {
+	flex: 1 1 0;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+
+.weeline-panel__ctl--end {
+	justify-content: flex-end;
+}
+
+.weeline-panel .weeline-panel__fld {
+	flex: 1;
+	min-width: 0;
+	height: 26px;
+	min-height: 0;
+	margin: 0;
+	padding: 0 8px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	border-radius: 6px;
+	background: var(--weeline-panel-field);
+	/* No border at rest: it shows on hover, and in the accent on focus. */
+	border: 1px solid transparent;
+	box-shadow: none;
+	transition: border-color 0.12s ease;
+	font: 500 11.5px/1 var(--weeline-panel-font);
+	color: var(--weeline-panel-value);
+	text-align: left;
+	cursor: pointer;
+}
+
+.weeline-panel select.weeline-panel__fld {
+	appearance: none;
+	-webkit-appearance: none;
+	padding-right: 24px;
+	background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+	background-position: calc(100% - 12px) 11px, calc(100% - 8px) 11px;
+	background-size: 4px 4px;
+	background-repeat: no-repeat;
+}
+
+.weeline-panel select.weeline-panel__fld option {
+	color: #1f2124;
+	background: #ffffff;
+}
+
+.weeline-panel .weeline-panel__fld:hover {
+	border-color: var(--weeline-panel-field-hover);
+}
+
+.weeline-panel .weeline-panel__fld:focus-within,
+.weeline-panel select.weeline-panel__fld:focus {
+	outline: none;
+	border-color: var(--weeline-panel-accent);
+}
+
+.weeline-panel__fld--input {
+	cursor: text;
+}
+
+.weeline-panel .weeline-panel__fld--input input {
+	flex: 1;
+	min-width: 0;
+	width: 100%;
+	height: auto;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	background: transparent;
+	font: inherit;
+	color: inherit;
+	outline: none;
+	font-variant-numeric: tabular-nums;
+}
+
+.weeline-panel .weeline-panel__fld--input input:disabled {
+	color: var(--weeline-panel-placeholder);
+}
+
+.weeline-panel__unit {
+	flex: none;
+	font-size: 10.5px;
+	color: var(--weeline-panel-placeholder);
+}
+
+.weeline-panel__fld--link {
+	color: var(--weeline-panel-accent-text) !important;
+}
+
+/* A slider row: the number, then its track. */
+.weeline-panel .weeline-panel__range {
+	flex: 1 1 0;
+	width: auto;
+	min-width: 32px;
+	height: 16px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	outline: none;
+	background: transparent;
+	appearance: none;
+	-webkit-appearance: none;
+	cursor: pointer;
+}
+
+.weeline-panel .weeline-panel__range:focus-visible::-webkit-slider-thumb {
+	box-shadow: 0 0 0 3px rgba(40, 87, 243, 0.45);
+}
+
+/*
+ * Every control takes the same half of the row, so they all line up: beside
+ * a track the number is 64px and the track takes the rest; X and Y share it.
+ */
+.weeline-panel .weeline-panel__fld--short {
+	flex: 0 0 64px;
+	width: 64px;
+}
+
+.weeline-panel__row--pair .weeline-panel__fld--input {
+	flex: 1 1 0;
+}
+
+/*
+ * A block row (a field's `block: true`): the label on its own line, then the
+ * control the whole width: a slider's track first, the full width less its
+ * 64px number, as Elementor lays out its own sliders.
+ */
+.weeline-panel__row--block {
+	flex-wrap: wrap;
+	row-gap: 8px;
+}
+
+.weeline-panel__row--block > .weeline-panel__label {
+	flex: 0 0 100%;
+}
+
+.weeline-panel__row--block > .weeline-panel__ctl {
+	flex: 1 1 100%;
+	gap: 12px;
+}
+
+.weeline-panel__row--block .weeline-panel__range {
+	order: -1;
+}
+
+.weeline-panel .weeline-panel__range::-webkit-slider-runnable-track {
+	height: 3px;
+	border-radius: 2px;
+	background: var(--weeline-panel-track);
+}
+
+.weeline-panel .weeline-panel__range::-moz-range-track {
+	height: 3px;
+	border-radius: 2px;
+	background: var(--weeline-panel-track);
+}
+
+.weeline-panel .weeline-panel__range::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	width: 12px;
+	height: 12px;
+	margin-top: -4.5px;
+	border: 0;
+	border-radius: 50%;
+	background: #ffffff;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.weeline-panel .weeline-panel__range::-moz-range-thumb {
+	width: 12px;
+	height: 12px;
+	border: 0;
+	border-radius: 50%;
+	background: #ffffff;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.weeline-panel__seg {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	border-radius: 6px;
+	background: var(--weeline-panel-tab);
+}
+
+.weeline-panel__seg button {
+	flex: 1 1 0;
+	min-width: 0;
+	height: 24px;
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	padding: 0 6px !important;
+	border-radius: 5px;
+	font-size: 11.5px !important;
+	color: var(--weeline-panel-value) !important;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.weeline-panel__seg button.is-on {
+	background: var(--weeline-panel-accent) !important;
+	color: #ffffff !important;
+}
+
+.weeline-panel__switch {
+	position: relative;
+	flex: none;
+	width: 28px;
+	height: 16px;
+	border-radius: 8px;
+	background: var(--weeline-panel-tab) !important;
+	border: 1px solid var(--weeline-panel-outline) !important;
+}
+
+.weeline-panel__switch i {
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: var(--weeline-panel-placeholder);
+	transition: transform 0.15s ease;
+}
+
+.weeline-panel__switch[aria-checked="true"] {
+	background: var(--weeline-panel-accent) !important;
+	border-color: var(--weeline-panel-accent) !important;
+}
+
+.weeline-panel__switch[aria-checked="true"] i {
+	background: #ffffff;
+	transform: translateX(12px);
+}
+
+/* ── Easing ─────────────────────────────────────────────────────────────── */
+
+.weeline-panel__ease {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px 16px 16px;
+}
+
+.weeline-panel__ease > select.weeline-panel__fld {
+	flex: none;
+	height: 28px;
+	font-size: 12px;
+}
+
+.weeline-panel__tabs {
+	display: flex;
+	border: 1px solid var(--weeline-panel-outline);
+	border-radius: 6px;
+	background: var(--weeline-panel-tab);
+}
+
+.weeline-panel__tabs button {
+	flex: 1;
+	height: 26px;
+	border-radius: 5px;
+	font-size: 12px !important;
+	color: var(--weeline-panel-placeholder) !important;
+}
+
+.weeline-panel__tabs button.is-on {
+	background: var(--weeline-panel-tab-on) !important;
+	color: var(--weeline-panel-value) !important;
+	box-shadow: inset 0 0 0 1px var(--weeline-panel-outline);
+}
+
+.weeline-panel__graph {
+	position: relative;
+	border-radius: 8px;
+	background: var(--weeline-panel-graph);
+}
+
+.weeline-panel__graph svg {
+	display: block;
+	width: 100%;
+	height: auto;
+	overflow: visible;
+}
+
+.weeline-panel__graph-arm {
+	stroke: var(--weeline-panel-accent);
+	stroke-width: 2;
+}
+
+.weeline-panel__graph-curve {
+	fill: none;
+	stroke: var(--weeline-panel-curve);
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.weeline-panel__graph-end {
+	fill: var(--weeline-panel-end);
+}
+
+.weeline-panel__graph-handle {
+	fill: var(--weeline-panel-accent);
+	cursor: grab;
+	touch-action: none;
+}
+
+.weeline-panel__graph-handle:hover {
+	stroke: rgba(40, 87, 243, 0.35);
+	stroke-width: 6;
+}
+
+.weeline-panel__graph-handle:active {
+	cursor: grabbing;
+}
+
+/* ── In Elementor's panel: the Motion section's summary ─────────────────── */
+
+.weeline-panel-summary {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.weeline-panel-summary__list {
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--e-a-color-txt, #515962);
+}
+
+.weeline-panel-summary__list.is-empty {
+	color: var(--e-a-color-txt-muted, #818a96);
+}
+
+.weeline-panel-summary__open {
+	align-self: flex-start;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 28px;
+	padding: 0 10px;
+	border: 1px solid var(--e-a-border-color-bold, #d5d8dc);
+	border-radius: 4px;
+	background: transparent;
+	color: var(--e-a-color-txt, #515962);
+	font: inherit;
+	font-size: 12px;
+	cursor: pointer;
+	transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.weeline-panel-summary__open:hover {
+	background: var(--e-a-bg-hover, rgba(0, 0, 0, 0.04));
+	border-color: var(--e-a-border-color-focus, #9da5ae);
+}
+
+.weeline-panel-summary__open:focus-visible {
+	outline: 2px solid #2857f3;
+	outline-offset: 1px;
+}
+
+.weeline-panel-summary__open kbd {
+	padding: 0 4px;
+	border-radius: 3px;
+	background: var(--e-a-bg-hover, rgba(0, 0, 0, 0.06));
+	font: inherit;
+	font-size: 11px;
+	opacity: 0.8;
+}
+
+.elementor-control-weeline-flash {
+	animation: weeline-panel-flash 1.2s ease;
+}
+
+@keyframes weeline-panel-flash {
+	0%,
+	40% {
+		background: rgba(40, 87, 243, 0.14);
+	}
+
+	100% {
+		background: transparent;
+	}
+}
+
+/* The easing editor's rows: label, then its control at the end. */
+.weeline-panel__ease-rows {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+
+.weeline-panel__graph {
+	padding: 4px 0;
+}
+
+.weeline-panel__ease .weeline-panel__tabs {
+	padding: 2px;
+}
+
+/* Preview: the square rides the bar with the easing and Time. */
+/*
+ * A track the square rides along, not a switch: the field's quiet fill, the
+ * square in the accent, and a tick where the easing starts (0) and ends (1).
+ * ease.js keeps a sixth of the run free at each end for overshoot, so the
+ * ticks sit there: 4px inset + half the 20px square + a sixth (five sixths)
+ * of the run, which is the width less the square and both insets.
+ */
+.weeline-panel__ride {
+	position: relative;
+	flex: 1;
+	height: 28px;
+	padding: 0 !important;
+	border-radius: 8px;
+	background: var(--weeline-panel-field) !important;
+	overflow: hidden;
+	cursor: pointer;
+}
+
+.weeline-panel__ride:hover {
+	background: var(--weeline-panel-field-hover) !important;
+}
+
+.weeline-panel__ride::before,
+.weeline-panel__ride::after {
+	content: "";
+	position: absolute;
+	top: 9px;
+	width: 1px;
+	height: 10px;
+	background: var(--weeline-panel-outline);
+}
+
+.weeline-panel__ride::before {
+	left: calc(14px + (100% - 28px) / 6);
+}
+
+.weeline-panel__ride::after {
+	left: calc(14px + (100% - 28px) * 5 / 6);
+}
+
+.weeline-panel__ride i {
+	position: absolute;
+	z-index: 1;
+	top: 4px;
+	left: calc(4px + (100% - 28px) / 6);
+	width: 20px;
+	height: 20px;
+	border-radius: 5px;
+	background: var(--weeline-panel-accent);
+	will-change: transform;
+}
+
+/* Floating, the bottom edge resizes: three dots say so. */
+.weeline-panel__grip {
+	display: flex;
+	justify-content: center;
+	background: var(--weeline-panel-graph);
+	color: var(--weeline-panel-placeholder);
+	height: 12px;
+	pointer-events: none;
+	width: 100%;
+	z-index: 2;
+}
+
+.weeline-panel__grip > * {
+	margin-top: -2px;
+}
+
+.weeline-panel.is-docked .weeline-panel__grip {
+	display: none;
+}
+
+.weeline-panel:not(.is-docked) .weeline-panel__resize--s {
+	height: 10px;
+}
+
+/*
+ * While the panel docks, undocks or is resized, Elementor's own 0.5s width
+ * transition on the canvas and its panel is off: the canvas takes its new
+ * width at once, so nothing is squeezed while it catches up.
+ */
+body.weeline-panel-moving #elementor-preview,
+body.weeline-panel-moving #elementor-panel {
+	transition: none !important;
+}
+
+.weeline-panel__color {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.weeline-panel .weeline-panel__swatch {
+	flex: none;
+	width: 26px;
+	height: 26px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--weeline-panel-swatch-edge) !important;
+	border-radius: 6px;
+	background: var(--weeline-panel-field);
+	box-shadow: none;
+	cursor: pointer;
+}
+
+.weeline-panel button.weeline-panel__swatch:focus-visible {
+	outline: 2px solid var(--weeline-panel-accent);
+	outline-offset: 1px;
+}
+
+/* None, or its own colour: a struck-through swatch. */
+.weeline-panel .weeline-panel__swatch.is-own {
+	background: linear-gradient(135deg, transparent 46%, var(--weeline-panel-placeholder) 47% 53%, transparent 54%), var(--weeline-panel-field);
+}
+
+/* ── In Elementor's panel: the Motion section, folded ───────────────────── */
+
+.weeline-panel-summary__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.weeline-panel-summary__more {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--e-a-color-txt-muted, #818a96);
+	font: inherit;
+	font-size: 11.5px;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	cursor: pointer;
+}
+
+.weeline-panel-summary__more:hover {
+	color: var(--e-a-color-txt, #515962);
+}
+
+/* The summary's own section, its controls folded (summary.js marks them). */
+#elementor-panel .weeline-panel-folded > .weeline-panel-fold-item {
+	display: none !important;
+}
+
+/* A clip in the list: its name, then when it starts. */
+.weeline-panel__item-meta {
+	flex: none;
+	font-size: 11px;
+	color: var(--weeline-panel-placeholder);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Floating, it is never shorter than this (the shell's resize keeps to it too). */
+.weeline-panel:not(.is-docked) {
+	min-height: 330px;
+}
+
+/* ── Help: a "?" beside a label, its words in one floating tip ─────────── */
+
+.weeline-panel__label {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+}
+
+.weeline-panel__label > span:first-child {
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.weeline-panel__help {
+	flex: none;
+	width: 14px;
+	height: 14px;
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	padding: 0 !important;
+	border: 1px solid var(--weeline-panel-outline) !important;
+	border-radius: 50%;
+	font-size: 9.5px !important;
+	font-weight: 600;
+	line-height: 1 !important;
+	color: var(--weeline-panel-placeholder) !important;
+	cursor: help !important;
+}
+
+.weeline-panel__help:hover,
+.weeline-panel__help:focus-visible {
+	color: var(--weeline-panel-value) !important;
+	border-color: var(--weeline-panel-placeholder) !important;
+}
+
+/* Fixed: the panel's body scrolls, and would clip a tip on its last rows. */
+.weeline-panel__tip {
+	position: fixed;
+	z-index: 10000;
+	max-width: 240px;
+	padding: 7px 9px;
+	border-radius: 7px;
+	background: #111214;
+	color: #e8eaed;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+	font-size: 11.5px;
+	font-weight: 400;
+	line-height: 1.45;
+	pointer-events: none;
+}
+
+.weeline-panel[data-theme="light"] .weeline-panel__tip {
+	background: #1f2124;
+	color: #ffffff;
+}
+
+/* ── Sequence: what the Timeline plays, in order ───────────────────────── */
+
+.weeline-panel__seq {
+	flex: none;
+	width: 100%;
+}
+
+.weeline-panel__seq-dot {
+	flex: none;
+	width: 6px;
+	height: 6px;
+	margin: 0 3px;
+	border-radius: 50%;
+	background: var(--weeline-panel-accent);
+}
+
+/* ── The panel's select: a button and its floating listbox ─────────────── */
+
+.weeline-panel .weeline-panel__select {
+	gap: 6px;
+	cursor: pointer;
+}
+
+.weeline-panel__select-text {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.weeline-panel__caret {
+	flex: none;
+	opacity: 0.7;
+}
+
+.weeline-panel__select[aria-expanded="true"] {
+	border-color: var(--weeline-panel-accent) !important;
+}
+
+.weeline-panel__select[aria-expanded="true"] .weeline-panel__caret {
+	transform: rotate(180deg);
+}
+
+.weeline-panel__menu {
+	position: fixed;
+	z-index: 10001;
+	max-width: 280px;
+	overflow-y: auto;
+	padding: 4px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	border: 1px solid var(--weeline-panel-border);
+	border-radius: 8px;
+	background: var(--weeline-panel-pop);
+	box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+	outline: none;
+	font: 500 11.5px/1.2 var(--weeline-panel-font);
+	color: var(--weeline-panel-label);
+}
+
+.weeline-panel__menu.has-tiles {
+	max-width: none;
+}
+
+.weeline-panel__menu.has-head {
+	padding: 0 4px 12px;
+}
+
+.weeline-panel[data-theme="light"] .weeline-panel__menu,
+.weeline-panel[data-theme="light"] .weeline-panel__picker {
+	box-shadow: 0 14px 40px rgba(16, 24, 40, 0.18);
+}
+
+.weeline-panel__menu-head {
+	flex: none;
+	padding: 12px 4px 8px;
+	font-size: 13px;
+	color: var(--weeline-panel-label);
+}
+
+.weeline-panel__opt {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 26px;
+	padding: 6px 12px;
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.weeline-panel__opt.is-active {
+	background: var(--weeline-panel-opt-on);
+}
+
+.weeline-panel__opt[aria-selected="true"] {
+	color: var(--weeline-panel-accent-text);
+}
+
+.weeline-panel__opt-dot {
+	flex: none;
+	width: 12px;
+	height: 12px;
+	border: 1px solid var(--weeline-panel-swatch-edge);
+	border-radius: 3px;
+}
+
+.weeline-panel__opt-text {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.weeline-panel__opt-check {
+	flex: none;
+}
+
+/* The colour picker: a shade square, a hue strip, the hex. */
+.weeline-panel__picker {
+	position: fixed;
+	z-index: 10001;
+	width: 200px;
+	padding: 8px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	border: 1px solid var(--weeline-panel-border);
+	border-radius: 8px;
+	background: var(--weeline-panel-pop);
+	box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+}
+
+.weeline-panel__sv {
+	position: relative;
+	height: 120px;
+	border-radius: 4px;
+	background-image: linear-gradient(to top, #000000, transparent), linear-gradient(to right, #ffffff, transparent);
+	cursor: crosshair;
+	touch-action: none;
+	outline: none;
+}
+
+.weeline-panel__hue {
+	position: relative;
+	height: 10px;
+	margin: 0 5px;
+	border-radius: 5px;
+	background: linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+	cursor: pointer;
+	touch-action: none;
+	outline: none;
+}
+
+/* Transparency: the colour fading out over a checkerboard. */
+.weeline-panel__alpha {
+	position: relative;
+	height: 10px;
+	margin: 0 5px;
+	border-radius: 5px;
+	background-image: linear-gradient(to right, transparent, var(--pick-solid, #000000)), conic-gradient(#c8c8c8 25%, #ffffff 0 50%, #c8c8c8 0 75%, #ffffff 0);
+	background-size: auto, 8px 8px;
+	cursor: pointer;
+	touch-action: none;
+	outline: none;
+}
+
+.weeline-panel__alpha i {
+	top: 50%;
+	background: transparent;
+}
+
+.weeline-panel__sv i,
+.weeline-panel__hue i,
+.weeline-panel__alpha i {
+	position: absolute;
+	width: 12px;
+	height: 12px;
+	margin: -6px 0 0 -6px;
+	border: 2px solid #ffffff;
+	border-radius: 50%;
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.4);
+	pointer-events: none;
+}
+
+.weeline-panel__hue i {
+	top: 50%;
+}
+
+.weeline-panel__sv:focus-visible i,
+.weeline-panel__hue:focus-visible i,
+.weeline-panel__alpha:focus-visible i {
+	box-shadow: 0 0 0 2px var(--weeline-panel-accent), 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.weeline-panel__pick-row {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.weeline-panel__pick-row .weeline-panel__swatch {
+	cursor: default;
+	background-image: linear-gradient(var(--pick, transparent), var(--pick, transparent)), conic-gradient(#c8c8c8 25%, #ffffff 0 50%, #c8c8c8 0 75%, #ffffff 0);
+	background-size: auto, 8px 8px;
+}
+
+.weeline-panel__pick-alpha {
+	flex: 0 0 56px;
+}
+
+.weeline-panel__note {
+	margin: -6px 0 0;
+	font-size: 11.5px;
+	color: var(--weeline-panel-placeholder);
+}
+
+
+/* ── Preset tiles: each preset acting out its own motion ──────────────────
+   One animation for every tile: a tile's preset sets the custom properties
+   it starts from (fields.js tileOf()), and it comes to rest, holds, and
+   plays again. Transform, opacity, a small blur and a clip on a 10px
+   square: the compositor's work, nothing laid out again. Tiles scrolled out
+   of the list are still (`.is-still`); the list is gone once it closes;
+   Reduced Motion shows each at rest. */
+.weeline-panel__tile {
+	flex: none;
+	width: 32px;
+	height: 26px;
+	border-radius: 5px;
+	background: var(--weeline-panel-tile);
+	box-shadow: inset 0 0 0 1px var(--weeline-panel-tile-edge);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	perspective: 60px;
+}
+
+.weeline-panel__tile b {
+	display: block;
+	width: 10px;
+	height: 10px;
+	border-radius: 2px;
+	background: var(--weeline-panel-tile-mark);
+	transform-origin: var(--tor, 50% 50%);
+	animation: weeline-panel-tile 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+	will-change: transform, opacity;
+}
+
+.weeline-panel__tile.is-still b {
+	animation-play-state: paused;
+}
+
+.weeline-panel__tile--sm {
+	width: 26px;
+	height: 20px;
+	border-radius: 4px;
+}
+
+.weeline-panel__tile--sm b {
+	width: 8px;
+	height: 8px;
+}
+
+@keyframes weeline-panel-tile {
+	0%,
+	12% {
+		opacity: var(--to, 1);
+		transform: translate(var(--tx, 0), var(--ty, 0)) rotate(var(--tr, 0deg)) rotateX(var(--trx, 0deg)) rotateY(var(--try, 0deg)) skew(var(--tkx, 0deg), var(--tky, 0deg)) scale(var(--ts, 1));
+		filter: blur(var(--tb, 0px));
+		clip-path: var(--tc, inset(0 0 0 0));
+	}
+
+	62%,
+	100% {
+		opacity: 1;
+		transform: translate(0, 0) rotate(0deg) rotateX(0deg) rotateY(0deg) skew(0deg, 0deg) scale(1);
+		filter: blur(0px);
+		clip-path: var(--tce, inset(0 0 0 0));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.weeline-panel__tile b {
+		animation: none;
+	}
+}
+
+/* The Preset field: the chosen preset's tile, then its name. */
+.weeline-panel .weeline-panel__select--tile {
+	padding-left: 2px;
+	gap: 8px;
+}
+
+.weeline-panel__select--tile .weeline-panel__select-text {
+	flex: 1;
+}
+
+/* The list's search field. */
+.weeline-panel__menu-search {
+	position: sticky;
+	top: -4px;
+	z-index: 1;
+	flex: none;
+	display: flex;
+	margin: -4px -4px 2px;
+	padding: 6px 12px 4px;
+	background: var(--weeline-panel-pop);
+}
+
+.weeline-panel .weeline-panel__menu-search input {
+	flex: 1;
+	min-width: 0;
+	height: 26px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	box-shadow: none;
+	background: none;
+	font: 500 11.5px/1 var(--weeline-panel-font);
+	color: var(--weeline-panel-value);
+	outline: none;
+}
+
+.weeline-panel .weeline-panel__menu-search input::placeholder {
+	color: var(--weeline-panel-placeholder);
+}
+
+.weeline-panel__menu-none {
+	padding: 8px 12px 10px;
+	font-size: 11.5px;
+	color: var(--weeline-panel-placeholder);
+}
+
+/* With tiles, a roomier row. */
+.weeline-panel__opt:has(.weeline-panel__tile) {
+	gap: 10px;
+	padding: 2px 8px 2px 2px;
+	border-radius: 7px;
+}
+
+/* ── Weeline Pro, in the Add list's categories (D-42, D-52, D-59) ───────
+   Dimmed, with a small crown on the right; pressed, one line and a link
+   under the row. Never a control that looks usable and is not: the row is
+   aria-disabled yet focusable (it opens the line), and dimmed by its icon and
+   name so the crown keeps its full colour. */
+
+/* One Add entry: its button, and a Pro entry's line under it. */
+.weeline-panel__entry {
+	display: flex;
+	flex-direction: column;
+}
+
+.weeline-panel__pick--pro .weeline-panel__item-icon,
+.weeline-panel__pick--pro .weeline-panel__item-name {
+	opacity: 0.55;
+}
+
+.weeline-panel__teaser {
+	display: flex;
+	flex-direction: column;
+}
+
+.weeline-panel__teaser .weeline-panel__item-name {
+	flex: 1;
+}
+
+/* The Pro marker (D-59): Phosphor's crown-simple, regular weight, an outline,
+   in the gradient of the settings screen's Get Pro button (admin.css,
+   #weeline-pro-grad: bottom left to top right). A gradient background cut by the
+   crown as a mask, so there is no <defs> id to collide or to define once per
+   document: the panel can sit in Elementor's own document or beside it, in
+   the light or the dark UI theme, and it needs no colour from either. No
+   background, border or box of its own. Its name is the aria-label and title
+   ("Pro"), never text. */
+.weeline-panel__pro {
+	flex: none;
+	display: block;
+	width: 16px;
+	height: 16px;
+	background: linear-gradient(to top right, #f08a3c, #e0559a 40%, #8b6cf0 72%, #2065f5);
+	-webkit-mask: url("../icons/crown-simple.svg") center / contain no-repeat;
+	mask: url("../icons/crown-simple.svg") center / contain no-repeat;
+}
+
+/* "Soon" (the one entry Pro does not have yet): in the crown's place, plain
+   quiet text from the panel's own tokens, never a button or a pill — no
+   fill, border or radius — and not dimmed with the label, so it stays
+   readable in both themes. */
+.weeline-panel__soon {
+	flex: none;
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 16px;
+	letter-spacing: 0.01em;
+	color: var(--weeline-panel-placeholder);
+}
+
+.weeline-panel__teaser-body {
+	padding: 2px 8px 10px 32px;
+	font-size: 11.5px;
+	line-height: 1.45;
+	color: var(--weeline-panel-label);
+}
+
+.weeline-panel__teaser-body p {
+	margin: 0 0 6px;
+}
+
+.weeline-panel .weeline-panel__teaser-link {
+	color: var(--weeline-panel-accent-text);
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.weeline-panel .weeline-panel__teaser-link:focus-visible {
+	outline: 2px solid var(--weeline-panel-accent);
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+
+/*
+ * An info note in the panel: why a row is missing, what plays an element.
+ * A tinted box, the accent's hue, readable in light and dark.
+ */
+.weeline-panel__note--info,
+.weeline-panel__getpro {
+	display: block;
+	flex: 1 1 auto; /* the whole control cell, which a block row makes the full width */
+	margin: 0;
+	padding: 8px;
+	border: 1px solid var(--weeline-panel-info-edge);
+	border-radius: 6px;
+	background: var(--weeline-panel-info-bg);
+	font-size: 11.5px;
+	line-height: 1.45;
+	color: var(--weeline-panel-label);
+}
+
+/* The Nested row's line and its Get Pro link (fields.js nestedRow()). */
+
+.weeline-panel__getpro p {
+	margin: 0 0 6px;
+}
+
+/* An extension's slot in the list, when nothing fills it. */
+.weeline-panel__slot:empty {
+	display: none;
+}
+
+/* ── In Elementor's panel: the conflict slots at the end of each tab ───────
+   (weeline_warn_*, filled by the conflicts explainer). Empty, they take no room. */
+
+#elementor-panel .elementor-control:has(> .elementor-control-content .weeline-warnings:empty) {
+	display: none;
+}
+
+/* The explanations themselves (editor/conflicts.js), in Elementor's own
+   warning colours, so they follow its light and dark UI themes. */
+#elementor-panel .weeline-warning {
+	margin: 6px 0 0;
+	padding: 10px 12px;
+	border-inline-start: 3px solid var(--e-a-color-warning, #f59e0b);
+	border-radius: 2px;
+	background: var(--e-a-bg-warning, rgb(245 158 11 / 0.12));
+	color: var(--e-a-color-txt, inherit);
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+#elementor-panel .weeline-warning b {
+	font-weight: 600;
+}
+
+/* A dot on a Weeline tab with something set; amber when something in it
+   is skipped. */
+#elementor-panel .elementor-control-type-tab.weeline-tab--set .elementor-panel-tab-heading::before,
+#elementor-panel .elementor-control-type-tab.weeline-tab--clash .elementor-panel-tab-heading::before {
+	content: "";
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	margin-inline-end: 6px;
+	border-radius: 50%;
+	vertical-align: middle;
+	background: var(--e-a-color-success, #22c55e);
+}
+
+#elementor-panel .elementor-control-type-tab.weeline-tab--clash .elementor-panel-tab-heading::before {
+	background: var(--e-a-color-warning, #f59e0b);
+}
+
+/*
+ * The Weeline widgets' icons in Elementor's widget list (the "Weeline"
+ * category). The SVG is a mask over currentColor, so the icon takes the colour
+ * of Elementor's own eicons in the light and the dark UI theme, and on hover.
+ * The class is the widget's get_icon(); these are the only rules not scoped
+ * under .weeline-panel, as Elementor draws the list outside it.
+ *
+ * Each icon is drawn on a 40x40 artboard inside a 32x32 live area. The mask is
+ * drawn at 125% so the live area fills the 1em box, which is how Elementor's
+ * own glyphs fill theirs. forced-color-adjust keeps the icon visible in
+ * Windows high-contrast mode, which would otherwise paint over the background.
+ * Vite inlines the SVG as a data URI: a mask image is fetched in CORS mode, so
+ * a file served from a CDN domain would be refused.
+ *
+ * Ported from ns-framework scripts/build-widget-icons.py (@62ac893), the rules
+ * it writes.
+ */
+[class^="weeline-widget-icon-"],
+[class*=" weeline-widget-icon-"] {
+	display: inline-block;
+	font-style: normal;
+	line-height: 1;
+}
+
+[class^="weeline-widget-icon-"]::before,
+[class*=" weeline-widget-icon-"]::before {
+	content: "";
+	display: inline-block;
+	width: 1em;
+	height: 1em;
+	vertical-align: top;
+	background-color: currentColor;
+	forced-color-adjust: none;
+	-webkit-mask: var(--weeline-widget-icon) center / 125% no-repeat;
+	mask: var(--weeline-widget-icon) center / 125% no-repeat;
+}
+
+.weeline-widget-icon-animated-text {
+	--weeline-widget-icon: url('../widget-icons/animated-text.svg');
+}
+
+/*
+ * The Weeline tile in the corner of every Weeline widget in the Elements
+ * panel, where Elementor marks a Pro widget with its lock and a V4 one with its
+ * atomic icon, so a Weeline widget is told apart from Elementor's at a
+ * glance, search results included. The tile carries the widget's name in
+ * data-library-element-type, and every Weeline widget's name starts with
+ * weeline- (Weeline Pro's too). A full-colour background image, not a mask.
+ *
+ * Ported from ns-framework scripts/build-widget-icons.py (@62ac893), the
+ * badge rule, with the Weeline tile (D-48, D-49) in place of the source's
+ * logo.
+ */
+/* ds-allow-hardcode:start — the corner Elementor draws its own Pro lock in (5px in, 14px), not a Weeline token */
+.elementor-panel .elementor-element[data-library-element-type^="weeline-"]::after {
+	content: "";
+	position: absolute;
+	inset-block-start: 5px;
+	inset-inline-end: 5px;
+	width: 14px;
+	height: 14px;
+	background: url('../../images/weeline-icon.svg') center / contain no-repeat;
+	pointer-events: none;
+}
+/* ds-allow-hardcode:end */
+
+/* Media: the file as a row (thumbnail, name, Replace / Remove), or one button to choose one. */
+.weeline-panel__row:has(> .weeline-panel__media) {
+	flex-wrap: wrap;
+}
+
+.weeline-panel__media {
+	flex: 1 1 100%;
+	min-width: 0;
+}
+
+.weeline-panel .weeline-panel__media-file {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	min-height: 0;
+	margin: 0;
+	padding: 6px 6px 6px 6px;
+	border: 0;
+	border-radius: 8px;
+	background: var(--weeline-panel-field);
+	box-shadow: none;
+	font: 500 11.5px/1.2 var(--weeline-panel-font);
+	color: var(--weeline-panel-value);
+	text-align: left;
+}
+
+.weeline-panel .weeline-panel__media-file--empty {
+	cursor: pointer;
+}
+
+.weeline-panel .weeline-panel__media-file--empty:hover,
+.weeline-panel .weeline-panel__media-file--empty:focus-visible {
+	outline: none;
+	box-shadow: inset 0 0 0 1px var(--weeline-panel-accent);
+}
+
+.weeline-panel__media-thumb {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	overflow: hidden;
+	border-radius: 6px;
+	background: var(--weeline-panel-tab);
+	color: var(--weeline-panel-placeholder);
+}
+
+.weeline-panel__media-file--empty:hover .weeline-panel__media-thumb {
+	color: var(--weeline-panel-accent);
+}
+
+.weeline-panel__media-thumb img,
+.weeline-panel__media-thumb video {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.weeline-panel__media-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.weeline-panel__media-tools {
+	flex: none;
+	display: flex;
+}

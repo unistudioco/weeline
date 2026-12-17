@@ -1,0 +1,60 @@
+{
+	"name": "unistudioco/weeline",
+	"description": "Timeline, entrance, hover and scroll animation for Elementor, in a visual motion panel.",
+	"type": "wordpress-plugin",
+	"license": "GPL-2.0-or-later",
+	"homepage": "https://weeline.unistudio.co/",
+	"require": {
+		"php": ">=8.1"
+	},
+	"require-dev": {
+		"wp-coding-standards/wpcs": "^3.3",
+		"phpcompatibility/phpcompatibility-wp": "^2.1",
+		"phpstan/phpstan": "^2.1",
+		"szepeviktor/phpstan-wordpress": "^2.0",
+		"phpstan/extension-installer": "^1.4"
+	},
+	"autoload": {
+		"psr-4": {
+			"Weeline\\": "src/"
+		}
+	},
+	"config": {
+		"platform": {
+			"php": "8.1.0"
+		},
+		"optimize-autoloader": true,
+		"sort-packages": true,
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true,
+			"phpstan/extension-installer": true
+		},
+		"autoloader-suffix": "Weeline"
+	},
+	"scripts": {
+		"lint": "phpcs",
+		"lint:fix": "phpcbf",
+		"analyse": "phpstan analyse --memory-limit=1G",
+		"plugin-check": "bash bin/plugin-check.sh",
+		"checks": [
+			"bash bin/check-prefixes.sh",
+			"python3 bin/check-motion-seam.py",
+			"python3 bin/build-motion-icons.py --check"
+		],
+		"test": [
+			"@lint",
+			"@analyse",
+			"@checks"
+		],
+		"make-pot": "wp i18n make-pot . languages/weeline.pot --slug=weeline --domain=weeline --exclude=assets/dist,build,node_modules,vendor,tests,bin,languages,test-results,playwright-report --headers='{\"Report-Msgid-Bugs-To\":\"https://wordpress.org/support/plugin/weeline/\"}' --allow-root"
+	},
+	"scripts-descriptions": {
+		"lint": "PHPCS with WordPress Coding Standards and PHP 8.1 compatibility.",
+		"lint:fix": "Fix what PHPCBF can fix automatically.",
+		"analyse": "PHPStan level 6 with WordPress stubs.",
+		"plugin-check": "Run the official Plugin Check on the release zip, against the dev site (bin/dev-site.sh).",
+		"checks": "No prefixes from the source framework or the old name; Anime.js imported only inside assets/src/js/kit/; the panel's icons module matches its SVGs.",
+		"test": "Every static gate.",
+		"make-pot": "Regenerate languages/weeline.pot from the PHP and JS source (needs WP-CLI)."
+	}
+}

@@ -1,0 +1,24 @@
+{
+  "name": "weeline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Weeline front-end source (motion kit on Anime.js, Alpine.js panel), bundled by Vite.",
+  "license": "GPL-2.0-or-later",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test:kit": "node tests/kit/run.mjs",
+    "test:editor": "node tests/editor/run.mjs",
+    "test:php": "bash tests/php/run.sh",
+    "test:browser": "node tests/run-browser.mjs"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8"
+  },
+  "dependencies": {
+    "alpinejs": "^3.17.5",
+    "animejs": "4.5.0",
+    "lenis": "^1.3.0"
+  }
+}

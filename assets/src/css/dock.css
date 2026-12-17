@@ -1,0 +1,1737 @@
+/*
+ * Weeline — the Timeline dock under the Elementor canvas.
+ * Behaviour: assets/src/js/editor/dock/. Ported from ns-framework
+ * assets/dist/css/timeline-dock.css (@62ac893), free parts only.
+ *
+ * Colour says what a bar is, never which row: In violet, Then Loop striped
+ * teal, Out amber, the round's end grey. Light and dark follow Elementor's
+ * own UI theme (the script sets data-theme from it).
+ */
+
+/* The canvas makes room: the dock is the preview column's last child. */
+
+#elementor-preview.weeline-dock-docked > #elementor-preview-responsive-wrapper {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto;
+}
+
+/* Desktop: Elementor keeps the canvas at least 1025px wide (editor.css,
+   .elementor-device-desktop), so the page inside stays on its desktop
+   layout. When the panels beside it leave less room than that, the whole
+   preview column scrolls sideways, and the dock in it scrolled with the
+   canvas: an empty grey strip beside it and a second scrollbar under it.
+   With the dock open, the canvas scrolls inside its own frame instead, the
+   page still at least 1025px wide, and the column (the dock) stays put. */
+
+body.elementor-device-desktop #elementor-preview.weeline-dock-docked {
+    overflow: hidden;
+}
+
+body.elementor-device-desktop #elementor-preview.weeline-dock-docked > #elementor-preview-responsive-wrapper {
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+body.elementor-device-desktop #elementor-preview.weeline-dock-docked #elementor-preview-iframe {
+    min-width: 1025px;
+}
+
+/* Elementor animates the canvas wrapper's size (0.3s). Resizing it over
+   several frames re-lays the whole page out each frame, and the dock looked
+   like it dropped in from above. The canvas changes size in one step; the
+   dock slides instead. */
+
+#elementor-preview.weeline-dock-moving > #elementor-preview-responsive-wrapper {
+    transition: none;
+}
+
+.weeline-dock,
+.weeline-dock-menu {
+    --weeline-dock-names: 232px;
+    --weeline-dock-pad: 20px;
+    --weeline-dock-row: 26px; /* a 24px bar and 2px between rows */
+    --weeline-dock-radius: 4px;
+    --weeline-dock-bg: #1f2124;
+    --weeline-dock-bg2: #1e2126;
+    --weeline-dock-sunk: #0b0c0e;
+    --weeline-dock-line: #2a2e35;
+    --weeline-dock-ink: #eceef1;
+    --weeline-dock-muted: #a3aab5;
+    --weeline-dock-faint: #858d99;
+    --weeline-dock-grid: rgba(133, 141, 153, 0.14);
+    --weeline-dock-accent: #5b4bea;
+    --weeline-dock-on-accent: #ffffff;
+    --weeline-dock-in: #2857f3;
+    --weeline-dock-in-ink: #ffffff;
+    --weeline-dock-loop: #c77dbd;
+    --weeline-dock-loop-stripe: #d596cc;
+    --weeline-dock-loop-ink: #2b0a27;
+    --weeline-dock-out: #f3af28;
+    --weeline-dock-out-ink: #2b1d00;
+    /* SVG Draw (D-58): the lime of the source dock's own palette (its graph
+       colours, timeline-dock.js GRAPH_DARK #a3e635), the one hue no bar of
+       the source uses: blue is the In, pink the Loop, amber Pro's Out, teal
+       Pro's clips and the markers, violet the accent (selection, picks).
+       One colour in both themes, as the In and the Out keep theirs. */
+    --weeline-dock-draw: #a3e635;
+    --weeline-dock-draw-ink: #1a2e05;
+    --weeline-dock-hold: #2f343b;
+    --weeline-dock-hold-ink: #c9ced6;
+    --weeline-dock-key: #6f7682;
+    --weeline-dock-key-on: #f3bafd;
+    --weeline-dock-rail: #3a3f47;
+    --weeline-dock-mute: #33373e;
+    --weeline-dock-mute-ink: #8a919c;
+    --weeline-dock-band: rgba(40, 87, 243, 0.12);
+    --weeline-dock-chip: #2a2e35;
+    --weeline-dock-chip-line: #40454e;
+    --weeline-dock-chip-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --weeline-dock-marker: #2dd4bf;
+    --weeline-dock-key-ring: var(--weeline-dock-bg);
+    --weeline-dock-play: var(--weeline-dock-accent);
+    --weeline-dock-on-play: var(--weeline-dock-on-accent);
+    --weeline-dock-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.weeline-dock {
+    position: relative;
+    flex: none;
+    align-self: stretch;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--weeline-dock-bg);
+    border-top: 1px solid var(--weeline-dock-line);
+    border-left: 1px solid var(--weeline-dock-line);
+    transform: translateY(0);
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+    color: var(--weeline-dock-ink);
+    font-family: var(--e-a-font-family, Roboto, system-ui, -apple-system, "Segoe UI", sans-serif);
+    font-size: 13px;
+    line-height: 1.4;
+    z-index: 2;
+    -webkit-font-smoothing: antialiased;
+    container: weeline-dock / inline-size;
+}
+
+/* While sliding, the dock lies over the bottom of the canvas (it docks
+   once in place), so the slide never uncovers an empty strip. */
+
+.weeline-dock.is-overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+}
+
+/* In from the bottom, out to the bottom. */
+
+.weeline-dock.is-entering,
+.weeline-dock.is-leaving {
+    transform: translateY(100%);
+}
+
+.weeline-dock.is-leaving {
+    transition-duration: 0.22s;
+    transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+.weeline-dock {
+        transition: none;
+    }
+}
+
+.weeline-dock[data-theme="light"],
+.weeline-dock-menu[data-theme="light"] {
+    --weeline-dock-bg: #ffffff;
+    --weeline-dock-bg2: #f3f4f7;
+    --weeline-dock-sunk: #eef0f3;
+    --weeline-dock-line: #e7e7e7;
+    --weeline-dock-ink: #14161a;
+    --weeline-dock-muted: #515a66;
+    --weeline-dock-faint: #667080;
+    --weeline-dock-grid: rgba(102, 112, 128, 0.16);
+    --weeline-dock-accent: #5b4bea;
+    --weeline-dock-on-accent: #ffffff;
+    --weeline-dock-in: #2857f3;
+    --weeline-dock-loop: #efa5e5;
+    --weeline-dock-loop-stripe: #f4c0ed;
+    --weeline-dock-loop-ink: #5c1752;
+    --weeline-dock-out: #f3af28;
+    --weeline-dock-out-ink: #3d2a00;
+    --weeline-dock-draw: #a3e635;
+    --weeline-dock-draw-ink: #1a2e05;
+    --weeline-dock-hold: #e6e9ee;
+    --weeline-dock-hold-ink: #3c4450;
+    --weeline-dock-key: #bcbcbc;
+    --weeline-dock-key-on: #f2b7ea;
+    --weeline-dock-rail: #d9d9d9;
+    --weeline-dock-mute: #d9d9d9;
+    --weeline-dock-mute-ink: #8c8c8c;
+    --weeline-dock-band: #f0f3fc;
+    --weeline-dock-chip: #ffffff;
+    --weeline-dock-chip-line: #d9d9d9;
+    --weeline-dock-chip-shadow: none;
+    --weeline-dock-marker: #0d9488;
+    --weeline-dock-key-ring: var(--weeline-dock-bg);
+    --weeline-dock-play: var(--weeline-dock-accent);
+    --weeline-dock-on-play: var(--weeline-dock-on-accent);
+}
+
+.weeline-dock *,
+.weeline-dock *::before,
+.weeline-dock *::after {
+    box-sizing: border-box;
+}
+
+.weeline-dock :where(button) {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+}
+
+.weeline-dock button:focus-visible,
+.weeline-dock input:focus-visible {
+    outline: 2px solid var(--weeline-dock-accent);
+    outline-offset: 1px;
+}
+
+.weeline-dock[hidden] {
+    display: none;
+}
+
+/* ── Top edge: drag to resize ─────────────────────────────────────────── */
+
+.weeline-dock__resize {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -4px;
+    height: 8px;
+    cursor: ns-resize;
+    z-index: 6;
+}
+
+.weeline-dock__resize::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 3px;
+    width: 36px;
+    height: 3px;
+    margin-left: -18px;
+    border-radius: 2px;
+    background: var(--weeline-dock-line);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.weeline-dock__resize:hover::after,
+.weeline-dock.is-resizing .weeline-dock__resize::after {
+    opacity: 1;
+}
+
+/* ── Header: scene, transport, tools ──────────────────────────────────── */
+
+.weeline-dock__pill {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 7px;
+    color: var(--weeline-dock-muted);
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.weeline-dock__pill:hover {
+    color: var(--weeline-dock-ink);
+}
+
+/* ── Body: names, ruler and lanes in one scroll box ───────────────────── */
+
+.weeline-dock__body {
+    position: relative;
+    overflow: auto;
+    min-height: 0;
+    flex: 1 1 auto;
+    overscroll-behavior: contain;
+}
+
+.weeline-dock.is-collapsed .weeline-dock__body,
+.weeline-dock.is-collapsed .weeline-dock__foot,
+.weeline-dock.is-collapsed .weeline-dock__message {
+    display: none;
+}
+
+.weeline-dock__track {
+    position: relative;
+    min-width: 100%;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.weeline-dock__line {
+    flex: none;
+}
+
+/* Fills whatever height is left under the rows. */
+
+.weeline-dock__line--fill {
+    flex: 1 0 auto;
+    height: auto;
+    min-height: 0;
+}
+
+.weeline-dock__line--fill .weeline-dock__name {
+    height: auto;
+}
+
+.weeline-dock__line {
+    display: flex;
+    height: var(--weeline-dock-row);
+}
+
+.weeline-dock__name {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    flex: none;
+    width: var(--weeline-dock-names);
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    background: var(--weeline-dock-bg);
+    border-right: 1px solid var(--weeline-dock-line);
+    text-align: left;
+    color: var(--weeline-dock-ink);
+    transition: box-shadow 0.15s ease;
+}
+
+/* Scrolled sideways: the names column casts an edge over the lanes. */
+
+.weeline-dock.is-scrolled .weeline-dock__name {
+    box-shadow: 8px 0 12px -10px rgba(0, 0, 0, 0.55);
+}
+
+.weeline-dock.is-scrolled .weeline-dock__line.is-selected .weeline-dock__name {
+    box-shadow: inset 2px 0 0 var(--weeline-dock-accent), 8px 0 12px -10px rgba(0, 0, 0, 0.55);
+}
+
+button.weeline-dock__name:hover {
+    background: var(--weeline-dock-bg2);
+}
+
+.weeline-dock__dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--weeline-dock-faint);
+}
+
+.weeline-dock__label {
+    font-size: 12px;
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.weeline-dock__effect {
+    flex: none;
+    max-width: 84px;
+    font-size: 11px;
+    color: var(--weeline-dock-faint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.weeline-dock__lane {
+    position: relative;
+    flex: none;
+    height: 100%;
+    background-image: repeating-linear-gradient(90deg, var(--weeline-dock-grid) 0, var(--weeline-dock-grid) 1px, transparent 1px, transparent var(--weeline-dock-major));
+    background-position: var(--weeline-dock-pad) 0;
+    background-repeat: repeat-x;
+    cursor: text;
+}
+
+/* The selected element's row */
+
+.weeline-dock__line.is-selected .weeline-dock__name,
+.weeline-dock__line.is-selected .weeline-dock__lane {
+    background-color: var(--weeline-dock-band);
+}
+
+.weeline-dock__line.is-selected .weeline-dock__name {
+    box-shadow: inset 2px 0 0 var(--weeline-dock-accent);
+}
+
+.weeline-dock__line.is-selected .weeline-dock__dot {
+    background: var(--weeline-dock-accent);
+}
+
+.weeline-dock__line.is-selected .weeline-dock__label {
+    font-weight: 500;
+}
+
+.weeline-dock__line.is-selected .weeline-dock__effect {
+    color: var(--weeline-dock-muted);
+}
+
+/* Ruler: sticks to the top while the rows scroll */
+
+.weeline-dock__line--ruler {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    height: 28px;
+}
+
+.weeline-dock__line--ruler .weeline-dock__name {
+    z-index: 5;
+    border-bottom: 1px solid var(--weeline-dock-line);
+    font-size: 11px;
+    color: var(--weeline-dock-faint);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.weeline-dock__ruler {
+    position: relative;
+    flex: none;
+    height: 100%;
+    background: var(--weeline-dock-bg);
+    border-bottom: 1px solid var(--weeline-dock-line);
+    font-family: var(--weeline-dock-mono);
+    font-size: 10.5px;
+    color: var(--weeline-dock-faint);
+    cursor: ew-resize;
+    user-select: none;
+}
+
+.weeline-dock__tick {
+    position: absolute;
+    bottom: 0;
+    width: 1px;
+    height: 5px;
+    background: var(--weeline-dock-line);
+}
+
+.weeline-dock__tick--major {
+    height: 8px;
+    background: var(--weeline-dock-faint);
+    opacity: 0.6;
+}
+
+.weeline-dock__tick-label {
+    position: absolute;
+    top: 6px;
+    padding-left: 4px;
+    white-space: nowrap;
+}
+
+/* End of the round */
+
+.weeline-dock__line--round {
+    border-top: 1px solid var(--weeline-dock-line);
+}
+
+.weeline-dock__line--round .weeline-dock__label {
+    color: var(--weeline-dock-muted);
+}
+
+.weeline-dock__end {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    border-left: 1px dashed var(--weeline-dock-faint);
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* The part of a bar that runs while the row above is still moving. */
+
+.weeline-dock__overlap {
+    position: absolute;
+    top: calc((var(--weeline-dock-row) - 24px) / 2);
+    height: 24px;
+    border-radius: var(--weeline-dock-radius) 0 0 var(--weeline-dock-radius);
+    background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0 3px, transparent 3px 6px);
+    box-shadow: inset 2px 0 0 rgba(255, 255, 255, 0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    z-index: 3;
+}
+
+.weeline-dock__bar {
+    position: absolute;
+    top: calc((var(--weeline-dock-row) - 24px) / 2);
+    height: 24px;
+    min-width: 6px;
+    border-radius: var(--weeline-dock-radius);
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    user-select: none;
+    z-index: 2;
+}
+
+.weeline-dock__bar--in {
+    background: var(--weeline-dock-in);
+    color: var(--weeline-dock-in-ink);
+    cursor: grab;
+}
+
+.weeline-dock__bar--loop {
+    background: repeating-linear-gradient(135deg, var(--weeline-dock-loop) 0, var(--weeline-dock-loop) 6px, var(--weeline-dock-loop-stripe) 6px, var(--weeline-dock-loop-stripe) 9px);
+    color: var(--weeline-dock-loop-ink);
+    z-index: 1;
+    cursor: pointer;
+}
+
+.weeline-dock__bar--draw {
+    background: var(--weeline-dock-draw);
+    color: var(--weeline-dock-draw-ink);
+    cursor: grab;
+}
+
+/* Sharing a row with the In bar, the longer of the two lies under it (the
+   Loop's place), so the shorter one stays in reach (draw-part.js). */
+.weeline-dock__bar--draw.is-under {
+    z-index: 1;
+}
+
+/* Its name: the scribble and "SVG Draw", cut short where the bar is. */
+.weeline-dock__bar-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+}
+
+.weeline-dock__bar-name > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.weeline-dock__bar-name .weeline-dock__icon {
+    flex: none;
+}
+
+.weeline-dock__bar--loop.is-endless {
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
+}
+
+.weeline-dock__bar--hold {
+    background: var(--weeline-dock-hold);
+    color: var(--weeline-dock-hold-ink);
+    justify-content: center;
+    font-weight: 400;
+}
+
+.weeline-dock__bar--fade {
+    background: var(--weeline-dock-hold);
+    color: var(--weeline-dock-hold-ink);
+    justify-content: center;
+    font-weight: 400;
+    opacity: 0.7;
+}
+
+.weeline-dock__bar--wait {
+    border: 1px dashed var(--weeline-dock-faint);
+    color: var(--weeline-dock-muted);
+    justify-content: center;
+    font-weight: 400;
+}
+
+.weeline-dock__bar.is-locked {
+    cursor: default;
+}
+
+.weeline-dock__bar.is-dragging {
+    cursor: grabbing;
+    z-index: 3;
+    box-shadow: 0 0 0 1.5px var(--weeline-dock-ink), 0 6px 16px rgba(0, 0, 0, 0.28);
+}
+
+/* ── Footer ───────────────────────────────────────────────────────────── */
+
+.weeline-dock__foot {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 18px;
+    min-height: 32px;
+    padding: 6px 12px;
+    border-top: 1px solid var(--weeline-dock-line);
+    font-size: 11.5px;
+    color: var(--weeline-dock-muted);
+}
+
+.weeline-dock__facts,
+.weeline-dock__legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+}
+
+.weeline-dock__facts b {
+    color: var(--weeline-dock-ink);
+    font-weight: 500;
+}
+
+.weeline-dock__facts code {
+    font-family: var(--weeline-dock-mono);
+    font-size: 11px;
+    color: var(--weeline-dock-ink);
+    background: none;
+    padding: 0;
+}
+
+.weeline-dock__legend-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.weeline-dock__legend-key[hidden] {
+    display: none;
+}
+
+.weeline-dock__swatch {
+    width: 14px;
+    height: 8px;
+    border-radius: 3px;
+}
+
+.weeline-dock__swatch--in {
+    background: var(--weeline-dock-in);
+}
+
+.weeline-dock__swatch--loop {
+    background: repeating-linear-gradient(135deg, var(--weeline-dock-loop) 0, var(--weeline-dock-loop) 3px, var(--weeline-dock-loop-stripe) 3px, var(--weeline-dock-loop-stripe) 6px);
+}
+
+.weeline-dock__swatch--draw {
+    background: var(--weeline-dock-draw);
+}
+
+.weeline-dock__swatch--end {
+    background: var(--weeline-dock-hold);
+}
+
+/* ── States without rows ──────────────────────────────────────────────── */
+
+.weeline-dock__message {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 16px;
+    color: var(--weeline-dock-muted);
+}
+
+.weeline-dock__message[hidden] {
+    display: none;
+}
+
+.weeline-dock__message .weeline-dock__pill {
+    background: var(--weeline-dock-accent);
+    color: var(--weeline-dock-on-accent);
+    font-weight: 600;
+}
+
+/* ── The panel's Open button ──────────────────────────────────────────── */
+
+.weeline-dock-open-wrap .weeline-dock-open {
+    width: 100%;
+    justify-content: center;
+}
+
+/* ── Context menu ─────────────────────────────────────────────────────── */
+
+.weeline-dock-menu {
+    position: fixed;
+    z-index: 100000;
+    min-width: 212px;
+    padding: 5px;
+    border-radius: 10px;
+    background: var(--weeline-dock-bg);
+    border: 1px solid var(--weeline-dock-line);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32), 0 2px 6px rgba(0, 0, 0, 0.18);
+    color: var(--weeline-dock-ink);
+    font-family: var(--e-a-font-family, Roboto, system-ui, -apple-system, "Segoe UI", sans-serif);
+    font-size: 13px;
+    transform-origin: top left;
+    animation: weeline-dock-menu-in 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.weeline-dock-menu[hidden] {
+    display: none;
+}
+
+@keyframes weeline-dock-menu-in {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+}
+
+.weeline-dock-menu__title {
+    padding: 6px 10px 4px;
+    font-size: 11px;
+    color: var(--weeline-dock-faint);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 260px;
+}
+
+.weeline-dock-menu :where(button) {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    margin: 0;
+    cursor: pointer;
+}
+
+.weeline-dock-menu__item {
+    width: 100%;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+}
+
+.weeline-dock-menu__item:hover,
+.weeline-dock-menu__item:focus-visible {
+    background: var(--weeline-dock-bg2);
+    outline: none;
+}
+
+.weeline-dock-menu__item[disabled] {
+    color: var(--weeline-dock-faint);
+    cursor: default;
+    background: none;
+}
+
+.weeline-dock-menu__item--danger {
+    color: #f07171;
+}
+
+.weeline-dock-menu[data-theme="light"] .weeline-dock-menu__item--danger {
+    color: #c62828;
+}
+
+.weeline-dock-menu__icon {
+    flex: none;
+    width: 16px;
+    display: inline-flex;
+    color: var(--weeline-dock-muted);
+}
+
+.weeline-dock-menu__item--danger .weeline-dock-menu__icon {
+    color: inherit;
+}
+
+.weeline-dock-menu__label {
+    flex: 1;
+    white-space: nowrap;
+}
+
+.weeline-dock-menu__keys {
+    font-family: var(--weeline-dock-mono);
+    font-size: 11px;
+    color: var(--weeline-dock-faint);
+}
+
+.weeline-dock-menu__sep {
+    height: 1px;
+    margin: 5px 6px;
+    background: var(--weeline-dock-line);
+}
+
+/* The bar a menu or shortcut acts on */
+
+.weeline-dock__bar.is-active {
+    box-shadow: 0 0 0 2px var(--weeline-dock-accent);
+}
+
+/* An In or Out bar's easing, at its end; the label stops short of it. */
+
+.weeline-dock__bar.has-ease {
+    padding-right: 30px;
+}
+
+/* An In or Out bar's easing, at its end. */
+
+.weeline-dock__bar-ease {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    margin-top: -8px;
+    border-radius: 3px;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    color: inherit !important;
+    opacity: 0.75;
+    transition: opacity 0.12s ease, background-color 0.12s ease;
+}
+
+.weeline-dock__bar-ease:hover,
+.weeline-dock__bar-ease:focus-visible {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Covers the editor for the length of a drag, so the canvas iframe cannot
+   swallow the pointer (timeline-dock.js, track()). */
+
+.weeline-dock-shield {
+    position: fixed;
+    inset: 0;
+    z-index: 100001;
+    background: transparent;
+}
+
+/*
+ * The mock-up's toolbar (Timeline 2): playback, then what plays, then the
+ * tools. Every button is bare, a 26px icon with its words in the tooltip;
+ * a background only on hover and while it is on.
+ */
+
+.weeline-dock {
+    --weeline-dock-tab: color-mix(in srgb, var(--weeline-dock-ink) 7%, transparent);
+    --weeline-dock-tab-on: color-mix(in srgb, var(--weeline-dock-ink) 14%, transparent);
+}
+
+.weeline-dock__head {
+    flex: none;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    padding: 0 10px 0 12px;
+    border-bottom: 1px solid var(--weeline-dock-line);
+}
+
+.weeline-dock.is-collapsed .weeline-dock__head {
+    border-bottom: 0;
+}
+
+.weeline-dock__transport,
+.weeline-dock__tools {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.weeline-dock__tools {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: flex-end;
+}
+
+/* What plays: one chip, "Heading · Autoplay". */
+
+.weeline-dock__scene {
+    flex: 0 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: var(--weeline-dock-tab);
+    font-size: 11px;
+    color: var(--weeline-dock-muted);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.weeline-dock__host {
+    flex: 0 1 auto;
+    min-width: 24px;
+    color: var(--weeline-dock-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.weeline-dock__chip {
+    flex: 0 3 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.weeline-dock__chip::before {
+    content: "\00a0·\00a0";
+}
+
+.weeline-dock__chip:empty,
+.weeline-dock__chip[hidden] {
+    display: none;
+}
+
+.weeline-dock__time {
+    margin: 0 6px;
+    font-family: var(--weeline-dock-mono);
+    font-size: 12px;
+    color: var(--weeline-dock-ink);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.weeline-dock__time-total {
+    color: var(--weeline-dock-faint);
+}
+
+.weeline-dock__sep {
+    flex: none;
+    width: 1px;
+    height: 18px;
+    margin: 0 4px;
+    background: var(--weeline-dock-line);
+}
+
+.weeline-dock__btn {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--weeline-dock-muted);
+    transition: background-color 0.12s ease, color 0.12s ease, opacity 0.12s ease;
+}
+
+.weeline-dock__btn:hover {
+    color: var(--weeline-dock-ink);
+    background: var(--weeline-dock-tab);
+}
+
+.weeline-dock__btn.is-on {
+    color: var(--weeline-dock-ink);
+    background: var(--weeline-dock-tab-on);
+}
+
+.weeline-dock__btn[hidden] {
+    display: none;
+}
+
+.weeline-dock__btn[disabled] {
+    opacity: 0.35;
+    cursor: default;
+    background: none;
+}
+
+/* The speed reads as a chip, "1x". */
+
+.weeline-dock__speed {
+    width: auto;
+    min-width: 30px;
+    height: 24px;
+    padding: 0 7px;
+    margin-left: 2px;
+    background: var(--weeline-dock-tab);
+    font-family: var(--weeline-dock-mono);
+    font-size: 11px;
+    color: var(--weeline-dock-ink);
+    white-space: nowrap;
+}
+
+/* Play: the owner's disc in the accent, its glyph cut out and lit from behind. */
+
+.weeline-dock__play {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    margin: 0 2px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--weeline-dock-play);
+    background: radial-gradient(circle, var(--weeline-dock-on-play) 0 6.5px, transparent 7px);
+    transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.weeline-dock__play svg {
+    width: 28px;
+    height: 28px;
+}
+
+.weeline-dock__play:hover {
+    filter: brightness(1.12);
+}
+
+.weeline-dock__play:active {
+    transform: scale(0.94);
+}
+
+/* Narrower docks (Structure or the Motion panel docked, a small screen): the
+   least needed goes first, and the bar stays one row. */
+
+@container weeline-dock (max-width: 900px) {
+.weeline-dock__chip,
+.weeline-dock__time-total {
+        display: none;
+    }
+.weeline-dock__legend {
+        display: none;
+    }
+}
+
+@container weeline-dock (max-width: 720px) {
+.weeline-dock__scene,
+.weeline-dock__head > .weeline-dock__sep {
+        display: none;
+    }
+}
+
+@container weeline-dock (max-width: 600px) {
+.weeline-dock__speed,
+.weeline-dock__tools > .weeline-dock__sep {
+        display: none;
+    }
+}
+
+/* ── Playhead ─────────────────────────────────────────────────────────── */
+
+.weeline-dock__head-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--weeline-dock-accent);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.weeline-dock__head-flag {
+    position: absolute;
+    top: 4px;
+    transform: translateX(-50%);
+    padding: 2px 6px;
+    border-radius: 12px;
+    background: var(--weeline-dock-accent);
+    color: var(--weeline-dock-on-accent);
+    font-family: var(--weeline-dock-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    pointer-events: none;
+    z-index: 6;
+}
+
+/* A small triangle under the badge, pointing at the playhead line it names. */
+
+.weeline-dock__head-flag::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    width: 0;
+    height: 0;
+    transform: translateX(-50%);
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 4px solid var(--weeline-dock-accent);
+}
+
+/* A waterfall of the pieces inside the In bar: each starts its own step
+   later. Drawn behind the bar's grips. */
+
+.weeline-dock__bar.has-pieces {
+    background: color-mix(in srgb, var(--weeline-dock-in) 72%, var(--weeline-dock-bg));
+}
+
+.weeline-dock__piece {
+    position: absolute;
+    height: 2px;
+    border-radius: 1px;
+    background: rgba(255, 255, 255, 0.7);
+    pointer-events: none;
+}
+
+/* ── Easing popover ───────────────────────────────────────────────────── */
+
+.weeline-dock-ease {
+    min-width: 0;
+    width: 312px;
+    transform-origin: bottom center;
+}
+
+.weeline-dock-ease__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 2px 3px 3px;
+}
+
+.weeline-dock-ease :where(button) {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    margin: 0;
+    cursor: pointer;
+}
+
+.weeline-dock-ease__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 4px 7px;
+    border-radius: 8px;
+    color: var(--weeline-dock-muted);
+    font-size: 11px;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.weeline-dock-ease__item svg {
+    color: var(--weeline-dock-ink);
+}
+
+.weeline-dock-ease__item:hover,
+.weeline-dock-ease__item:focus-visible {
+    background: var(--weeline-dock-bg2);
+    color: var(--weeline-dock-ink);
+    outline: none;
+}
+
+.weeline-dock-ease__item.is-current {
+    background: color-mix(in srgb, var(--weeline-dock-accent) 16%, transparent);
+    color: var(--weeline-dock-ink);
+}
+
+.weeline-dock-ease__item.is-current svg {
+    color: var(--weeline-dock-accent);
+}
+
+/* ── Floating ─────────────────────────────────────────────────────────── */
+
+.weeline-dock.is-floating {
+    position: fixed;
+    z-index: 9990;
+    align-self: auto;
+    border: 1px solid var(--weeline-dock-line);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 24px 48px -8px rgb(0 0 0 / 10%), 0 0 5px -1px rgb(0 0 0 / 15%);
+    transition: opacity 0.2s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.weeline-dock.is-floating.is-entering,
+.weeline-dock.is-floating.is-leaving {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+}
+
+.weeline-dock.is-floating .weeline-dock__resize {
+    top: 0;
+    height: 6px;
+}
+
+.weeline-dock.is-floating .weeline-dock__resize::after {
+    top: 2px;
+}
+
+/* The header is the handle that moves the dock. */
+
+.weeline-dock__head {
+    cursor: grab;
+}
+
+.weeline-dock.is-moving,
+.weeline-dock.is-moving .weeline-dock__head {
+    cursor: grabbing;
+    user-select: none;
+}
+
+.weeline-dock.is-moving {
+    transition: none;
+}
+
+.weeline-dock__head :where(button, input) {
+    cursor: pointer;
+}
+
+/* Floating: the corner resizes. */
+
+.weeline-dock__corner {
+    display: none;
+}
+
+.weeline-dock.is-floating .weeline-dock__corner {
+    display: block;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 16px;
+    height: 16px;
+    z-index: 7;
+    cursor: nwse-resize;
+    background:
+        linear-gradient(135deg, transparent 0 55%, var(--weeline-dock-faint) 55% 62%, transparent 62% 72%, var(--weeline-dock-faint) 72% 79%, transparent 79%);
+    opacity: 0.6;
+}
+
+.weeline-dock.is-floating .weeline-dock__corner:hover {
+    opacity: 1;
+}
+
+.weeline-dock.is-floating.is-collapsed .weeline-dock__corner {
+    display: none;
+}
+
+/* Drop a floating dock here to dock it again: a glow rising from the whole
+   bottom edge of the canvas, where the dock will land. */
+
+.weeline-dock-dockzone {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 160px;
+    z-index: 9989;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 18px;
+    box-sizing: border-box;
+    background: linear-gradient(
+        to top,
+        color-mix(in srgb, var(--e-a-color-primary, #524cff) 42%, transparent) 0%,
+        color-mix(in srgb, var(--e-a-color-primary, #524cff) 16%, transparent) 40%,
+        transparent 100%
+    );
+    color: var(--e-a-color-txt, #ffffff);
+    font: 500 12px/1 var(--e-a-font-family, Roboto, system-ui, sans-serif);
+    pointer-events: none;
+    animation: weeline-dock-zone-in 0.18s ease-out;
+}
+
+@keyframes weeline-dock-zone-in {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+}
+
+/* The dock takes focus for its keyboard shortcuts; that is not a field to
+   outline. */
+
+.weeline-dock:focus {
+    outline: none;
+}
+
+/* ── Layers ───────────────────────────────────────────────────────────────
+   The names column sticks over the lanes as they scroll sideways, so it sits
+   above everything in them (bars 2, diamonds and handles 3, guide 5); the
+   ruler row sticks over the names as they scroll down, and the time flag and
+   drag tooltip sit on the ruler. Diamonds shared the names' level before and,
+   later in the page, drew over them. */
+
+.weeline-dock__name {
+    z-index: 8;
+}
+
+.weeline-dock__line--ruler {
+    z-index: 10;
+}
+
+.weeline-dock__head-flag {
+    z-index: 11;
+}
+
+.weeline-dock__line--ruler .weeline-dock__name {
+    z-index: 12;
+}
+
+/*
+ * The Elements column. Opaque even on the selected row: its band colour is
+ * translucent, and the lanes scroll under the column (sticky), so diamonds
+ * and easing chips showed through the names.
+ */
+
+.weeline-dock__line.is-selected .weeline-dock__name {
+    background: linear-gradient(var(--weeline-dock-band), var(--weeline-dock-band)), var(--weeline-dock-bg);
+}
+
+/* Its right edge on the ruler row widens or narrows it. */
+
+.weeline-dock__line--ruler .weeline-dock__name {
+    position: sticky;
+}
+
+.weeline-dock__names-grip {
+    position: absolute;
+    top: 0;
+    right: -4px;
+    bottom: 0;
+    width: 8px;
+    cursor: col-resize;
+    z-index: 1;
+}
+
+.weeline-dock__names-grip::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 3px;
+    width: 2px;
+    border-radius: 1px;
+    background: transparent;
+    transition: background-color 0.12s ease;
+}
+
+.weeline-dock__names-grip:hover::after {
+    background: var(--weeline-dock-accent);
+}
+
+/* A loop with no Out: ∞ in the middle of its bar (its end fades away), on
+   a chip of the loop's own ink so it reads on the stripes. */
+
+.weeline-dock__forever {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    min-width: 22px;
+    height: 16px;
+    padding: 0 5px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--weeline-dock-loop-ink);
+    color: var(--weeline-dock-loop);
+    font-size: 13px;
+    line-height: 1;
+    pointer-events: none;
+}
+
+/*
+ * The editing tools (Q-021b). Behaviour: dock/drag.js, markers.js, range.js,
+ * arrange.js. Ported from the same file (@62ac893), free parts only: the Out
+ * bar's, clips' and keyframes' grips and handles are Weeline Pro's.
+ */
+
+/* ── Focus ────────────────────────────────────────────────────────────────
+   With a row selected (or several picked), the others' bars go grey until
+   they are selected (rows.js, markFocus). Hovering one shows its colours
+   again, as a preview. */
+
+.weeline-dock.has-focus .weeline-dock__line:not(.is-focus):not(.weeline-dock__line--ruler):not(:hover) .weeline-dock__bar:not(.is-active) {
+    background: var(--weeline-dock-mute);
+    color: transparent;
+    box-shadow: none;
+}
+
+.weeline-dock.has-focus .weeline-dock__line:not(.is-focus):not(.weeline-dock__line--ruler):not(:hover) :is(.weeline-dock__ease, .weeline-dock__overlap, .weeline-dock__piece, .weeline-dock__stagger) {
+    visibility: hidden;
+}
+
+/* ── Dragging a bar: its grips, the tooltip, the guide ───────────────────── */
+
+.weeline-dock__grip {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 8px;
+    cursor: ew-resize;
+}
+
+.weeline-dock__grip::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    left: 3px;
+    width: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+}
+
+.weeline-dock__grip--start {
+    left: 0;
+}
+
+.weeline-dock__grip--end {
+    right: 0;
+}
+
+.weeline-dock__bar:hover .weeline-dock__grip::after,
+.weeline-dock__line.is-selected .weeline-dock__grip::after,
+.weeline-dock__line.is-picked .weeline-dock__grip::after,
+.weeline-dock__bar.is-dragging .weeline-dock__grip::after {
+    opacity: 0.85;
+}
+
+/* Tooltip while dragging */
+.weeline-dock__tip {
+    position: absolute;
+    z-index: 13;
+    top: 0;
+    transform: translate(-50%, calc(-100% - 6px));
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: var(--weeline-dock-ink);
+    color: var(--weeline-dock-bg);
+    font-family: var(--weeline-dock-mono);
+    font-size: 11px;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+/* ── Magnetic edges ─────────────────────────────────────────────────────── */
+
+.weeline-dock__guide {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    border-left: 1px dashed var(--weeline-dock-ink);
+    opacity: 0.75;
+    pointer-events: none;
+    z-index: 5;
+}
+
+/* ── The stagger handle ─────────────────────────────────────────────────── */
+
+/* The gap between pieces: the handle sits where the last piece starts. */
+.weeline-dock__stagger.is-studio {
+    cursor: pointer;
+}
+
+.weeline-dock__stagger {
+    position: absolute;
+    top: 3px;
+    width: 10px;
+    height: 26px;
+    margin-left: -5px;
+    z-index: 3;
+    cursor: ew-resize;
+}
+
+.weeline-dock__stagger::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--weeline-dock-ink);
+    opacity: 0;
+    transition: opacity 0.12s ease;
+}
+
+.weeline-dock__line:hover .weeline-dock__stagger::after,
+.weeline-dock__line.is-selected .weeline-dock__stagger::after {
+    opacity: 0.8;
+}
+
+/* ── Several rows selected ──────────────────────────────────────────────── */
+
+.weeline-dock__marquee {
+    position: absolute;
+    z-index: 4;
+    border: 1px solid var(--weeline-dock-accent);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--weeline-dock-accent) 12%, transparent);
+    pointer-events: none;
+}
+
+.weeline-dock__line.is-picked .weeline-dock__name,
+.weeline-dock__line.is-picked .weeline-dock__lane {
+    background-color: color-mix(in srgb, var(--weeline-dock-accent) 9%, var(--weeline-dock-bg));
+}
+
+.weeline-dock__line.is-picked .weeline-dock__dot {
+    background: var(--weeline-dock-accent);
+}
+
+.weeline-dock__line.is-picked .weeline-dock__bar--in,
+.weeline-dock__line.is-picked .weeline-dock__bar--draw {
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--weeline-dock-ink) 40%, transparent);
+}
+
+/* ── Align, distribute and cascade (footer, several selected) ────────────── */
+
+.weeline-dock__arrange {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.weeline-dock__arrange-btn {
+    height: 24px;
+    padding: 0 8px 0 6px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--weeline-dock-muted);
+    font-size: 11.5px;
+    white-space: nowrap;
+}
+
+.weeline-dock__arrange-btn:hover {
+    color: var(--weeline-dock-ink);
+    background: var(--weeline-dock-bg2);
+}
+
+@container weeline-dock (max-width: 900px) {
+    .weeline-dock__arrange-btn > span:last-child {
+        display: none;
+    }
+}
+
+/* Cascade, with the picked rows' arrange tools: a gap and a button. */
+.weeline-dock__cascade {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 6px;
+    padding-left: 10px;
+    border-left: 1px solid var(--weeline-dock-line);
+}
+
+.weeline-dock .weeline-dock__cascade-input {
+    width: 52px;
+    height: 22px;
+    min-height: 0;
+    padding: 0 6px;
+    border: 1px solid var(--weeline-dock-line);
+    border-radius: var(--weeline-dock-radius);
+    background: var(--weeline-dock-bg);
+    box-shadow: none;
+    color: var(--weeline-dock-ink);
+    font: 500 11.5px var(--weeline-dock-mono);
+}
+
+.weeline-dock__cascade-unit {
+    font-size: 11px;
+    color: var(--weeline-dock-faint);
+}
+
+/* ── A-B loop ───────────────────────────────────────────────────────────── */
+
+.weeline-dock__band {
+    position: absolute;
+    top: 3px;
+    height: 20px;
+    border-radius: var(--weeline-dock-radius);
+    background: color-mix(in srgb, var(--weeline-dock-accent) 40%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--weeline-dock-accent) 55%, transparent);
+    cursor: grab;
+    z-index: 1;
+}
+
+.weeline-dock__band[hidden],
+.weeline-dock__shade[hidden] {
+    display: none;
+}
+
+.weeline-dock__band-handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    background: var(--weeline-dock-accent);
+    color: var(--weeline-dock-on-accent);
+    font-size: 10px;
+    font-weight: 600;
+    cursor: ew-resize;
+}
+
+.weeline-dock__band-handle--a {
+    left: -8px;
+}
+
+.weeline-dock__band-handle--b {
+    right: -8px;
+}
+
+.weeline-dock__shade {
+    position: absolute;
+    top: 28px;
+    bottom: 0;
+    background: color-mix(in srgb, var(--weeline-dock-accent) 7%, transparent);
+    border-left: 1px dashed color-mix(in srgb, var(--weeline-dock-accent) 60%, transparent);
+    border-right: 1px dashed color-mix(in srgb, var(--weeline-dock-accent) 60%, transparent);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* ── Markers ───────────────────────────────────────────────────────────────
+   A named moment: a flag on the ruler (drag it, double-click to rename) and
+   a dashed line down the lanes, under the bars. */
+
+.weeline-dock__marker {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 9;
+    width: 10px;
+    margin-left: -5px;
+    cursor: grab;
+}
+
+/* Its pole on the ruler, continuing the line down the lanes. */
+.weeline-dock__marker::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    bottom: 0;
+    left: 4px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--weeline-dock-marker);
+}
+
+/* The name hangs to the right, clear of the time badge (centred on the
+   playhead), joined to the pole. */
+.weeline-dock__marker-name {
+    position: absolute;
+    top: 6px;
+    left: 30px;
+    max-width: 120px;
+    height: 16px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--weeline-dock-marker) 22%, var(--weeline-dock-bg));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--weeline-dock-marker) 55%, transparent);
+    color: var(--weeline-dock-ink);
+    font-size: 11px;
+    line-height: 16px;
+    white-space: nowrap;
+}
+
+.weeline-dock__marker-name::before {
+    content: "";
+    position: absolute;
+    top: 7.5px;
+    right: 100%;
+    width: 20px;
+    height: 1px;
+    background: color-mix(in srgb, var(--weeline-dock-marker) 60%, transparent);
+}
+
+.weeline-dock__marker .weeline-dock__marker-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.weeline-dock__marker-input {
+    position: absolute;
+    inset: 4px auto auto 30px;
+    width: 140px;
+    height: 20px;
+    padding: 0 6px;
+    border: 1px solid var(--weeline-dock-marker);
+    border-radius: 4px;
+    background: var(--weeline-dock-bg);
+    color: var(--weeline-dock-ink);
+    font: inherit;
+    font-size: 11px;
+    outline: none;
+}
+
+.weeline-dock__marker-line {
+    position: absolute;
+    top: 28px;
+    bottom: 0;
+    width: 0;
+    border-left: 1px dashed color-mix(in srgb, var(--weeline-dock-marker) 70%, transparent);
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* ── The dock's tooltip: the Motion panel's (tips.js) ────────────────── */
+
+.weeline-dock-tip {
+    position: fixed;
+    z-index: 100000;
+    max-width: 240px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    background: #111214;
+    color: #e8eaed;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    font-family: var(--e-a-font-family, Roboto, system-ui, -apple-system, "Segoe UI", sans-serif);
+    font-size: 11.5px;
+    font-weight: 400;
+    line-height: 1.45;
+    pointer-events: none;
+}
+
+.weeline-dock-tip[hidden] {
+    display: none;
+}
+
+.weeline-dock-tip[data-theme="light"] {
+    background: #1f2124;
+    color: #ffffff;
+}

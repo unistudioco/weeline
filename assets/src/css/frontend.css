@@ -1,0 +1,247 @@
+/*
+ * Weeline's frontend styles: only what the motion itself needs to work.
+ *
+ * Wrapped in a native @layer, so any unlayered rule from a theme or Elementor
+ * wins over it: Weeline never decides how a site looks.
+ */
+@layer weeline {
+	:root {
+		--weeline-shimmer-color: rgb(255 255 255 / 0.6);
+		--weeline-animated-text-g1: #4f46e5;
+		--weeline-animated-text-g2: #c7d2fe;
+		--weeline-animated-text-g3: #4f46e5;
+	}
+
+	/* Then Loop › Shimmer: a band sliding across the element, clipped to it
+	   (engine/loop-presets.js). The band moves by transform; its strength is
+	   its opacity, set inline. */
+	.weeline-shimmer {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		overflow: hidden;
+		border-radius: inherit;
+		pointer-events: none;
+	}
+
+	.weeline-shimmer__band {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(100deg, transparent 25%, var(--weeline-shimmer-color) 50%, transparent 75%);
+		transform: translateX(-100%);
+		will-change: transform;
+	}
+
+	/* Interaction › Hidden Until Triggered. The rules that hide it are printed
+	   in <head> (Site\SiteMotion::critical_css()): this stylesheet arrives in
+	   the footer, after the first paint, and the element would show until
+	   then. In the editor canvas it stays faint and outlined, so it can be
+	   edited. */
+	body.elementor-editor-active .weeline-reveal-hidden {
+		opacity: 0.3 !important;
+		outline: 1px dashed color-mix(in srgb, currentColor 45%, transparent);
+		outline-offset: 2px;
+	}
+
+	/* Interaction › 3D Tilt's glare (engine/mouse.js). */
+	.weeline-tilt-glare {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		border-radius: inherit;
+		pointer-events: none;
+		opacity: 0;
+		background: radial-gradient(circle at var(--weeline-tilt-glare-x, 50%) var(--weeline-tilt-glare-y, 50%), rgb(255 255 255 / 0.3), transparent 60%);
+		transition: opacity 0.3s ease;
+	}
+
+	.weeline-tilt:hover > .weeline-tilt-glare {
+		opacity: 1;
+	}
+
+	/* ── Animated Text widget (engine/animated-text.js) ──────────────────
+	   Every effect's resting state is also its finished one — first line typed,
+	   first word showing, shape drawn — so these rules alone give a correct,
+	   still headline; the engine only animates towards them. */
+
+	/* The whole sentence, once, for screen readers: the visible copy of a
+	   Typewriter or Rotating Words headline is aria-hidden. */
+	.weeline-animated-text__sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	/* Typewriter. The cursor is a box in the text's own colour, 1em tall unless
+	   its Height says otherwise, so it follows whatever size and colour the words
+	   are given. */
+	.weeline-animated-text__cursor {
+		display: inline-block;
+		vertical-align: text-bottom;
+		width: var(--weeline-animated-text-cursor, 0.08em);
+		height: var(--weeline-animated-text-cursor-height, 1em);
+		margin-inline-start: 0.06em;
+		background-color: currentColor;
+	}
+
+	.weeline-animated-text__cursor--underscore {
+		vertical-align: baseline;
+		width: 0.6em;
+		height: var(--weeline-animated-text-cursor, 0.1em);
+	}
+
+	.weeline-animated-text__cursor--block {
+		width: 0.55em;
+	}
+
+	.weeline-animated-text__cursor--blink {
+		animation: weeline-animated-text-blink 1s steps(1, end) infinite;
+	}
+
+	/* A cursor holds still while it types, as a real one does. */
+	.weeline-animated-text__target--busy .weeline-animated-text__cursor {
+		animation: none;
+	}
+
+	/* A line break typed into a line is a new line in the text it types. */
+	.weeline-animated-text__typed, .weeline-animated-text__sizer {
+		white-space: pre-line;
+	}
+
+	.weeline-animated-text__typed--selected {
+		background-color: color-mix(in srgb, currentColor 22%, transparent);
+	}
+
+	/* Rotating Words. Every word sits in the same grid cell, so the box is as wide
+	   as the longest word with no measuring at all; the engine sets an explicit
+	   width only for Resize to each word. An inline grid keeps the first word's
+	   baseline, so the words sit on the line like the text around them. */
+	.weeline-animated-text__target--rotate {
+		display: inline-grid;
+		justify-items: var(--weeline-animated-text-word, start);
+	}
+
+	/* A Typewriter that reserves room for its longest line: the line it types and
+	   every line, unseen, share one grid cell. The cell is as wide and tall as the
+	   longest, and the typed line sits in it as Word Position says, wrapping at the
+	   cell's edge, with its own lines aligned as the text is. */
+	.weeline-animated-text__target--reserve {
+		display: inline-grid;
+		justify-items: var(--weeline-animated-text-word, start);
+	}
+
+	.weeline-animated-text__target--reserve > .weeline-animated-text__live, .weeline-animated-text__target--reserve > .weeline-animated-text__sizer {
+		grid-area: 1 / 1;
+	}
+
+	.weeline-animated-text__sizer {
+		visibility: hidden;
+		pointer-events: none;
+	}
+
+	.weeline-animated-text__word {
+		grid-area: 1 / 1;
+		/* Never wraps by itself, but a line break typed into it stays one. */
+		white-space: pre;
+	}
+
+	.weeline-animated-text__word:not(.weeline-animated-text__word--active) {
+		visibility: hidden;
+		opacity: 0;
+	}
+
+	/* Slide and Letter by Letter move each word past its own top and bottom edge,
+	   so it is clipped there. clip-path rather than overflow: overflow would move
+	   the box's baseline to its bottom edge and lift the words off the line. */
+	.weeline-animated-text__target--clip {
+		clip-path: inset(-0.08em -0.5em);
+	}
+
+	.weeline-animated-text__target--flip {
+		perspective: 600px;
+	}
+
+	/* Highlight Shape. The SVG is stretched over the words, and its stroke keeps
+	   its width however the box stretches. */
+	.weeline-animated-text__target--highlight {
+		position: relative;
+		display: inline-block;
+		isolation: isolate;
+	}
+
+	.weeline-animated-text__shape {
+		position: absolute;
+		top: 0;
+		inset-inline-start: 0;
+		z-index: -1;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+		pointer-events: none;
+	}
+
+	.weeline-animated-text__shape path {
+		fill: none;
+		stroke: currentColor;
+		vector-effect: non-scaling-stroke;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.weeline-animated-text__target--circle .weeline-animated-text__shape {
+		top: -18%;
+		inset-inline-start: -7%;
+		width: 114%;
+		height: 136%;
+	}
+
+	.weeline-animated-text__target--underline .weeline-animated-text__shape,
+	.weeline-animated-text__target--curly .weeline-animated-text__shape,
+	.weeline-animated-text__target--double .weeline-animated-text__shape,
+	.weeline-animated-text__target--zigzag .weeline-animated-text__shape {
+		top: auto;
+		bottom: -0.3em;
+		height: 0.4em;
+	}
+
+	.weeline-animated-text__marker {
+		position: absolute;
+		inset-inline: -0.08em;
+		bottom: 0.08em;
+		z-index: -1;
+		height: 0.38em;
+		background-color: color-mix(in srgb, currentColor 22%, transparent);
+		pointer-events: none;
+	}
+
+	.weeline-animated-text__target--front .weeline-animated-text__shape,
+	.weeline-animated-text__target--front .weeline-animated-text__marker {
+		z-index: 1;
+	}
+
+	/* Gradient Sweep. The gradient ends on the colour it starts with and is twice
+	   the width of the words, so sliding it by its own width loops without a seam.
+	   clone gives each wrapped line the whole gradient rather than a slice. */
+	.weeline-animated-text__gradient {
+		background-image: linear-gradient(90deg, var(--weeline-animated-text-g1), var(--weeline-animated-text-g2), var(--weeline-animated-text-g3), var(--weeline-animated-text-g1));
+		background-size: 200% 100%;
+		background-repeat: repeat;
+		-webkit-background-clip: text;
+		background-clip: text;
+		-webkit-text-fill-color: transparent;
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
+	}
+
+	@keyframes weeline-animated-text-blink {
+		50% {
+			opacity: 0;
+		}
+	}
+}

@@ -1,0 +1,29 @@
+# Dependencies (installed by composer install / npm install).
+/vendor/
+/node_modules/
+
+# Built assets (npm run build). The release build ships them.
+/assets/dist/
+
+# Release and check builds.
+/build/
+
+# Local dev settings (written by bin/dev-site.sh).
+/.dev.env
+
+# OS and editor files.
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# Browser test output.
+/test-results/
+/playwright-report/
+
+# The project's working notes, plans and agents live in the private
+# weeline-pro repository, never here (D-22).
+/CLAUDE.md
+/HANDOFF.md
+/Docs/
+/.claude/

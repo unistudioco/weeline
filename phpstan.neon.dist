@@ -1,0 +1,14 @@
+parameters:
+	level: 6
+	# Analyse as the oldest PHP Weeline supports, not whatever PHP runs the
+	# analysis: a newer-only type would be a parse error on a buyer's 8.1 site.
+	phpVersion: 80100
+	paths:
+		- weeline.php
+		- uninstall.php
+		- src
+	bootstrapFiles:
+		- bin/phpstan-constants.php
+	# Elementor's classes (bin/elementor-stubs.sh): declarations only.
+	scanFiles:
+		- tests/stubs/elementor.php
