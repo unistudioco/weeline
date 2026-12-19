@@ -47,6 +47,7 @@ import { build, handle } from './editor/panel.js';
 import { startMenu } from './editor/menu.js';
 import { watchSummary } from './editor/summary.js';
 import { clipboardApi, hookLinkSync } from './editor/copy-paste.js';
+import { libraryApi } from './editor/library-file.js';
 import { conflictsApi, startConflicts } from './editor/conflicts.js';
 import { dockApi, startDock } from './editor/dock/index.js';
 import { controlOptions, controlsOf, get, isContainer, optionLabel, replay, selected, timelineOf, visible, write, writeMany } from './editor/elementor.js';
@@ -65,6 +66,7 @@ window.weeline = Object.assign( existing, {
 	panel: api( ui ),
 	editor: { selected, get, write, writeMany, controlsOf, visible, timelineOf, replay, optionsOf: controlOptions, optionLabel, isContainer },
 	clipboard: clipboardApi,
+	library: libraryApi,
 	conflicts: conflictsApi,
 	dock: dockApi,
 	spec: specApi,

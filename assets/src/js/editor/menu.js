@@ -13,6 +13,7 @@ import { __ } from '../lib/i18n.js';
 import { selected } from './elementor.js';
 import { effectsOf, hasMotionSet } from './effects.js';
 import { clipboardApi as clip } from './copy-paste.js';
+import { libraryApi as library } from './library-file.js';
 import { viewOf } from './registry.js';
 import { elementTypes } from './atomic.js';
 
@@ -125,8 +126,14 @@ function contextMenu( groups, view ) {
 		{ name: 'weeline_paste', title: __( 'Paste effects', 'weeline' ), shortcut: '⌥⇧V', isEnabled: () => clip.has() && targets().length > 0, callback: () => clip.paste( targets() ) },
 		{ name: 'weeline_remove', title: __( 'Remove effects', 'weeline' ), shortcut: '⌥⇧⌫', isEnabled: () => targets().some( ( c ) => hasMotionSet( c ) ), callback: () => clip.reset( targets() ) },
 	];
+	// Library files (Q-051): a motion or a section to a file, and back.
+	const lib = [
+		{ name: 'weeline_export_motion', title: __( 'Export motion', 'weeline' ), isEnabled: () => hasMotionSet( view.getContainer() ), callback: () => library.exportMotion( view.getContainer() ) },
+		{ name: 'weeline_import', title: __( 'Import motion or section…', 'weeline' ), callback: () => library.pick( view.getContainer() ) },
+	];
+	if ( 'widget' !== model?.get?.( 'elType' ) ) lib.splice( 1, 0, { name: 'weeline_export_section', title: __( 'Export section', 'weeline' ), callback: () => library.exportSection( view.getContainer() ) } );
 	const at = groups.findIndex( ( g ) => 'clipboard' === g.name );
-	groups.splice( at > -1 ? at + 1 : groups.length, 0, { name: 'weeline', actions } );
+	groups.splice( at > -1 ? at + 1 : groups.length, 0, { name: 'weeline', actions }, { name: 'weeline_library', actions: lib } );
 	return groups;
 }
 

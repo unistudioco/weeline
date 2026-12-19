@@ -66,6 +66,7 @@
 		"assets/src/js/editor/elementor.js",
 		"assets/src/js/editor/fields.js",
 		"assets/src/js/editor/icons.js",
+		"assets/src/js/editor/library-file.js",
 		"assets/src/js/editor/listbox.js",
 		"assets/src/js/editor/menu.js",
 		"assets/src/js/editor/panel.js",
