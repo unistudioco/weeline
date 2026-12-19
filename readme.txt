@@ -5,7 +5,7 @@ Tags: elementor, animation, scroll animation, timeline, animated text
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.0-beta.1
+Stable tag: 1.1.0-beta.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -178,6 +178,11 @@ Weeline is built on these open-source libraries, bundled with the plugin:
 Weeline's own source ships with the plugin in `assets/src/`; each library's source is in the repository linked above, at the version listed.
 
 == Changelog ==
+
+= 1.1.0-beta.2 =
+* Lighter on phones: Weeline starts its motion in small steps, so the page keeps answering taps and scrolls while it loads.
+* Smoother Scroll Effects (parallax): moving elements are drawn on their own layer instead of being redrawn every frame.
+* Export and import motions and whole sections as files (right-click an element), to reuse them on any page or site.
 
 = 1.1.0-beta.1 =
 * Beta from GitHub, ahead of WordPress.org.

@@ -3,7 +3,7 @@
  * Plugin Name:       Weeline – Timeline Animations & Scroll Effects for Elementor
  * Plugin URI:        https://weeline.unistudio.co/
  * Description:       Timeline, entrance, hover and scroll animation for Elementor, in a visual motion panel.
- * Version:           1.1.0-beta.1
+ * Version:           1.1.0-beta.2
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  elementor
@@ -26,7 +26,7 @@ if ( version_compare( PHP_VERSION, '8.1', '<' ) ) {
 	return;
 }
 
-define( 'WEELINE_VERSION', '1.1.0-beta.1' );
+define( 'WEELINE_VERSION', '1.1.0-beta.2' );
 define( 'WEELINE_FILE', __FILE__ );
 define( 'WEELINE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'WEELINE_URL', plugin_dir_url( __FILE__ ) );
