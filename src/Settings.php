@@ -80,6 +80,14 @@ final class Settings {
 				'max'     => 400,
 				'default' => '',
 			),
+
+			// AI agents connected to the site (MCP) may read and edit motion
+			// with Weeline's abilities (Agent\Abilities). Off by default
+			// (D-77): the site owner opens that door, not the plugin.
+			'agent_abilities'       => array(
+				'type'    => 'bool',
+				'default' => false,
+			),
 		);
 
 		/**

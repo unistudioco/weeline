@@ -109,6 +109,23 @@ export function toSetting( f, value ) {
 /** The Spec value of a field's default. */
 export const defaultValue = ( f ) => toSpec( f, undefined === f.setting_default ? '' : f.setting_default );
 
+/**
+ * Whether a cleaned value is the field's default: the default as it is, or
+ * as its cleaner shapes it (a media or JSON field's empty default cleans to
+ * another shape, and would otherwise never equal itself). Mapper::is_default().
+ *
+ * @param {Object} f     The field.
+ * @param {*}      value A cleaned value.
+ * @return {boolean}
+ */
+export function isDefault( f, value ) {
+	const d = defaultValue( f );
+	if ( same( value, d ) ) return true;
+	if ( null === d || undefined === d ) return false;
+	const c = clean( f, d, true );
+	return c.keep && same( value, c.value );
+}
+
 const copy = ( v ) => ( undefined === v ? v : JSON.parse( JSON.stringify( v ) ) );
 
 function readPosition( node, f, setting ) {
@@ -211,7 +228,7 @@ export function fromSettings( settings ) {
 		const value = toSpec( f, s[ f.key ] ?? '', ref );
 		if ( null === value ) return;
 		const c = clean( f, value, true );
-		if ( c.keep && ! same( c.value, defaultValue( f ) ) ) put( node, path, copy( c.value ) );
+		if ( c.keep && ! isDefault( f, c.value ) ) put( node, path, copy( c.value ) );
 	} );
 	return node;
 }

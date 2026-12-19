@@ -361,6 +361,10 @@ final class Validator {
 			'version'   => __( 'Not a Motion Spec this version of Weeline reads.', 'weeline' ),
 			'limit'     => __( 'Too many elements: the rest were left out.', 'weeline' ),
 			'depth'     => __( 'Nested too deeply: left out.', 'weeline' ),
+			// Reported by a writer, which knows the page (Agent\MotionService, spec/validate.js).
+			'not-found'  => __( 'No such element inside this one: left out.', 'weeline' ),
+			'no-control' => __( 'This element does not have this setting: left out.', 'weeline' ),
+			'off'        => __( 'Saved, but this part is switched off, so it does not play: set this switch (a type from its choices, or true).', 'weeline' ),
 			default     => __( 'Not a valid value: left out.', 'weeline' ),
 		};
 	}

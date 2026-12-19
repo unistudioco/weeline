@@ -64,6 +64,7 @@ final class Plugin {
 		Spec::register();
 		Site\SiteMotion::register();
 		Rest\SettingsController::register();
+		Agent\Abilities::register();
 
 		if ( is_admin() ) {
 			Admin\Menu::register();

@@ -102,8 +102,9 @@ weeline_set_eq(
 		'smooth_scroll_speed'   => 5,
 		'smooth_anchors'        => false,
 		'smooth_anchors_offset' => '',
+		'agent_abilities'       => false,
 	),
-	'defaults: smooth anchors off (D-34), speed 5, offset unset, nothing deleted'
+	'defaults: smooth anchors off (D-34), speed 5, offset unset, nothing deleted, AI agents off (D-77)'
 );
 weeline_set_eq( Settings::all(), Settings::defaults(), 'nothing saved: all() is the defaults' );
 weeline_set_eq( Settings::get( 'nope' ), null, 'get(): an unknown key is null' );
@@ -245,6 +246,7 @@ $full     = array(
 	'smooth_scroll_speed'   => 3,
 	'smooth_anchors'        => false,
 	'smooth_anchors_offset' => 72,
+	'agent_abilities'       => true,
 );
 $response = weeline_set_request( 'POST', $full );
 weeline_set_eq( $response->get_data(), $full, 'the full object saves and comes back as sent' );

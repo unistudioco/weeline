@@ -72,7 +72,7 @@ final class Mapper {
 
 			$clean = Clean::value( $field, $value, true );
 
-			if ( $clean['keep'] && ! self::same( $clean['value'], self::default_value( $field ) ) ) {
+			if ( $clean['keep'] && ! self::is_default( $field, $clean['value'] ) ) {
 				self::put( $node, $path, $clean['value'] );
 			}
 		}
@@ -265,6 +265,27 @@ final class Mapper {
 	 */
 	public static function default_value( array $field ): mixed {
 		return self::to_spec( $field, $field['default'] ?? '' );
+	}
+
+	/**
+	 * Whether a cleaned value is the field's default: the default as it is,
+	 * or as its cleaner shapes it (a media or JSON field's empty default
+	 * cleans to another shape, e.g. `{url, id, size}` to `{id: 0, url: ""}`,
+	 * and would otherwise never equal itself).
+	 *
+	 * @param array<string, mixed> $field The field.
+	 * @param mixed                $value A cleaned value.
+	 */
+	public static function is_default( array $field, mixed $value ): bool {
+		$default = self::default_value( $field );
+
+		if ( self::same( $value, $default ) ) {
+			return true;
+		}
+
+		$clean = null === $default ? null : Clean::value( $field, $default, true );
+
+		return null !== $clean && $clean['keep'] && self::same( $value, $clean['value'] );
 	}
 
 	/**

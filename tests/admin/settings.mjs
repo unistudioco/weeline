@@ -44,7 +44,7 @@ check( await page.locator( '.weeline-shead a.weeline-pro-btn[target=_blank][rel~
 check( await page.locator( '.postbox, .form-table' ).count() === 0, 'no postbox / form-table markup' );
 await page.screenshot( { path: path.join( OUT, 'settings-weeline-desktop.png' ), fullPage: true } );
 
-for ( const key of [ 'smooth_scroll', 'smooth_anchors', 'delete_data' ] ) {
+for ( const key of [ 'smooth_scroll', 'smooth_anchors', 'agent_abilities', 'delete_data' ] ) {
 	const box = page.locator( `#weeline-${ key }` );
 	for ( const want of [ true, false ] ) {
 		await box.setChecked( want, { force: true } );

@@ -152,7 +152,10 @@ Everything is validated first. What cannot be used is left out and reported
 it; text loses tags, script blocks and the characters that would end a value
 in the engine's attribute language. Codes: `invalid`, `unknown` (not one of
 the choices), `clamped`, `cleaned`, `unclaimed` (no field at that path),
-`position`, `version`, `limit`, `depth`, `not-found`, `no-control`.
+`position`, `version`, `limit`, `depth`, `not-found`, `no-control`, and
+`off` (a part given settings but left switched off, so it does not play,
+reported at its switch: `entrance.type`, `interaction.type`, `loop.on`…;
+by the agent abilities' writer, `Agent\MotionService`).
 `strict: true` refuses to write anything when there is an issue.
 
 The whole write is one undo step, with the `label` given as its title in

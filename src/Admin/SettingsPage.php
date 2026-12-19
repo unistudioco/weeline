@@ -242,20 +242,22 @@ final class SettingsPage {
 	}
 
 	/**
-	 * What the screen's script needs to start: the route, the REST nonce and the
-	 * current settings with their defaults.
+	 * What the screen's script needs to start: the route, the REST nonce, the
+	 * current settings with their defaults, and whether WordPress has the
+	 * Abilities API the AI agents setting needs (6.9 and newer).
 	 *
 	 * @return array<string, mixed>
 	 */
 	public static function boot_data(): array {
 		return array(
-			'restUrl'  => esc_url_raw( rest_url( 'weeline/v1/' ) ),
-			'nonce'    => wp_create_nonce( 'wp_rest' ),
-			'proUrl'   => ProLink::url(),
-			'locale'   => str_replace( '_', '-', determine_locale() ),
-			'settings' => \Weeline\Settings::all(),
-			'defaults' => \Weeline\Settings::defaults(),
-			'schema'   => \Weeline\Settings::schema(),
+			'restUrl'   => esc_url_raw( rest_url( 'weeline/v1/' ) ),
+			'nonce'     => wp_create_nonce( 'wp_rest' ),
+			'proUrl'    => ProLink::url(),
+			'locale'    => str_replace( '_', '-', determine_locale() ),
+			'settings'  => \Weeline\Settings::all(),
+			'defaults'  => \Weeline\Settings::defaults(),
+			'schema'    => \Weeline\Settings::schema(),
+			'abilities' => function_exists( 'wp_register_ability' ),
 		);
 	}
 

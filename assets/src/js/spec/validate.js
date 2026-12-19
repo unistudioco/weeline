@@ -26,6 +26,7 @@ export function message( code ) {
 		case 'depth': return __( 'Nested too deeply: left out.', 'weeline' );
 		case 'not-found': return __( 'No such element inside this one: left out.', 'weeline' );
 		case 'no-control': return __( 'This element does not have this setting: left out.', 'weeline' );
+		case 'off': return __( 'Saved, but this part is switched off, so it does not play: set this switch (a type from its choices, or true).', 'weeline' );
 		default: return __( 'Not a valid value: left out.', 'weeline' );
 	}
 }

@@ -16,6 +16,7 @@ const kit = () => window.weeline.admin;
 export const SECTIONS = [
 	{ id: 'scroll', keys: [ 'smooth_scroll', 'smooth_scroll_speed' ] },
 	{ id: 'anchors', keys: [ 'smooth_anchors', 'smooth_anchors_offset' ] },
+	{ id: 'agents', keys: [ 'agent_abilities' ] },
 	{ id: 'data', keys: [ 'delete_data' ] },
 ];
 
@@ -41,6 +42,15 @@ const proButton = ( esc ) => {
 			<svg class="weeline-pro-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="weeline-pro-grad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f08a3c"/><stop offset=".4" stop-color="#e0559a"/><stop offset=".72" stop-color="#8b6cf0"/><stop offset="1" stop-color="#2065f5"/></linearGradient></defs></svg>
 			<a class="weeline-btn weeline-pro-btn" href="${ esc( url ) }" target="_blank" rel="noopener noreferrer"><span class="weeline-pro-crown" aria-hidden="true"><svg class="weeline-ic" style="--weeline-is:16px" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M14.4313,4.6A0.9906,0.9906,0,0,0,13.25,4.8369l-2.1044,2.2681l-2.2375,-5.0181a0.0625,0.0625,0,0,1,0,-0.0063a1,1,0,0,0,-1.8162,0a0.0625,0.0625,0,0,1,0,0.0063l-2.2375,5.0181L2.75,4.8369A1,1,0,0,0,1.0156,5.6756c0,0.0069,0,0.0131,0.0044,0.02L2.4375,12.1875a1,1,0,0,0,0.9825,0.8125H12.5806A1,1,0,0,0,13.5625,12.1875L14.98,5.6956c0,-0.0069,0,-0.0131,0.0044,-0.02A0.9906,0.9906,0,0,0,14.4313,4.6ZM12.5844,11.98l-0.0037,0.02H3.4194l-0.0037,-0.02L2,5.5l0.0088,0.01l2.625,2.8275a0.5,0.5,0,0,0,0.8237,-0.1363L8,2.5l2.5431,5.7031a0.5,0.5,0,0,0,0.8237,0.1363l2.625,-2.8275L14,5.5Z"/></svg></span>${ esc( __( 'Get Pro', 'weeline' ) ) }<span class="screen-reader-text"> ${ esc( __( '(opens in a new tab)', 'weeline' ) ) }</span></a>`;
 };
+
+/**
+ * The help under the AI agents switch. The abilities need the WordPress
+ * Abilities API (WordPress 6.9 and newer); PHP says whether it is there (boot
+ * data `abilities`).
+ */
+const agentHelp = () => ( ( window.weelineSettings || {} ).abilities
+	? __( 'Off by default. On a published page, their changes are saved as a draft for you to check and publish in Elementor.', 'weeline' )
+	: __( 'Needs WordPress 6.9 or newer. You can turn it on now: it starts working when WordPress is updated.', 'weeline' ) );
 
 /** A card of the settings screen: the kit's card with its quiet reset button. */
 const section = ( id, title, intro, rows ) => {
@@ -77,6 +87,12 @@ ${ section(
 			esc( __( 'Links to a section of the same page (like #contact) glide there instead of jumping.', 'weeline' ) ),
 			switchRow( 'smooth_anchors', esc( __( 'Smooth anchor links', 'weeline' ) ), esc( __( 'Off by default: it changes how every in-page link behaves.', 'weeline' ) ) ) +
 			numberRow( 'smooth_anchors_offset', esc( __( 'Stop offset', 'weeline' ) ), esc( __( 'How far below the top of the window the page stops, so a sticky header does not cover the section. Leave empty to measure the header when the link is clicked. From 0 to 400.', 'weeline' ) ), 'min="0" max="400" step="1" inputmode="numeric"', esc( __( 'px', 'weeline' ) ) )
+		) }
+${ section(
+			'agents',
+			esc( __( 'AI agents', 'weeline' ) ),
+			esc( __( 'AI assistants connected to your site (through an MCP server, such as the one Elementor includes) can read and change the motion on your Elementor pages, with the rights of the person they sign in as.', 'weeline' ) ),
+			switchRow( 'agent_abilities', esc( __( 'Let AI agents read and edit motion', 'weeline' ) ), esc( agentHelp() ) )
 		) }
 ${ section(
 			'data',
