@@ -38,6 +38,7 @@
  */
 
 import { queryScoped, twinOf } from './dom.js';
+import { splitText } from '../kit/index.js';
 import { hydrateMap } from './map.js';
 import { initEntrances, destroyEntrances } from './entrances.js';
 import { initSticky, destroySticky } from './sticky.js';
@@ -182,14 +183,49 @@ function run( type, fn, root ) {
 }
 
 /**
+ * Give the page back to the browser for a moment (input, a paint of what is
+ * not held), then carry on: `scheduler.yield()` where there is one, so the
+ * rest of the pass keeps its place in line; a new task otherwise.
+ *
+ * @return {Promise<void>}
+ */
+const yieldToPage = () => ( window.scheduler?.yield ? window.scheduler.yield() : new Promise( ( resolve ) => setTimeout( resolve, 0 ) ) );
+
+/**
+ * The browser's word splitter, made once before the first split. Anime makes
+ * it the first time any text is split, and making it costs as much as all the
+ * splitting after it (measured: 84 ms at a 4x slower phone CPU, inside a
+ * 197 ms Timelines start). Made here, it is a task of its own.
+ */
+function warmSplitter() {
+    if ( ! document.querySelector( '[data-weeline-split]' ) ) return;
+    try {
+        const probe = document.createElement( 'span' );
+        probe.textContent = 'a b';
+        splitText( probe, { type: 'words' } ).release();
+    } catch ( e ) {}
+}
+
+/**
  * Start every motion on the page.
  *
  * Entrances have been hidden since the first paint (`weeline-motion-hold`, printed
  * by Site\SiteMotion); each now stands in its starting pose, so the hold is
  * lifted — whatever else failed. Only a `hold` type that is still loading its
  * module (SVG Draw) makes it wait until that has started.
+ *
+ * `{ chunked: true }` (the page's own start, frontend.js): the same pass, with
+ * the page given back to the browser between the types, so it is never one
+ * long task (measured on a phone-speed CPU: one 300 ms task, which held every
+ * tap and scroll). The hold stays on until the last type has run, so nothing
+ * shows in its final pose meanwhile. Returns a promise that settles when the
+ * pass is done. Without it (the public `weeline.engine.init()`), the pass is
+ * done when this returns, as it always was.
+ *
+ * @param {{ chunked?: boolean }} [options]
+ * @return {Promise<void>|undefined}
  */
-export function initMotionEngine() {
+export function initMotionEngine( { chunked = false } = {} ) {
     // data-weeline-started: a hold script that runs late (delayed by an optimisation
     // plugin) must not hide the page again (Site\SiteMotion::hold_script()).
     // It is also what keeps a Hidden Until Triggered element hidden once the
@@ -201,17 +237,36 @@ export function initMotionEngine() {
         document.documentElement.setAttribute( 'data-weeline-started', '' );
     };
     const pending = [];
-    try {
-        hydrateMap();
-        types.forEach( ( type ) => {
-            const result = run( type, type.init, document );
-            if ( type.hold && result && 'function' === typeof result.then ) pending.push( result );
-        } );
-    } finally {
+    const settle = () => {
         // A `hold` type still loading keeps the hold a moment longer (see registerType).
         if ( pending.length ) Promise.allSettled( pending ).then( lift );
         else lift();
+    };
+    const start = ( type ) => {
+        const result = run( type, type.init, document );
+        if ( type.hold && result && 'function' === typeof result.then ) pending.push( result );
+    };
+    if ( chunked ) {
+        return ( async () => {
+            try {
+                hydrateMap();
+                warmSplitter();
+                for ( const type of [ ...types ] ) {
+                    await yieldToPage();
+                    start( type );
+                }
+            } finally {
+                settle();
+            }
+        } )();
     }
+    try {
+        hydrateMap();
+        types.forEach( start );
+    } finally {
+        settle();
+    }
+    return undefined;
 }
 
 /**

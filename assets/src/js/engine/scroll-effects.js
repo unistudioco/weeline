@@ -334,6 +334,28 @@ function stylesOf( rows, cfg ) {
     return out;
 }
 
+/**
+ * What the browser is told will change (`will-change`), so it draws the
+ * element on a layer of its own and moves that layer: without it, Chrome
+ * painted and rasterized the element again on every frame of the scroll
+ * (measured: 23x the raster work on a page of moving images) and snapped it to
+ * whole pixels, which reads as stepping. Only what the rows drive; a row that
+ * only writes a style of its own (Pro's clip reveal) adds nothing.
+ *
+ * @param {Array} rows parseRows().
+ * @return {string} '' when nothing.
+ */
+export function willChangeOf( rows ) {
+    const out = new Set();
+    rows.forEach( ( r ) => {
+        const def = extraRows.get( r.row );
+        if ( 'fade' === r.row ) out.add( 'opacity' );
+        else if ( FILTERS[ r.row ] || def?.filter ) out.add( 'filter' );
+        else if ( PROP[ r.row ] || def?.transform ) out.add( 'transform' );
+    } );
+    return [ ...out ].join( ', ' );
+}
+
 /** Write styles; the function returned puts the element's own back. */
 function setStyles( el, styles ) {
     const before = {};
@@ -378,7 +400,10 @@ export function init( root = document ) {
             // gliding in from rest. The scrub does its own smoothing.
             const transition = el.style.transition;
             killTransition( el );
-            const unstyle = setStyles( el, stylesOf( rows, cfg ) );
+            const styles = stylesOf( rows, cfg );
+            const hint = willChangeOf( rows );
+            if ( hint ) styles.willChange = hint;
+            const unstyle = setStyles( el, styles );
             let size = `${ el.offsetHeight }|${ window.innerHeight }`;
             let tl = build( el, rows, page, el.offsetHeight, window.innerHeight );
             const sc = scene( {

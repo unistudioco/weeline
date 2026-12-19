@@ -33,13 +33,16 @@ function start() {
 	// (canvas/driver.js), so a motion never starts twice. The site-wide
 	// features stay out too: a smooth scroll or a hijacked link would be in
 	// the way of editing.
-	if ( ! onEditorCanvas() ) {
-		weeline.engine.init();
-		initSmoothScroll( weeline.config );
-		if ( weeline.config.anchors?.enabled ) initAnchors( weeline.config.anchors );
+	if ( onEditorCanvas() ) {
+		emit( 'ready' );
+		return;
 	}
-
-	emit( 'ready' );
+	// The first pass in pieces (engine/index.js), so the page answers taps and
+	// scrolls while it runs; 'ready' still means the first pass is done.
+	const pass = weeline.engine.init( { chunked: true } );
+	initSmoothScroll( weeline.config );
+	if ( weeline.config.anchors?.enabled ) initAnchors( weeline.config.anchors );
+	Promise.resolve( pass ).then( () => emit( 'ready' ), () => emit( 'ready' ) );
 }
 
 /**
