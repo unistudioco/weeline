@@ -1,0 +1,136 @@
+{
+  "../../node_modules/lenis/dist/lenis.mjs": {
+    "file": "assets/lenis-c_qqYhYE.js",
+    "name": "lenis",
+    "src": "../../node_modules/lenis/dist/lenis.mjs",
+    "isDynamicEntry": true
+  },
+  "_i18n-SgabxwNO.js": {
+    "file": "assets/i18n-SgabxwNO.js",
+    "name": "i18n"
+  },
+  "_lean-BFI-RMGy.js": {
+    "file": "assets/lean-BFI-RMGy.js",
+    "name": "lean",
+    "imports": [
+      "js/frontend.js"
+    ]
+  },
+  "_module.esm-stJ4KnaK.js": {
+    "file": "assets/module.esm-stJ4KnaK.js",
+    "name": "module.esm"
+  },
+  "_settings-CA9S92tr.js": {
+    "file": "assets/settings-CA9S92tr.js",
+    "name": "settings"
+  },
+  "js/admin-kit.js": {
+    "file": "assets/admin-kit-C6N5Suk5.js",
+    "name": "admin-kit",
+    "src": "js/admin-kit.js",
+    "isEntry": true,
+    "imports": [
+      "_module.esm-stJ4KnaK.js",
+      "_i18n-SgabxwNO.js"
+    ],
+    "css": [
+      "assets/admin-kit-D_7b83A7.css"
+    ]
+  },
+  "js/admin.js": {
+    "file": "assets/admin-DZGgFOkb.js",
+    "name": "admin",
+    "src": "js/admin.js",
+    "isEntry": true,
+    "imports": [
+      "_i18n-SgabxwNO.js"
+    ]
+  },
+  "js/canvas.js": {
+    "file": "assets/canvas-96JJxAYW.js",
+    "name": "canvas",
+    "src": "js/canvas.js",
+    "isEntry": true,
+    "imports": [
+      "_settings-CA9S92tr.js"
+    ]
+  },
+  "js/editor.js": {
+    "file": "assets/editor-DGeQnjIh.js",
+    "name": "editor",
+    "src": "js/editor.js",
+    "isEntry": true,
+    "imports": [
+      "_i18n-SgabxwNO.js",
+      "_settings-CA9S92tr.js",
+      "_module.esm-stJ4KnaK.js"
+    ],
+    "css": [
+      "assets/editor-DMiJ4F2W.css"
+    ]
+  },
+  "js/engine/animated-text.js": {
+    "file": "assets/animated-text-KakiY4Bn.js",
+    "name": "animated-text",
+    "src": "js/engine/animated-text.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "js/frontend.js"
+    ]
+  },
+  "js/engine/draw.js": {
+    "file": "assets/draw-BfayCIBu.js",
+    "name": "draw",
+    "src": "js/engine/draw.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "js/frontend.js"
+    ]
+  },
+  "js/engine/mouse.js": {
+    "file": "assets/mouse-B5Gdy_8U.js",
+    "name": "mouse",
+    "src": "js/engine/mouse.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "js/frontend.js"
+    ]
+  },
+  "js/engine/scroll-effects.js": {
+    "file": "assets/scroll-effects-BD1ddTqI.js",
+    "name": "scroll-effects",
+    "src": "js/engine/scroll-effects.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "js/frontend.js",
+      "_lean-BFI-RMGy.js"
+    ]
+  },
+  "js/engine/velocity.js": {
+    "file": "assets/velocity-Bfv9frxf.js",
+    "name": "velocity",
+    "src": "js/engine/velocity.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "js/frontend.js",
+      "_lean-BFI-RMGy.js"
+    ]
+  },
+  "js/frontend.js": {
+    "file": "assets/frontend-CLtPm71r.js",
+    "name": "frontend",
+    "src": "js/frontend.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "js/engine/mouse.js",
+      "js/engine/velocity.js",
+      "js/engine/draw.js",
+      "js/engine/animated-text.js",
+      "js/engine/scroll-effects.js",
+      "../../node_modules/lenis/dist/lenis.mjs"
+    ],
+    "css": [
+      "assets/frontend-7HmdYj38.css"
+    ]
+  }
+}

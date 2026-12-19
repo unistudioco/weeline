@@ -5,7 +5,7 @@ Tags: elementor, animation, scroll animation, timeline, animated text
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.1.0-beta.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -178,6 +178,11 @@ Weeline is built on these open-source libraries, bundled with the plugin:
 Weeline's own source ships with the plugin in `assets/src/`; each library's source is in the repository linked above, at the version listed.
 
 == Changelog ==
+
+= 1.1.0-beta.1 =
+* Beta from GitHub, ahead of WordPress.org.
+* AI agents can read and edit an element's motion through WordPress's Abilities API (off by default).
+* A copy downloaded straight from GitHub ("Download ZIP") runs as it is.
 
 = 1.0.0 =
 * Initial release.

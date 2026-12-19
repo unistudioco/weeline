@@ -1,0 +1,1 @@
+var{__:e,_x:t,_n:n,sprintf:r}=window.wp&&window.wp.i18n||{__:e=>e,_x:e=>e,_n:(e,t,n)=>n===1?e:t,sprintf:(e,...t)=>{let n=0;return String(e).replace(/%(?:(\d+)\$)?[sd]/g,(e,r)=>String(t[r?r-1:n++]))}};export{n,r,e as t};

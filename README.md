@@ -2,7 +2,17 @@
 
 Timeline animations and scroll effects for Elementor: a Motion panel and a visual Timeline dock for entrances, hover, mouse and scroll effects, sticky and animated text. No Elementor Pro needed.
 
-This is the development repository of the free plugin. The plugin's page for users is on WordPress.org (link added once it is approved); its description, FAQ and changelog are in [`readme.txt`](readme.txt), which is written in WordPress.org's readme format.
+## Download
+
+**[Download the latest version](https://github.com/unistudioco/weeline/releases/latest)**: under *Assets*, take `weeline-<version>.zip`.
+
+Then in WordPress: **Plugins › Add New Plugin › Upload Plugin**, choose the zip, **Install Now**, **Activate**. You need [Elementor](https://wordpress.org/plugins/elementor/) (the free one is enough).
+
+- The release zip is the one to use. It installs as `weeline`, so once Weeline is on WordPress.org your site gets its updates from there by itself.
+- GitHub's green **Code › Download ZIP** works too, but it installs as `weeline-main`, which WordPress.org will not update. Fine for trying it; use the release for a real site.
+- This is a beta, ahead of WordPress.org's review. Something odd? [Open an issue](https://github.com/unistudioco/weeline/issues).
+
+This is also the development repository of the free plugin. Its description, FAQ and changelog are in [`readme.txt`](readme.txt), in WordPress.org's readme format.
 
 ## What it does
 

@@ -2,8 +2,8 @@
 /vendor/
 /node_modules/
 
-# Built assets (npm run build). The release build ships them.
-/assets/dist/
+# Built assets (npm run build) are committed: GitHub's "Download ZIP" must be
+# a plugin that runs. Rebuild before committing a change to assets/src.
 
 # Release and check builds.
 /build/
