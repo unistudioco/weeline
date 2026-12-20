@@ -674,7 +674,7 @@ test( '13. V4 elements: entrances play, no flash, a Timeline in order (motion ma
 	const v = await visit( browser, pg.url, { ids: groups.map( ( g ) => 't-v4-' + g[ 0 ] ), wait: 4000 } );
 	const html = await v.p.content();
 	ok( /<script[^>]*id="weeline-map"/.test( html ), 'the page prints the motion map' );
-	ok( /<style class="weeline-hold-v4">/.test( html ), 'the page prints the V4 hold before the content' );
+	ok( /<style id=['"]weeline-hold-v4-\d+-inline-css['"]/.test( html ), 'the page prints the V4 hold before the content' );
 	for ( const [ g, effect, a ] of groups ) {
 		const id = 't-v4-' + g;
 		await mustAttr( v.p, id, a, /from:/ );
