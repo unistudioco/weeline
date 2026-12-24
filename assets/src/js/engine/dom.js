@@ -202,13 +202,63 @@ export function dimOf( el ) {
  * @param {Object}   params  Its animation params (entranceParams()).
  */
 export function dimRest( el, targets, params ) {
-    const level = dimOf( el );
     const opacity = params.opacity;
-    const list = targets instanceof Element ? [ targets ] : Array.from( targets || [] );
-    if ( ! level || ! list.includes( el ) || ! opacity || 'object' !== typeof opacity || 'to' in opacity ) return;
+    if ( ! dimOf( el ) || ! asList( targets ).includes( el ) || ! opacity || 'object' !== typeof opacity || 'to' in opacity ) return;
+    opacity.to = restOpacity( el );
+}
+
+/**
+ * The second half of the same seam: a dimmed entrance whose pieces (Split
+ * Text) or children (a Reveal with a stagger or a Target Selector) carry the
+ * dim. The hold still draws the element itself dim until it is lifted, and
+ * the two multiplied (15% of 15%): the text all but vanished for the frames
+ * between its pose and the lift. So the element is put back at rest, inline,
+ * until the lift, when the hold's rule goes and the inline value with it.
+ *
+ * @param {Element}                  el      The element with the entrance.
+ * @param {Element|Iterable<Element>} targets What the entrance animates.
+ */
+export function undimHeld( el, targets ) {
+    const root = document.documentElement;
+    if ( ! dimOf( el ) || asList( targets ).includes( el ) || ! root.classList.contains( 'weeline-motion-hold' ) ) return;
+    const rest = String( restOpacity( el ) );
+    el.style.opacity = rest;
+    afterHold( () => {
+        if ( rest === el.style.opacity ) el.style.removeProperty( 'opacity' );
+    } );
+}
+
+const asList = ( targets ) => ( targets instanceof Element ? [ targets ] : Array.from( targets || [] ) );
+
+/** The opacity the page gives a dimmed element: read with its attribute off for an instant (same task, nothing painted). */
+function restOpacity( el ) {
+    const level = el.getAttribute( 'data-weeline-dim' );
     el.removeAttribute( 'data-weeline-dim' );
-    opacity.to = Number( getComputedStyle( el ).opacity );
+    const rest = Number( getComputedStyle( el ).opacity );
     el.setAttribute( 'data-weeline-dim', level );
+    return rest;
+}
+
+// Run once the first-paint hold is off: the engine's lift, or the failsafe.
+// The observer's callback runs before the next paint.
+const afterLift = [];
+let liftWatch = null;
+function afterHold( fn ) {
+    const root = document.documentElement;
+    const held = () => root.classList.contains( 'weeline-motion-hold' );
+    if ( ! held() ) {
+        fn();
+        return;
+    }
+    afterLift.push( fn );
+    if ( liftWatch ) return;
+    liftWatch = new MutationObserver( () => {
+        if ( held() ) return;
+        liftWatch.disconnect();
+        liftWatch = null;
+        afterLift.splice( 0 ).forEach( ( run ) => run() );
+    } );
+    liftWatch.observe( root, { attributes: true, attributeFilter: [ 'class' ] } );
 }
 
 /**

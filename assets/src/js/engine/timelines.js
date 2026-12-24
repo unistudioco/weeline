@@ -70,7 +70,7 @@
  */
 import { timeline, set, scene, splitText, whenMedia, whenIntro, prefersReducedMotion, atOwnSpeed, timelineHandle } from '../kit/index.js';
 import { parseMotionAttr } from './dsl.js';
-import { queryScoped, resolveTarget, killTransition, splitTarget, eachSafely, dimOf, dimRest } from './dom.js';
+import { queryScoped, resolveTarget, killTransition, splitTarget, eachSafely, dimOf, dimRest, undimHeld } from './dom.js';
 import { entranceParams, clearPose, handBackNone } from './props.js';
 import { watchShown } from './shown.js';
 import { addLoopToTimeline } from './loop.js';
@@ -364,6 +364,7 @@ function layoutOnto( tl, undo, timelineEl, children, splits, o ) {
         const { params, drawing } = entranceParams( placed ? config : { ...config, delay: 0 }, child );
         delete params.autoplay;
         dimRest( child, targets, params );
+        undimHeld( child, targets );
         if ( o.fadeOnly ) opacityOnly( params, { from: 0, to: 1 } );
         else if ( Object.keys( drawing ).length ) set( targets, drawing );
         const handBack = handBackNone( params, targets );
