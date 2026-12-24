@@ -19,9 +19,9 @@
  *
  * `el._weelineEntrance` is the player: Then Loop and loop-carousel copies read it.
  */
-import { scene, splitText, set, to, whenMedia, whenIntro, introPending } from '../kit/index.js';
+import { scene, splitText, set, to, whenMedia, whenIntro, introPending, prefersReducedMotion } from '../kit/index.js';
 import { parseMotionAttr } from './dsl.js';
-import { queryScoped, resolveTarget, killTransition, splitTarget, queryOne, eachSafely } from './dom.js';
+import { queryScoped, resolveTarget, killTransition, splitTarget, queryOne, eachSafely, dimOf, dimRest } from './dom.js';
 import { entranceParams, clearPose, handBackNone } from './props.js';
 import { createPlayer } from './player.js';
 
@@ -39,6 +39,11 @@ function build( child, config, isSplit ) {
     let dead = false;
     let split = null;
     let sc = null;
+    let dimmed = false;
+    const undim = () => {
+        if ( dimmed ) child.style.removeProperty( 'opacity' );
+        dimmed = false;
+    };
 
     const teardown = () => {
         dead = true;
@@ -46,6 +51,7 @@ function build( child, config, isSplit ) {
         player.animation?.revert();
         split?.release();
         child.style.removeProperty( 'visibility' );
+        undim();
         delete child._weelineSplit;
         delete child._weelineEntrance;
     };
@@ -54,6 +60,7 @@ function build( child, config, isSplit ) {
         killTransition( targets );
         clearPose( targets );
         const { params, drawing, clips } = entranceParams( config, child );
+        dimRest( child, targets, params );
         if ( Object.keys( drawing ).length ) set( targets, drawing );
         if ( clips && ! config.toggleActions ) params.onComplete = () => clearClip( targets );
         const handBack = handBackNone( params, targets ); // before the start pose is written
@@ -74,6 +81,7 @@ function build( child, config, isSplit ) {
                 const anim = make( pieces );
                 player.attach( anim );
                 child.style.removeProperty( 'visibility' );
+                undim();
                 // Before the next re-split reverts it: remember where it was.
                 return () => {
                     player.snapshot();
@@ -81,8 +89,18 @@ function build( child, config, isSplit ) {
                 };
             } );
             // Fonts still loading: the split (and the start pose) come a moment
-            // later. Keep the text out of sight until then, never shown unposed.
-            if ( ! player.animation ) child.style.visibility = 'hidden';
+            // later. Keep the text out of sight until then, never shown unposed;
+            // a dimmed entrance (Dim In) waits dim, its start pose as a whole,
+            // and under reduced motion (it only ever shows finished) as it is.
+            if ( ! player.animation ) {
+                const dim = dimOf( child );
+                if ( ! dim ) {
+                    child.style.visibility = 'hidden';
+                } else if ( ! prefersReducedMotion() ) {
+                    child.style.opacity = dim;
+                    dimmed = true;
+                }
+            }
         } else {
             player.attach( make( resolveTarget( child, config, false ) ) );
         }

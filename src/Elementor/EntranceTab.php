@@ -24,7 +24,8 @@ defined( 'ABSPATH' ) || exit;
  * popover. Then Loop keeps it moving after.
  *
  * Writes `data-weeline-motion` / `data-weeline-split`, `data-weeline-timeline` and
- * `data-weeline-loop` (assets/src/js/engine/).
+ * `data-weeline-loop` (assets/src/js/engine/), and `data-weeline-dim` on an
+ * entrance that starts at an opacity only (dim_level()).
  */
 final class EntranceTab {
 
@@ -1043,6 +1044,12 @@ final class EntranceTab {
 
 				if ( '' !== $value ) {
 					$attrs[ $attr ] = Dsl::with_media( $value, $media );
+
+					$dim = self::dim_level( self::entrance_vars( $settings, $resolved ) );
+
+					if ( '' !== $dim ) {
+						$attrs['data-weeline-dim'] = $dim;
+					}
 				}
 			}
 		} elseif ( 'timeline' === $type ) {
@@ -1075,6 +1082,40 @@ final class EntranceTab {
 		}
 
 		return $state;
+	}
+
+	/**
+	 * The opacity a dimmed entrance is drawn at from the first paint, or ''.
+	 *
+	 * An entrance that starts at an opacity above 0 and changes nothing else
+	 * (Dim In, or any effect Customize brings to that) needs no hiding: its
+	 * start pose is the element itself, a little faded. The first-paint hold
+	 * draws it at this opacity instead of hiding it (Site\SiteMotion::
+	 * dim_css(), Atomic\Hold::rules()), so its text paints at once: a hero
+	 * paragraph stays the page's Largest Contentful Paint at the first paint
+	 * instead of waiting for every script on the page.
+	 *
+	 * Rounded to a step of 0.05 (Customize's own step), the steps dim_css()
+	 * prints a rule for. A pose with movement, scale, blur or a clip is
+	 * hidden as before: drawn at rest, it would jump when posed.
+	 *
+	 * @param array{vars: array<string, int|float|string>, to: array<string, int|float|string>} $state entrance_vars().
+	 */
+	public static function dim_level( array $state ): string {
+		$vars = $state['vars'];
+		unset( $vars['transformOrigin'] );
+
+		if ( array() !== $state['to'] || array( 'opacity' ) !== array_keys( $vars ) ) {
+			return '';
+		}
+
+		$opacity = (float) $vars['opacity'];
+
+		if ( $opacity <= 0.0 || $opacity >= 1.0 ) {
+			return '';
+		}
+
+		return Vocabulary::number( max( 1, min( 19, (int) round( $opacity * 20 ) ) ) / 20 );
 	}
 
 	/**

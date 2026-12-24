@@ -104,6 +104,14 @@ final class Module {
 	private static array $holds = array();
 
 	/**
+	 * How many hold styles this page has printed: each document's gets its own
+	 * style handle, `weeline-hold-v4-{n}`.
+	 *
+	 * @var int
+	 */
+	private static int $printed = 0;
+
+	/**
 	 * Per document being rendered (as $holds): the elements inside a component
 	 * instance whose tag gets `data-weeline-id`, as [ interaction id, id ].
 	 *
@@ -330,7 +338,28 @@ final class Module {
 
 		$content = self::mark( $content, $marks );
 
-		return '' === $rules ? $content : '<style class="weeline-hold-v4">' . $rules . '</style>' . $content;
+		return '' === $rules ? $content : self::hold_style( $rules ) . $content;
+	}
+
+	/**
+	 * A document's hold rules as a style printed by WordPress: a handle with
+	 * no file, its rules added with wp_add_inline_style(), and printed with
+	 * wp_print_styles() where the document starts. They have to come before
+	 * the document's elements to apply from the first paint, and the head is
+	 * long gone by the time Elementor renders the document.
+	 *
+	 * @param string $rules The document's hold rules.
+	 */
+	private static function hold_style( string $rules ): string {
+		$handle = 'weeline-hold-v4-' . ( ++self::$printed );
+
+		wp_register_style( $handle, false, array(), WEELINE_VERSION );
+		wp_add_inline_style( $handle, $rules );
+
+		ob_start();
+		wp_print_styles( array( $handle ) );
+
+		return (string) ob_get_clean();
 	}
 
 	/**

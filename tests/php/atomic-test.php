@@ -394,10 +394,10 @@ try {
 	weeline_test_ok( ! Hold::matches( '[data-weeline-x] > [data-weeline-motion]', array( 'data-weeline-motion' => 'x' ), array( array( 'data-weeline-x' => '' ) ) ), 'matcher: a child combinator is not read' );
 	weeline_test_eq( Hold::rules( 'bad"id', array( 'data-weeline-motion' => 'x' ), array() ), '', 'no rule for an id that is not a plain word' );
 
-	preg_match_all( '/<style class="weeline-hold-v4">(.*?)<\/style>/s', $html, $styles );
+	preg_match_all( '/<style id=[\'"]weeline-hold-v4-[0-9]+-inline-css[\'"][^>]*>(.*?)<\/style>/s', $html, $styles );
 	$css = implode( '', $styles[1] );
 	weeline_test_ok( 1 === count( $styles[1] ), 'one hold style for the document' );
-	weeline_test_ok( strpos( $html, '<style class="weeline-hold-v4">' ) < strpos( $html, 'data-interaction-id=' ), 'the hold comes before the first V4 element' );
+	weeline_test_ok( strpos( $html, 'weeline-hold-v4-' ) < strpos( $html, 'data-interaction-id=' ), 'the hold comes before the first V4 element' );
 	$reveal = '.weeline-motion-hold [data-interaction-id="c4w0001"]';
 	weeline_test_ok( (bool) preg_match( '/@media \(prefers-reduced-motion:no-preference\)\{[^}]*' . preg_quote( $reveal, '/' ) . '[^}]*\{visibility:hidden\}/', $css ), 'an entrance is held' );
 	$kid = '.weeline-motion-hold [data-interaction-id="c4t0001"]';
