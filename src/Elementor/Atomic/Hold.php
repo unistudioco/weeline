@@ -64,7 +64,10 @@ final class Hold {
 		$css    = '';
 
 		if ( self::any( $held['motion'], $attrs, $ancestors ) ) {
-			$css .= '@media (prefers-reduced-motion:no-preference){' . $scoped . '{visibility:hidden}}';
+			$dim = self::dim( $attrs, $ancestors, $held['motion'] );
+
+			// A dimmed entrance is drawn faded, not hidden (SiteMotion::dim_css()).
+			$css .= '@media (prefers-reduced-motion:no-preference){' . $scoped . ( '' !== $dim ? '{opacity:' . $dim . '}}' : '{visibility:hidden}}' );
 		}
 
 		if ( self::any( $held['reduced'], $attrs, $ancestors ) ) {
@@ -72,6 +75,24 @@ final class Hold {
 		}
 
 		return $css . self::draw( $scoped, $attrs );
+	}
+
+	/**
+	 * The opacity a dimmed entrance is drawn at, or '' to hide it as usual:
+	 * when it is not one, or another held selector still has to pose it.
+	 *
+	 * @param array<string, string>       $attrs     The element's attributes.
+	 * @param list<array<string, string>> $ancestors Ancestors' attributes, nearest first.
+	 * @param string[]                    $motion    The held selectors.
+	 */
+	private static function dim( array $attrs, array $ancestors, array $motion ): string {
+		$dim = (string) ( $attrs['data-weeline-dim'] ?? '' );
+
+		if ( ! preg_match( '/^0\.\d{1,2}$/', $dim ) || self::any( SiteMotion::dim_blockers( $motion ), $attrs, $ancestors ) ) {
+			return '';
+		}
+
+		return $dim;
 	}
 
 	/**

@@ -177,6 +177,41 @@ export function killTransition( target ) {
 }
 
 /**
+ * The opacity a dimmed entrance waits at (`data-weeline-dim`, written by
+ * EntranceTab::dim_level()), or '' when it is not one. While its text waits
+ * for fonts to split, it stays dim instead of hidden, as the first-paint
+ * hold drew it.
+ *
+ * @param {Element} el
+ * @return {string}
+ */
+export function dimOf( el ) {
+    const level = el.getAttribute( 'data-weeline-dim' ) || '';
+    return /^0\.\d{1,2}$/.test( level ) ? level : '';
+}
+
+/**
+ * A dimmed entrance that animates the element itself ends at the opacity the
+ * page gives it, not at the hold's dim one: an animation with only a `from`
+ * reads its end from the element, and while the hold is on that is the dim
+ * level (Site\SiteMotion::dim_css()), so it went from dim to dim. The rest is
+ * read with the attribute off for an instant: same task, nothing painted.
+ *
+ * @param {Element}  el      The element with the entrance.
+ * @param {Element|Iterable<Element>} targets What the entrance animates.
+ * @param {Object}   params  Its animation params (entranceParams()).
+ */
+export function dimRest( el, targets, params ) {
+    const level = dimOf( el );
+    const opacity = params.opacity;
+    const list = targets instanceof Element ? [ targets ] : Array.from( targets || [] );
+    if ( ! level || ! list.includes( el ) || ! opacity || 'object' !== typeof opacity || 'to' in opacity ) return;
+    el.removeAttribute( 'data-weeline-dim' );
+    opacity.to = Number( getComputedStyle( el ).opacity );
+    el.setAttribute( 'data-weeline-dim', level );
+}
+
+/**
  * The element whose text a split should cut up: from a widget wrapper down
  * through single-child wrappers to the element that holds the text (a
  * heading's `<h2>`, not the wrapper around it).

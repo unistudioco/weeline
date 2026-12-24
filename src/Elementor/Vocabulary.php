@@ -74,6 +74,8 @@ final class Vocabulary {
 	 */
 	public const PRESETS = array(
 		'fade'         => array( 'fade', array( 'opacity' => 0 ) ),
+		// Drawn at this opacity from the first paint, not hidden (EntranceTab::dim_level()).
+		'dim-in'       => array( 'fade', array( 'opacity' => 0.15 ) ),
 		'fade-up'      => array(
 			'fade',
 			array(
@@ -485,6 +487,7 @@ final class Vocabulary {
 	public static function preset_label( string $key ): string {
 		return match ( $key ) {
 			'fade'         => esc_html__( 'Fade', 'weeline' ),
+			'dim-in'       => esc_html__( 'Dim In', 'weeline' ),
 			'fade-up'      => esc_html__( 'Fade Up', 'weeline' ),
 			'fade-down'    => esc_html__( 'Fade Down', 'weeline' ),
 			'fade-left'    => esc_html__( 'Fade Left', 'weeline' ),

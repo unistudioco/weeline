@@ -224,6 +224,15 @@ function loopValue( vocab, s, resolved, canvas ) {
 	return join( parts );
 }
 
+/** EntranceTab::dim_level(): the opacity a dimmed entrance is drawn at from the first paint, or ''. */
+export function dimLevel( state ) {
+	const keys = Object.keys( state.vars ).filter( ( key ) => 'transformOrigin' !== key );
+	if ( Object.keys( state.to ).length || 1 !== keys.length || 'opacity' !== keys[ 0 ] ) return '';
+	const opacity = toFloat( state.vars.opacity );
+	if ( opacity <= 0 || opacity >= 1 ) return '';
+	return number( Math.max( 1, Math.min( 19, Math.round( opacity * 20 ) ) ) / 20 );
+}
+
 /** EntranceTab::apply(). */
 function entranceTab( vocab, s, resolved, media, canvas, effects, triggers ) {
 	const attrs = {};
@@ -234,7 +243,11 @@ function entranceTab( vocab, s, resolved, media, canvas, effects, triggers ) {
 		// An item start is played by the extension's host, which writes its own attributes.
 		if ( 'stage' !== starts ) {
 			const value = revealValue( vocab, s, resolved, 'split' === type, canvas, effects );
-			if ( '' !== value ) attrs[ 'split' === type ? 'data-weeline-split' : 'data-weeline-motion' ] = withMedia( value, media );
+			if ( '' !== value ) {
+				attrs[ 'split' === type ? 'data-weeline-split' : 'data-weeline-motion' ] = withMedia( value, media );
+				const dim = dimLevel( entranceVars( vocab, s, resolved, effects ) );
+				if ( '' !== dim ) attrs[ 'data-weeline-dim' ] = dim;
+			}
 		}
 	} else if ( 'timeline' === type ) {
 		attrs[ 'data-weeline-timeline' ] = withMedia( timelineValue( s, triggers ), media );

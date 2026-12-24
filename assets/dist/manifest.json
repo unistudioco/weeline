@@ -9,8 +9,8 @@
     "file": "assets/i18n-SgabxwNO.js",
     "name": "i18n"
   },
-  "_lean-C2nSTCgk.js": {
-    "file": "assets/lean-C2nSTCgk.js",
+  "_lean-DQTnaiQD.js": {
+    "file": "assets/lean-DQTnaiQD.js",
     "name": "lean",
     "imports": [
       "js/frontend.js"
@@ -47,7 +47,7 @@
     ]
   },
   "js/canvas.js": {
-    "file": "assets/canvas-96JJxAYW.js",
+    "file": "assets/canvas-C0uWOomh.js",
     "name": "canvas",
     "src": "js/canvas.js",
     "isEntry": true,
@@ -70,7 +70,7 @@
     ]
   },
   "js/engine/animated-text.js": {
-    "file": "assets/animated-text-BR_EKg_w.js",
+    "file": "assets/animated-text-kwT1Vdp9.js",
     "name": "animated-text",
     "src": "js/engine/animated-text.js",
     "isDynamicEntry": true,
@@ -79,7 +79,7 @@
     ]
   },
   "js/engine/draw.js": {
-    "file": "assets/draw-DlXrptrW.js",
+    "file": "assets/draw-CpiUT6Wv.js",
     "name": "draw",
     "src": "js/engine/draw.js",
     "isDynamicEntry": true,
@@ -88,7 +88,7 @@
     ]
   },
   "js/engine/mouse.js": {
-    "file": "assets/mouse-BiMGFbIB.js",
+    "file": "assets/mouse-DQO7O4xh.js",
     "name": "mouse",
     "src": "js/engine/mouse.js",
     "isDynamicEntry": true,
@@ -97,27 +97,27 @@
     ]
   },
   "js/engine/scroll-effects.js": {
-    "file": "assets/scroll-effects-D4D2twZT.js",
+    "file": "assets/scroll-effects-C8lSc5z6.js",
     "name": "scroll-effects",
     "src": "js/engine/scroll-effects.js",
     "isDynamicEntry": true,
     "imports": [
       "js/frontend.js",
-      "_lean-C2nSTCgk.js"
+      "_lean-DQTnaiQD.js"
     ]
   },
   "js/engine/velocity.js": {
-    "file": "assets/velocity-C59F12rR.js",
+    "file": "assets/velocity-C13sm6ep.js",
     "name": "velocity",
     "src": "js/engine/velocity.js",
     "isDynamicEntry": true,
     "imports": [
       "js/frontend.js",
-      "_lean-C2nSTCgk.js"
+      "_lean-DQTnaiQD.js"
     ]
   },
   "js/frontend.js": {
-    "file": "assets/frontend-DB6qXBdz.js",
+    "file": "assets/frontend-Cj4CszH6.js",
     "name": "frontend",
     "src": "js/frontend.js",
     "isEntry": true,

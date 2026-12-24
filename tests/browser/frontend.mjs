@@ -776,6 +776,66 @@ test( '14. V4 components: the component’s motion plays in every instance; an i
 	}
 } );
 
+// Dim In (D-122): drawn at 15% from the first paint (never hidden), then word by word to full;
+// so its text is the Largest Contentful Paint at the first paint. Reduced motion: full at once.
+const DIM_TEXT = 'Advanced animations based on Timeline, Scroll or Interaction, right inside Elementor for Free, drawn dim from the very first paint.';
+const DIM_PAGE = () => [
+	heading( 'dm-a', reveal( 'dim-in', { weeline_type: 'split', weeline_split_by: 'words', weeline_delay: 0.3, weeline_stagger: 'yes', weeline_stagger_duration: 0.08 } ), DIM_TEXT ),
+	heading( 'dm-c', reveal( 'dim-in' ), 'Reveal, dim in' ),
+	box( 'dm-tl', { weeline_type: 'timeline' }, [
+		heading( 'dm-b', reveal( 'dim-in', { weeline_type: 'split', weeline_split_by: 'words', weeline_delay: 0 } ), 'Timeline child, dim in' ),
+		heading( 'dm-d', reveal( 'dim-in', { weeline_delay: 0 } ), 'Timeline child, Reveal dim in' ),
+	] ),
+];
+// Per frame: the hold's state, the paragraph's word opacities, and the LCP entries.
+const DIM_WATCH = `(()=>{
+	window.__dim={held:[],mixed:false,lcp:[]};
+	new PerformanceObserver((l)=>l.getEntries().forEach((e)=>window.__dim.lcp.push({t:e.startTime,id:e.element?.closest('[id]')?.id||'',size:e.size}))).observe({type:'largest-contentful-paint',buffered:true});
+	const tick=()=>{
+		const el=document.getElementById('t-dm-a');
+		if(el&&document.documentElement.classList.contains('weeline-motion-hold'))window.__dim.held.push([getComputedStyle(el).visibility,+getComputedStyle(el).opacity]);
+		const ops=el?[...el.querySelectorAll('.weeline-split-word')].map((w)=>+getComputedStyle(w).opacity):[];
+		if(ops.some((o)=>o>=.99)&&ops.some((o)=>o<=.3))window.__dim.mixed=true;
+		requestAnimationFrame(tick);
+	};
+	requestAnimationFrame(tick);
+})();`;
+
+test( '15. Dim In: dim from the first paint, word by word to full, the LCP at the first paint; reduced motion: full at once', async ( browser ) => {
+	const pg = tempPage( DIM_PAGE(), 'NM frontend dim in' );
+	const ids = [ 't-dm-a', 't-dm-b', 't-dm-c', 't-dm-d' ];
+	const v = await visit( browser, pg.url, { ids, wait: 4500, before: ( p ) => p.addInitScript( DIM_WATCH ) } );
+	await mustAttr( v.p, 't-dm-a', 'data-weeline-split', /from: \{opacity: 0\.15\}/ );
+	await mustAttr( v.p, 't-dm-a', 'data-weeline-dim', /^0\.15$/ );
+	await mustAttr( v.p, 't-dm-c', 'data-weeline-dim', /^0\.15$/ );
+	await mustAttr( v.p, 't-dm-b', 'data-weeline-dim', /^0\.15$/ );
+	await mustAttr( v.p, 't-dm-d', 'data-weeline-dim', /^0\.15$/ );
+	const dim = await v.p.evaluate( () => window.__dim );
+	const fcp = await v.p.evaluate( () => performance.getEntriesByName( 'first-contentful-paint' )[ 0 ]?.startTime ?? -1 );
+	ok( dim.held.length > 0 && dim.held.every( ( [ vis, op ] ) => 'visible' === vis && Math.abs( op - 0.15 ) < 0.01 ), `held: drawn at 15%, never hidden (${ dim.held.length } held frames)`, JSON.stringify( dim.held.slice( 0, 5 ) ) );
+	for ( const id of ids ) {
+		const fr = v.rec[ id ];
+		const seen = fr.filter( ( f ) => f.minOp > 0 || ! f.vis );
+		ok( seen.every( ( f ) => f.vis && f.minOp >= 0.14 ), `${ id }: never hidden or below its dim level`, JSON.stringify( seen.find( ( f ) => ! f.vis || f.minOp < 0.14 ) ) );
+		ok( lastOf( fr ).fin, `${ id }: ends at full`, JSON.stringify( lastOf( fr ) ) );
+		ok( fr.some( ( f ) => f.minOp <= 0.16 ), `${ id }: starts dim`, JSON.stringify( fr[ 0 ] ) );
+	}
+	ok( dim.mixed, 'the words come to full one after another (a frame with lit and dim words both)' );
+	const lcp = lastOf( dim.lcp ) || {};
+	ok( 't-dm-a' === lcp.id, 'the dim paragraph is the Largest Contentful Paint', JSON.stringify( dim.lcp ) );
+	ok( fcp > 0 && lcp.t - fcp < 50, `its LCP is at the first paint (FCP ${ Math.round( fcp ) } ms, LCP ${ Math.round( lcp.t ) } ms)`, JSON.stringify( dim.lcp ) );
+	noErrors( v.logs, 'dim in' );
+	await v.close();
+
+	const r = await visit( browser, pg.url, { ids, wait: 2500, ctx: { reducedMotion: 'reduce' } } );
+	for ( const id of ids ) {
+		const fr = r.rec[ id ].filter( ( f ) => f.vis && f.minOp > 0 );
+		ok( fr.length > 0 && fr.every( ( f ) => f.minOp >= 0.99 ), `reduced motion: ${ id } shows at full on every frame`, JSON.stringify( r.rec[ id ].find( ( f ) => f.minOp < 0.99 ) ) );
+	}
+	noErrors( r.logs, 'dim in, reduced motion' );
+	await r.close();
+} );
+
 // ── run ─────────────────────────────────────────────────────────────────────
 const only = process.argv[ 2 ];
 const browser = await launch();

@@ -16,7 +16,9 @@
  * @package Weeline
  */
 
+use Weeline\Elementor\Atomic\Hold;
 use Weeline\Elementor\Conflicts;
+use Weeline\Elementor\EntranceTab;
 use Weeline\Elementor\InteractionTab;
 use Weeline\Site\SiteMotion;
 
@@ -111,6 +113,52 @@ foreach ( array( 'fade', 'play', '' ) as $mode ) {
 	$attr[ $mode ] = $tab->apply( null, array( 'weeline_type' => 'timeline', 'weeline_timeline_reduced' => $mode ), array(), '' )['data-weeline-timeline'] ?? '';
 }
 weeline_hold_eq( str_contains( $attr['fade'], "reduced: 'fade'" ) && str_contains( $attr['play'], "reduced: 'play'" ) && ! str_contains( $attr[''], 'reduced' ), true, 'the Timeline writes the text the hold matches' );
+
+// Dim In (D-122): an entrance that starts at an opacity only is drawn at it, not hidden.
+$level = static fn( array $vars, array $to = array() ) => EntranceTab::dim_level(
+	array(
+		'vars' => $vars,
+		'to'   => $to,
+	)
+);
+weeline_hold_eq( $level( array( 'opacity' => 0.15 ) ), '0.15', 'opacity only: drawn at it' );
+weeline_hold_eq( $level( array( 'opacity' => 0.33 ) ), '0.35', 'rounded to the 0.05 step a rule is printed for' );
+weeline_hold_eq( $level( array( 'opacity' => 0.01 ) ), '0.05', 'never rounded down to invisible' );
+weeline_hold_eq( $level( array( 'opacity' => 0.99 ) ), '0.95', 'never rounded up to no motion' );
+weeline_hold_eq( $level( array( 'opacity' => 0 ) ), '', 'opacity 0 is hidden as before' );
+weeline_hold_eq( $level( array( 'opacity' => 0.2, 'transformOrigin' => 'left top' ) ), '0.2', 'a transform origin changes nothing at rest' );
+weeline_hold_eq( $level( array( 'opacity' => 0.2, 'y' => 40 ) ), '', 'with movement it would jump: hidden' );
+weeline_hold_eq( $level( array( 'opacity' => 0.2, 'filter' => 'blur(4px)' ) ), '', 'with a blur: hidden' );
+weeline_hold_eq( $level( array( 'opacity' => 0.2, 'clipPath' => 'inset(0 0 100% 0)' ), array( 'clipPath' => 'inset(0 0 0% 0)' ) ), '', 'with a clip: hidden' );
+
+$dim_attrs = static fn( string $type, string $effect ) => $tab->apply(
+	null,
+	array(
+		'weeline_type'   => $type,
+		'weeline_effect' => $effect,
+	),
+	array(),
+	''
+);
+weeline_hold_eq( $dim_attrs( 'split', 'dim-in' )['data-weeline-dim'] ?? null, '0.15', 'Split Text with Dim In writes data-weeline-dim' );
+weeline_hold_eq( $dim_attrs( 'reveal', 'dim-in' )['data-weeline-dim'] ?? null, '0.15', 'so does a Reveal' );
+weeline_hold_eq( str_contains( $dim_attrs( 'split', 'dim-in' )['data-weeline-split'] ?? '', 'from: {opacity: 0.15}' ), true, 'and starts its pieces at that opacity' );
+weeline_hold_eq( isset( $dim_attrs( 'split', 'fade-up' )['data-weeline-dim'] ), false, 'Fade Up does not' );
+weeline_hold_eq( isset( $dim_attrs( 'split', 'fade' )['data-weeline-dim'] ), false, 'Fade (from 0) does not' );
+
+$hold   = SiteMotion::hold_css();
+$at     = strpos( $hold, '@media (prefers-reduced-motion:no-preference){html.weeline-motion-hold [data-weeline-dim]' );
+$normal = false === $at ? '' : weeline_hold_media( substr( $hold, $at ), '(prefers-reduced-motion:no-preference)' );
+weeline_hold_eq( str_contains( $normal, 'html.weeline-motion-hold [data-weeline-dim]:not(:is([data-weeline-scroll])){visibility:visible}' ), true, 'a dimmed entrance shows under the hold, unless a Scroll Effect still has to pose it' );
+weeline_hold_eq( str_contains( $normal, 'html.weeline-motion-hold [data-weeline-dim="0.15"]{opacity:0.15}' ) && str_contains( $normal, '[data-weeline-dim="0.05"]{opacity:0.05}' ) && str_contains( $normal, '[data-weeline-dim="0.95"]{opacity:0.95}' ), true, 'one opacity rule per 0.05 step' );
+weeline_hold_eq( str_contains( weeline_hold_media( $hold, '(prefers-reduced-motion:reduce)' ), 'data-weeline-dim' ), false, 'reduced motion: entrances are not held, so not dimmed either' );
+
+$v4_dim = Hold::rules( 'abc', array( 'data-weeline-split' => 'x', 'data-weeline-dim' => '0.15' ), array() );
+weeline_hold_eq( str_contains( $v4_dim, '[data-interaction-id="abc"]{opacity:0.15}' ) && ! str_contains( $v4_dim, 'visibility:hidden' ), true, 'V4: a dimmed entrance is drawn at its opacity' );
+$v4_both = Hold::rules( 'abc', array( 'data-weeline-split' => 'x', 'data-weeline-dim' => '0.15', 'data-weeline-scroll' => 'y' ), array() );
+weeline_hold_eq( str_contains( $v4_both, '{visibility:hidden}' ) && ! str_contains( $v4_both, 'opacity' ), true, 'V4: with a Scroll Effect too it is hidden as before' );
+$v4_bad = Hold::rules( 'abc', array( 'data-weeline-split' => 'x', 'data-weeline-dim' => '1;x' ), array() );
+weeline_hold_eq( str_contains( $v4_bad, '{visibility:hidden}' ), true, 'V4: a dim value that is not a level is ignored' );
 
 // Filters.
 $normal_cb  = static fn( $list ) => array_merge( (array) $list, array( '[data-extra]', '.a{b}', '', '[data-x];y', '.one, .two', '.p)', '[data-q', '[data-r="x]' ) );

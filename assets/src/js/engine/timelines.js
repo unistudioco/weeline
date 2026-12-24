@@ -70,7 +70,7 @@
  */
 import { timeline, set, scene, splitText, whenMedia, whenIntro, prefersReducedMotion, atOwnSpeed, timelineHandle } from '../kit/index.js';
 import { parseMotionAttr } from './dsl.js';
-import { queryScoped, resolveTarget, killTransition, splitTarget, eachSafely } from './dom.js';
+import { queryScoped, resolveTarget, killTransition, splitTarget, eachSafely, dimOf, dimRest } from './dom.js';
 import { entranceParams, clearPose, handBackNone } from './props.js';
 import { watchShown } from './shown.js';
 import { addLoopToTimeline } from './loop.js';
@@ -342,7 +342,17 @@ function layoutOnto( tl, undo, timelineEl, children, splits, o ) {
         // Turned off on this device: at rest, no row (Q-080; it played anyway before).
         if ( gatedOff( config ) ) return;
         const targets = asArray( isSplit ? splits.get( child ).pieces() : resolveTarget( child, config, false ) );
-        if ( ! targets.length ) return;
+        // Split text waiting for fonts has no pieces yet; the layout runs again
+        // once it splits. A dimmed entrance (Dim In) waits dim meanwhile,
+        // unless reduced motion plays it at once or as a fade from nothing.
+        if ( ! targets.length ) {
+            const dim = isSplit && ! o.reduce ? dimOf( child ) : '';
+            if ( dim ) {
+                child.style.opacity = dim;
+                undo.push( () => child.style.removeProperty( 'opacity' ) );
+            }
+            return;
+        }
 
         killTransition( targets );
         clearPose( targets );
@@ -353,6 +363,7 @@ function layoutOnto( tl, undo, timelineEl, children, splits, o ) {
         const start = placed ? Number( config.position ) || 0 : anchor + ( Number( config.delay ) || 0 );
         const { params, drawing } = entranceParams( placed ? config : { ...config, delay: 0 }, child );
         delete params.autoplay;
+        dimRest( child, targets, params );
         if ( o.fadeOnly ) opacityOnly( params, { from: 0, to: 1 } );
         else if ( Object.keys( drawing ).length ) set( targets, drawing );
         const handBack = handBackNone( params, targets );

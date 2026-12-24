@@ -124,8 +124,49 @@ final class SiteMotion {
 
 		return ( $scoped ? '@media (prefers-reduced-motion:no-preference){' . implode( ',', $scoped ) . '{visibility:hidden}}' : '' )
 			. ( $reduced ? '@media (prefers-reduced-motion:reduce){' . implode( ',', $reduced ) . '{visibility:hidden}}' : '' )
+			. self::dim_css( $held['motion'] )
 			. self::draw_hold_css()
 			. self::animated_text_hold_css();
+	}
+
+	/**
+	 * A dimmed entrance (`data-weeline-dim`, Elementor\EntranceTab::dim_level())
+	 * is drawn at its opacity under the hold, not hidden.
+	 *
+	 * Its start pose is the element itself, faded, so nothing jumps when the
+	 * engine poses it, and its text paints with the page: the page's Largest
+	 * Contentful Paint is not held back until the engine runs. One rule shows
+	 * it again over the hold's `visibility:hidden` (more specific: `html` and
+	 * the attribute), unless another held selector matches it (a Scroll
+	 * Effect, an extension's type), which still has to pose it first. Then
+	 * one opacity rule for each step dim_level() rounds to. No preference
+	 * only: under reduced motion an entrance is not held at all.
+	 *
+	 * @param string[] $motion The held selectors (held_selectors()['motion']).
+	 */
+	private static function dim_css( array $motion ): string {
+		$others = self::dim_blockers( $motion );
+		$shown  = 'html.weeline-motion-hold [data-weeline-dim]' . ( $others ? ':not(:is(' . implode( ',', $others ) . '))' : '' );
+		$levels = '';
+
+		for ( $step = 1; $step <= 19; $step++ ) {
+			// As Vocabulary::number() writes it: 0.05, 0.1, 0.15 … 0.95.
+			$level   = rtrim( rtrim( number_format( $step / 20, 2, '.', '' ), '0' ), '.' );
+			$levels .= 'html.weeline-motion-hold [data-weeline-dim="' . $level . '"]{opacity:' . $level . '}';
+		}
+
+		return '@media (prefers-reduced-motion:no-preference){' . $shown . '{visibility:visible}' . $levels . '}';
+	}
+
+	/**
+	 * The held selectors that keep a dimmed entrance hidden after all: every
+	 * one but the entrances' own.
+	 *
+	 * @param string[] $motion The held selectors (held_selectors()['motion']).
+	 * @return string[]
+	 */
+	public static function dim_blockers( array $motion ): array {
+		return array_values( array_diff( $motion, self::HOLD_SELECTORS ) );
 	}
 
 	/**

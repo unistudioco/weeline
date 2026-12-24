@@ -1884,6 +1884,9 @@ const PARITY = [
 		PW( 48, { weeline_scroll_fx: 'yes', weeline_sfx_x: 'yes', weeline_sfx_fade: 'yes', weeline_editor_preview: '' } ),
 		PW( 49, { weeline_interaction: 'hover', weeline_interaction_effect: 'fade', weeline_interaction_hidden: 'yes', weeline_mobile_off: 'yes' } ),
 		PW( 50, { weeline_interaction: 'click', weeline_interaction_effect: 'lift', weeline_interaction_hidden: 'yes', weeline_interaction_hidden_touch: 'yes', weeline_mobile_off: 'yes' } ),
+		// Dim In (D-122): data-weeline-dim, alone, with a Scroll Effect, and with the device gate.
+		PW( 51, { weeline_type: 'split', weeline_effect: 'dim-in', weeline_split_by: 'words', weeline_stagger: 'yes', weeline_stagger_duration: '0.04' } ),
+		PW( 52, { weeline_type: 'reveal', weeline_effect: 'dim-in', weeline_scroll_fx: 'yes', weeline_sfx_y: 'yes', weeline_mobile_off: 'yes' } ),
 	] ),
 	PC( 4, { weeline_type: 'reveal', weeline_effect: 'clip-bottom', weeline_stagger: 'yes', weeline_stagger_duration: 0.2, weeline_delay: '0', weeline_ease: 'unknown-ease' } ),
 	PC( 13, { weeline_type: 'timeline', weeline_timeline_trigger: 'visible', weeline_timeline_replay: 'first', weeline_timeline_repeat: 2, weeline_timeline_hold: 1, weeline_timeline_fade: '0.5', weeline_timeline_gap: 0.4, weeline_timeline_delay: 0.2, weeline_timeline_reduced: 'fade' }, [
