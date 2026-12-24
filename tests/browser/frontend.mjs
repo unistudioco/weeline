@@ -789,13 +789,20 @@ const DIM_PAGE = () => [
 ];
 // Per frame: the hold's state, the paragraph's word opacities, and the LCP entries.
 const DIM_WATCH = `(()=>{
-	window.__dim={held:[],mixed:false,lcp:[]};
+	window.__dim={held:[],mixed:false,lcp:[],lowest:1};
 	new PerformanceObserver((l)=>l.getEntries().forEach((e)=>window.__dim.lcp.push({t:e.startTime,id:e.element?.closest('[id]')?.id||'',size:e.size}))).observe({type:'largest-contentful-paint',buffered:true});
 	const tick=()=>{
 		const el=document.getElementById('t-dm-a');
-		if(el&&document.documentElement.classList.contains('weeline-motion-hold'))window.__dim.held.push([getComputedStyle(el).visibility,+getComputedStyle(el).opacity]);
 		const ops=el?[...el.querySelectorAll('.weeline-split-word')].map((w)=>+getComputedStyle(w).opacity):[];
+		// Held: what shows is the element's opacity, or once split, its times its words'.
+		if(el&&document.documentElement.classList.contains('weeline-motion-hold'))window.__dim.held.push([getComputedStyle(el).visibility,+getComputedStyle(el).opacity*Math.min(1,...ops)]);
 		if(ops.some((o)=>o>=.99)&&ops.some((o)=>o<=.3))window.__dim.mixed=true;
+		// What the eye sees, on every Dim In element (Timeline children too): its opacity times its
+		// dimmest piece's or child's, as the two multiply.
+		document.querySelectorAll('[data-weeline-dim]').forEach((d)=>{
+			const inner=[...d.querySelectorAll('*')].map((x)=>+getComputedStyle(x).opacity);
+			window.__dim.lowest=Math.min(window.__dim.lowest,+getComputedStyle(d).opacity*Math.min(1,...inner));
+		});
 		requestAnimationFrame(tick);
 	};
 	requestAnimationFrame(tick);
@@ -804,7 +811,12 @@ const DIM_WATCH = `(()=>{
 test( '15. Dim In: dim from the first paint, word by word to full, the LCP at the first paint; reduced motion: full at once', async ( browser ) => {
 	const pg = tempPage( DIM_PAGE(), 'NM frontend dim in' );
 	const ids = [ 't-dm-a', 't-dm-b', 't-dm-c', 't-dm-d' ];
-	const v = await visit( browser, pg.url, { ids, wait: 4500, before: ( p ) => p.addInitScript( DIM_WATCH ) } );
+	// A phone's CPU: the engine's first pass then spans frames, as on a real page with more types.
+	const slow = async ( p ) => {
+		await p.addInitScript( DIM_WATCH );
+		await ( await p.context().newCDPSession( p ) ).send( 'Emulation.setCPUThrottlingRate', { rate: 6 } );
+	};
+	const v = await visit( browser, pg.url, { ids, wait: 6000, before: slow } );
 	await mustAttr( v.p, 't-dm-a', 'data-weeline-split', /from: \{opacity: 0\.15\}/ );
 	await mustAttr( v.p, 't-dm-a', 'data-weeline-dim', /^0\.15$/ );
 	await mustAttr( v.p, 't-dm-c', 'data-weeline-dim', /^0\.15$/ );
@@ -812,7 +824,7 @@ test( '15. Dim In: dim from the first paint, word by word to full, the LCP at th
 	await mustAttr( v.p, 't-dm-d', 'data-weeline-dim', /^0\.15$/ );
 	const dim = await v.p.evaluate( () => window.__dim );
 	const fcp = await v.p.evaluate( () => performance.getEntriesByName( 'first-contentful-paint' )[ 0 ]?.startTime ?? -1 );
-	ok( dim.held.length > 0 && dim.held.every( ( [ vis, op ] ) => 'visible' === vis && Math.abs( op - 0.15 ) < 0.01 ), `held: drawn at 15%, never hidden (${ dim.held.length } held frames)`, JSON.stringify( dim.held.slice( 0, 5 ) ) );
+	ok( dim.held.length > 0 && dim.held.every( ( [ vis, op ] ) => 'visible' === vis && Math.abs( op - 0.15 ) < 0.01 ), `held: shows at 15%, never hidden (${ dim.held.length } held frames)`, JSON.stringify( dim.held.slice( 0, 5 ) ) );
 	for ( const id of ids ) {
 		const fr = v.rec[ id ];
 		const seen = fr.filter( ( f ) => f.minOp > 0 || ! f.vis );
@@ -821,6 +833,7 @@ test( '15. Dim In: dim from the first paint, word by word to full, the LCP at th
 		ok( fr.some( ( f ) => f.minOp <= 0.16 ), `${ id }: starts dim`, JSON.stringify( fr[ 0 ] ) );
 	}
 	ok( dim.mixed, 'the words come to full one after another (a frame with lit and dim words both)' );
+	ok( dim.lowest >= 0.14, `never dimmer than its level: the hold's dim and the words' never multiply (lowest ${ dim.lowest.toFixed( 3 ) })` );
 	const lcp = lastOf( dim.lcp ) || {};
 	ok( 't-dm-a' === lcp.id, 'the dim paragraph is the Largest Contentful Paint', JSON.stringify( dim.lcp ) );
 	ok( fcp > 0 && lcp.t - fcp < 50, `its LCP is at the first paint (FCP ${ Math.round( fcp ) } ms, LCP ${ Math.round( lcp.t ) } ms)`, JSON.stringify( dim.lcp ) );

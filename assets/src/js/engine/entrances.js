@@ -21,7 +21,7 @@
  */
 import { scene, splitText, set, to, whenMedia, whenIntro, introPending, prefersReducedMotion } from '../kit/index.js';
 import { parseMotionAttr } from './dsl.js';
-import { queryScoped, resolveTarget, killTransition, splitTarget, queryOne, eachSafely, dimOf, dimRest } from './dom.js';
+import { queryScoped, resolveTarget, killTransition, splitTarget, queryOne, eachSafely, dimOf, dimRest, undimHeld } from './dom.js';
 import { entranceParams, clearPose, handBackNone } from './props.js';
 import { createPlayer } from './player.js';
 
@@ -61,6 +61,7 @@ function build( child, config, isSplit ) {
         clearPose( targets );
         const { params, drawing, clips } = entranceParams( config, child );
         dimRest( child, targets, params );
+        undimHeld( child, targets );
         if ( Object.keys( drawing ).length ) set( targets, drawing );
         if ( clips && ! config.toggleActions ) params.onComplete = () => clearClip( targets );
         const handBack = handBackNone( params, targets ); // before the start pose is written
@@ -78,10 +79,11 @@ function build( child, config, isSplit ) {
             split = splitText( splitTarget( child ), { type, mask: config.mask } );
             child._weelineSplit = split;
             split.effect( ( pieces ) => {
+                // Before make(): its pose may put the element's own opacity back.
+                undim();
                 const anim = make( pieces );
                 player.attach( anim );
                 child.style.removeProperty( 'visibility' );
-                undim();
                 // Before the next re-split reverts it: remember where it was.
                 return () => {
                     player.snapshot();
