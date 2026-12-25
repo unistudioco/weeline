@@ -88,9 +88,14 @@ function onOwnLayer( el ) {
     return false;
 }
 
+/** An ease for a value that is on from the first moment of a move and off at its start. */
+const started = ( progress ) => ( progress > 0 ? 1 : 0 );
+
 /**
  * Add the off-grid turn to params that move elements, square again when the
- * move completes (at rest a turned image or hairline would stay a touch soft).
+ * move completes (at rest a turned image or hairline would stay a touch soft)
+ * and at its very start: a hover played back rests there, and Anime tells no
+ * step of a timeline that it has come back to it (Q-164).
  * Not for plain objects, a raw `transform` string, params that turn on the Z
  * axis themselves, or elements on a layer of their own.
  *
@@ -108,7 +113,7 @@ function offGrid( targets, p ) {
     const own = p.onComplete;
     return {
         ...p,
-        rotateZ: { from: turn, to: turn },
+        rotateZ: { from: '0deg', to: turn, ease: started },
         onComplete: ( anim ) => {
             utils.set( list, { rotateZ: 0 } );
             if ( own ) own( anim );

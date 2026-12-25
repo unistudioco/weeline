@@ -337,6 +337,43 @@ test( 'Off grid: a move turns its elements a hair (OFF_GRID) while it runs, squa
     ok( ! /rotateZ/.test( r.fixed ), `not inside a fixed element, where the turn makes it worse (${ r.fixed })` );
 } );
 
+test( 'Off grid: square again when a move has played back to its start, on a timeline or alone, and turned while it goes (Q-164)', async () => {
+    const page = await fresh();
+    await setup( page, `<div class="box" id="h" data-weeline-trigger="hover" data-weeline-trigger-anim="to: {scale: 1.1}; duration: 0.5;"></div>
+        <div class="box" id="two" data-weeline-trigger="click" data-weeline-trigger-anim="[ {to: {y: -20}, duration: 0.3}, {to: {scale: 1.2}, duration: 0.3, position: 0.3, ease: 'spring-gentle'} ]"></div>
+        <div class="box" id="s"></div>` );
+    const turnOf = ( sel ) => page.evaluate( ( q ) => { const m = new DOMMatrixReadOnly( getComputedStyle( $( q ) ).transform ); return Math.atan2( m.b, m.a ) * 180 / Math.PI; }, sel );
+    const send = ( sel, type ) => page.evaluate( ( [ q, t ] ) => { $( q ).dispatchEvent( new MouseEvent( t ) ); }, [ sel, type ] );
+    await page.evaluate( () => {
+        window.weeline.engine.init();
+        window.alone = window.kit.to( $( '#s' ), { x: 50, duration: 0.5, autoplay: false } );
+        window.alone.play();
+    } );
+    for ( const round of [ 1, 2 ] ) {
+        await send( '#h', 'mouseenter' );
+        await send( '#two', 'click' );
+        await step( page, 0.2 );
+        near( await turnOf( '#h' ), 0.05, 0.001, `round ${ round }: turned on the way in` );
+        near( await turnOf( '#two' ), 0.05, 0.001, `round ${ round }: the first of two steps too` );
+        await step( page, 2.5 );
+        near( await turnOf( '#h' ), 0, 0.0001, `round ${ round }: square when grown` );
+        near( await turnOf( '#two' ), 0, 0.0001, `round ${ round }: square after both steps` );
+        await send( '#h', 'mouseleave' );
+        await send( '#two', 'click' );
+        await step( page, 0.2 );
+        near( await turnOf( '#h' ), 0.05, 0.001, `round ${ round }: turned on the way back` );
+        await step( page, 2.5 );
+        near( await turnOf( '#h' ), 0, 0.0001, `round ${ round }: square after the pointer has left` );
+        near( await turnOf( '#two' ), 0, 0.0001, `round ${ round }: square after the second click` );
+    }
+    near( await turnOf( '#s' ), 0, 0.0001, 'alone: square at the end' );
+    await page.evaluate( () => { window.alone.seek( 0.2 ); } );
+    near( await turnOf( '#s' ), 0.05, 0.001, 'alone, sought back into the move: turned' );
+    await page.evaluate( () => { window.alone.seek( 0 ); } );
+    near( await turnOf( '#s' ), 0, 0.0001, 'alone, sought to its start: square' );
+    return page;
+} );
+
 test( 'Off grid: text the kit scales grows evenly, frame to frame (no pixel-snapped baselines)', async () => {
     const page = await fresh( { width: 720, height: 300 } );
     await page.addStyleTag( { content: 'html,body{background:#fff!important}' } );
