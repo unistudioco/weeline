@@ -125,6 +125,8 @@ $item      = static fn( string $id, array $more = array() ): array => array_merg
 		),
 		'preview'  => 'previews/' . $id . '.mp4',
 		'poster'   => '',
+		'avatar'   => 'previews/' . $id . '.avatar.png',
+		'fits'     => array( 'heading', 'text-editor' ),
 		'author'   => array(
 			'name' => 'UniStudio',
 			'url'  => 'https://unistudio.co',
@@ -153,6 +155,8 @@ $catalogue = array(
 				'title'   => '<b>Dirty</b><script>alert(1)</script>',
 				'preview' => '../../secret.mp4',
 				'poster'  => 'javascript:alert(1)',
+				'avatar'  => 'https://elsewhere.test/a.png',
+				'fits'    => array( 'Heading<b>', array( 'x' ), '' ),
 				'tags'    => array( 'Ok', array( 'x' ), '' ),
 				'author'  => array(
 					'name' => '<i>A</i>',
@@ -199,9 +203,10 @@ weeline_lib_ok( 'no redirect is followed, no cookie or body sent', 0 === $args['
 
 // ── an entry ────────────────────────────────────────────────────────────────
 weeline_lib_ok( 'a preview has its whole address', 'https://api.unistudio.co/library-assets/weeline/20261225-101500/previews/hero.mp4' === $items['hero']['preview'] && '' === $items['hero']['poster'], $items['hero'] );
+weeline_lib_ok( 'what it fits, and its author\'s picture', array( 'heading', 'text-editor' ) === $items['hero']['fits'] && 'https://api.unistudio.co/library-assets/weeline/20261225-101500/previews/hero.avatar.png' === $items['hero']['author']['avatar'], $items['hero'] );
 weeline_lib_ok( 'a tier nobody knows is Pro\'s', 'pro' === $items['odd-tier']['tier'] );
 $dirty = $items['dirty'];
-weeline_lib_ok( 'text is plain and links are links', 'Dirty' === $dirty['title'] && '' === $dirty['preview'] && '' === $dirty['poster'] && array( 'ok' ) === $dirty['tags'] && 'A' === $dirty['author']['name'] && '' === $dirty['author']['url'], $dirty );
+weeline_lib_ok( 'text is plain and links are links', 'Dirty' === $dirty['title'] && '' === $dirty['preview'] && '' === $dirty['poster'] && array( 'ok' ) === $dirty['tags'] && 'A' === $dirty['author']['name'] && '' === $dirty['author']['url'] && '' === $dirty['author']['avatar'] && array( 'headingb' ) === $dirty['fits'], $dirty );
 
 // ── kept ────────────────────────────────────────────────────────────────────
 weeline_lib_asked();

@@ -14,6 +14,7 @@ import { selected } from './elementor.js';
 import { effectsOf, hasMotionSet } from './effects.js';
 import { clipboardApi as clip } from './copy-paste.js';
 import { libraryApi as library } from './library-file.js';
+import { openLibrary } from './library-open.js';
 import { viewOf } from './registry.js';
 import { elementTypes } from './atomic.js';
 
@@ -43,6 +44,7 @@ const typing = ( t ) => t && ( t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$
  * Delete would remove the whole element.
  */
 function onKey( event ) {
+	if ( event.target?.closest?.( '.weeline-library' ) ) return;
 	const root = panel?.root();
 	const d = panel?.data();
 	if ( ! event.altKey && root && d && root.contains( event.target ) && ! typing( event.target ) ) {
@@ -93,18 +95,22 @@ function watchCanvasPointer() {
 }
 
 /**
- * Open the panel on the element right-clicked. Right-clicking does not select
- * in Elementor, so it is selected first: the panel shows what Elementor's own
- * panel shows, never a second idea of "the element".
+ * Select the element right-clicked, which Elementor does not do: the panel and
+ * the library work on what Elementor's own panel shows, never a second idea of
+ * "the element".
  */
-function openFor( view ) {
-	const container = view?.getContainer?.();
+function select( container ) {
 	const current = selected();
 	if ( container && ( ! current || current.id !== container.id ) ) {
 		try {
 			window.$e.run( 'document/elements/select', { container } );
 		} catch ( e ) {}
 	}
+}
+
+/** Open the panel on the element right-clicked. */
+function openFor( view ) {
+	select( view?.getContainer?.() );
 	panel?.open( lastPointer || undefined );
 }
 
@@ -126,12 +132,16 @@ function contextMenu( groups, view ) {
 		{ name: 'weeline_paste', title: __( 'Paste effects', 'weeline' ), shortcut: '⌥⇧V', isEnabled: () => clip.has() && targets().length > 0, callback: () => clip.paste( targets() ) },
 		{ name: 'weeline_remove', title: __( 'Remove effects', 'weeline' ), shortcut: '⌥⇧⌫', isEnabled: () => targets().some( ( c ) => hasMotionSet( c ) ), callback: () => clip.reset( targets() ) },
 	];
-	// Library files (Q-051): a motion or a section to a file, and back.
+	// The motion library, and library files (Q-051): a motion or a section to a file, and back.
 	const lib = [
+		{ name: 'weeline_library', title: __( 'Browse the library…', 'weeline' ), callback: () => {
+			select( view.getContainer() );
+			openLibrary();
+		} },
 		{ name: 'weeline_export_motion', title: __( 'Export motion', 'weeline' ), isEnabled: () => hasMotionSet( view.getContainer() ), callback: () => library.exportMotion( view.getContainer() ) },
 		{ name: 'weeline_import', title: __( 'Import motion or section…', 'weeline' ), callback: () => library.pick( view.getContainer() ) },
 	];
-	if ( 'widget' !== model?.get?.( 'elType' ) ) lib.splice( 1, 0, { name: 'weeline_export_section', title: __( 'Export section', 'weeline' ), callback: () => library.exportSection( view.getContainer() ) } );
+	if ( 'widget' !== model?.get?.( 'elType' ) ) lib.splice( 2, 0, { name: 'weeline_export_section', title: __( 'Export section', 'weeline' ), callback: () => library.exportSection( view.getContainer() ) } );
 	const at = groups.findIndex( ( g ) => 'clipboard' === g.name );
 	groups.splice( at > -1 ? at + 1 : groups.length, 0, { name: 'weeline', actions }, { name: 'weeline_library', actions: lib } );
 	return groups;

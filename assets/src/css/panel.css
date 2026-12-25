@@ -19,7 +19,9 @@
  * icon rules are Weeline Pro's.
  */
 
-.weeline-panel {
+/* The tokens, shared with the motion library's window (library.css). */
+.weeline-panel,
+.weeline-library {
 	--weeline-panel-bg: #1f2124;
 	--weeline-panel-border: rgba(139, 139, 139, 0.25);
 	--weeline-panel-divider: rgba(134, 134, 134, 0.2);
@@ -56,7 +58,9 @@
 	--weeline-panel-width: 300px;
 	--weeline-panel-radius: 16px;
 	--weeline-panel-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
 
+.weeline-panel {
 	position: fixed;
 	/* Over the canvas and Structure (100), under Elementor's own menus and
 	   dialogs (its top bar's Publish menu is a popover at 1300). */
@@ -79,7 +83,8 @@
 	text-align: left;
 }
 
-.weeline-panel[data-theme="light"] {
+.weeline-panel[data-theme="light"],
+.weeline-library[data-theme="light"] {
 	--weeline-panel-bg: #ffffff;
 	--weeline-panel-pop: #f5f5f7;
 	--weeline-panel-opt-on: rgba(131, 131, 131, 0.14);

@@ -274,7 +274,7 @@ final class Catalogue {
 	 */
 	private static function item( array $item, string $assets ): ?array {
 		$text   = static fn( mixed $value ): string => is_string( $value ) ? sanitize_text_field( $value ) : '';
-		$media  = static fn( mixed $path ): string => is_string( $path ) && 1 === preg_match( '#^previews/[a-z0-9-]+\.[a-z0-9]+$#', $path )
+		$media  = static fn( mixed $path ): string => is_string( $path ) && 1 === preg_match( '#^previews/[a-z0-9-]+(\.avatar)?\.[a-z0-9]+$#', $path )
 			? esc_url_raw( $assets . '/' . $path, array( 'https', 'http' ) )
 			: '';
 		$id     = $item['id'] ?? null;
@@ -297,11 +297,15 @@ final class Catalogue {
 			// Anything that is not plainly free is Pro's.
 			'tier'     => 'free' === ( $item['tier'] ?? '' ) ? 'free' : 'pro',
 			'requires' => $text( $needs ),
+			// The kinds of element a motion was made for ('heading', 'text-editor').
+			'fits'     => array_values( array_filter( array_map( 'sanitize_key', array_filter( (array) ( $item['fits'] ?? array() ), 'is_string' ) ) ) ),
 			'preview'  => $media( $item['preview'] ?? '' ),
 			'poster'   => $media( $item['poster'] ?? '' ),
 			'author'   => array(
-				'name' => $text( $author['name'] ?? '' ),
-				'url'  => is_string( $author['url'] ?? null ) ? esc_url_raw( $author['url'], array( 'https', 'http' ) ) : '',
+				'name'   => $text( $author['name'] ?? '' ),
+				'url'    => is_string( $author['url'] ?? null ) ? esc_url_raw( $author['url'], array( 'https', 'http' ) ) : '',
+				// Their picture, the service's own copy of it.
+				'avatar' => $media( $item['avatar'] ?? '' ),
 			),
 		);
 	}

@@ -79,7 +79,8 @@ final class EditorAssets {
 
 	/**
 	 * Register the `editor` build entry once: after Elementor's editor script,
-	 * with WordPress's i18n for its words.
+	 * with WordPress's i18n for its words and its REST client, which the
+	 * Motion Library asks this site through (Rest\LibraryController).
 	 */
 	private static function register_handle(): void {
 		if ( self::$registered ) {
@@ -87,7 +88,7 @@ final class EditorAssets {
 		}
 		self::$registered = true;
 
-		Assets::register( 'editor', array( 'elementor-editor', 'wp-i18n' ) );
+		Assets::register( 'editor', array( 'elementor-editor', 'wp-i18n', 'wp-api-fetch' ) );
 	}
 
 	/**
@@ -169,6 +170,8 @@ final class EditorAssets {
 				'url'     => ProLink::url(),
 				'teasers' => self::pro_teasers(),
 			),
+			// Whether something here (Weeline Pro) can fetch the library's Pro items (Library\Catalogue::content()).
+			'library' => array( 'pro' => false !== has_filter( 'weeline_library_pro_item' ) ),
 		);
 
 		/**

@@ -2471,7 +2471,9 @@ test( 'Dock editing: a staggered In has a handle for the gap between pieces; dra
 		window.__staggerOff = window.weeline.dock.registerStagger( ( c, row ) => window.__staggerSeen.push( [ c.id, row.pieces.n ] ) );
 	} );
 	await until( () => document.querySelector( '.weeline-dock__stagger.is-studio' ), 'the handle redrawn for the editor' );
-	eq( await page.locator( '.weeline-dock__stagger' ).getAttribute( 'title' ), 'Edit the stagger', 'its tip says so' );
+	// Under the pointer, its title is already the dock's own tip (dock/tips.js moves it).
+	const tip = await page.locator( '.weeline-dock__stagger' ).evaluate( ( el ) => [ el.getAttribute( 'title' ), el.getAttribute( 'data-weeline-tip' ) ] );
+	eq( tip[ 0 ] || tip[ 1 ], 'Edit the stagger', 'its tip says so' );
 	await pause( 600 ); // the dock redraws once more as the map comes back
 	const h = await boxOf( '.weeline-dock__stagger' );
 	await dragFrom( h.x + h.width / 2, h.y + h.height / 2, Math.round( 0.5 * pps ), { alt: true } );
