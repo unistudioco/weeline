@@ -273,8 +273,32 @@ foreach ( array( 'something else' => '{"licensed":true,"content":{"hello":1}}', 
 	weeline_lib_ok( "$weeline_case: refused", 502 === weeline_lib_get( '/hero' )->get_status() );
 }
 
+// ── nothing in it runs ──────────────────────────────────────────────────────
+foreach ( array(
+	'an HTML widget'     => array( 'widgetType' => 'html' ),
+	'a script'           => array( 'title' => 'Hi <script src=x>' ),
+	'an event attribute' => array( 'title' => '<b onclick="x()">Hi</b>' ),
+	'a hidden script'    => array( 'title' => '&lt;img src=x onerror=x()&gt;' ),
+	'a script link'      => array( 'link' => array( 'url' => 'javascript:x()' ) ),
+) as $weeline_case => $weeline_with ) {
+	weeline_lib_answer( 200, (string) wp_json_encode( array( 'content' => array_merge( json_decode( $file, true ), array( 'deep' => array( array( 'settings' => $weeline_with ) + $weeline_with ) ) ) ) ) );
+	weeline_lib_ok( "$weeline_case inside a file: refused", 502 === weeline_lib_get( '/hero' )->get_status() );
+}
+weeline_lib_answer( 200, (string) wp_json_encode( array( 'content' => array_merge( json_decode( $file, true ), array( 'title' => 'About JavaScript: once on <b>one</b> page' ) ) ) ) );
+weeline_lib_ok( 'words about scripts are only words', 200 === weeline_lib_get( '/hero' )->get_status() );
+
 weeline_lib_asked();
 weeline_lib_ok( 'an item not in the catalogue, or too new: 404, not asked for', 404 === weeline_lib_get( '/nope' )->get_status() && 404 === weeline_lib_get( '/future' )->get_status() && 0 === weeline_lib_asked() );
+
+// ── pictures from elsewhere ─────────────────────────────────────────────────
+Catalogue::forget();
+weeline_lib_answer( 200, array_merge( $catalogue, array( 'assets' => 'https://elsewhere.test/library-assets' ) ) );
+$weeline_away = array_column( weeline_lib_get()->get_data()['items'], null, 'id' )['hero'];
+weeline_lib_ok( 'a catalogue that keeps its pictures on another server: shown without them', '' === $weeline_away['preview'] && '' === $weeline_away['author']['avatar'], $weeline_away );
+Catalogue::forget();
+weeline_lib_answer( 200, $catalogue );
+weeline_lib_get();
+weeline_lib_asked();
 
 // ── a Pro item ──────────────────────────────────────────────────────────────
 $got = weeline_lib_get( '/pinned' );

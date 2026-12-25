@@ -287,7 +287,9 @@ final class Catalogue {
 			return new WP_Error( 'weeline_library_format', __( 'The library needs a newer Weeline. Update Weeline to use it.', 'weeline' ), array( 'status' => 409 ) );
 		}
 
+		// Previews come from the service itself, never from another address it names.
 		$assets = is_string( $answer['assets'] ?? null ) ? $answer['assets'] : '';
+		$assets = wp_parse_url( $assets, PHP_URL_HOST ) === wp_parse_url( self::server(), PHP_URL_HOST ) ? $assets : '';
 		$items  = array();
 
 		foreach ( $answer['items'] as $item ) {
@@ -305,12 +307,12 @@ final class Catalogue {
 	 * One item, cleaned, or null when it is not one.
 	 *
 	 * @param array<mixed> $item   As answered.
-	 * @param string       $assets Where the release's previews are.
+	 * @param string       $assets Where the release's previews are, or '' for none.
 	 * @return array<string, mixed>|null
 	 */
 	private static function item( array $item, string $assets ): ?array {
 		$text   = static fn( mixed $value ): string => is_string( $value ) ? sanitize_text_field( $value ) : '';
-		$media  = static fn( mixed $path ): string => is_string( $path ) && 1 === preg_match( '#^previews/[a-z0-9-]+(\.avatar)?\.[a-z0-9]+$#', $path )
+		$media  = static fn( mixed $path ): string => '' !== $assets && is_string( $path ) && 1 === preg_match( '#^previews/[a-z0-9-]+(\.avatar)?\.[a-z0-9]+$#', $path )
 			? esc_url_raw( $assets . '/' . $path, array( 'https', 'http' ) )
 			: '';
 		$id     = $item['id'] ?? null;
@@ -357,17 +359,41 @@ final class Catalogue {
 	}
 
 	/**
-	 * Check that a file is the library file its entry promises. What is in it
-	 * is validated when it is added to the page.
+	 * Check that a file is the library file its entry promises, and holds no
+	 * code. What else is in it is validated when it is added to the page.
 	 *
 	 * @param mixed                $file What was answered.
 	 * @param array<string, mixed> $item Its catalogue entry.
 	 * @return object|WP_Error
 	 */
 	private static function file( mixed $file, array $item ): object {
-		return is_object( $file ) && 'library' === ( $file->weeline ?? '' ) && ( $file->kind ?? '' ) === $item['kind']
+		return is_object( $file ) && 'library' === ( $file->weeline ?? '' ) && ( $file->kind ?? '' ) === $item['kind'] && ! self::runs_code( $file )
 			? $file
 			: self::unreachable();
+	}
+
+	/**
+	 * Whether anything in a file would run. The service refuses such items; this
+	 * is the site's own look, since an administrator's page keeps any HTML.
+	 *
+	 * @param mixed $value The file, or a value in it.
+	 */
+	private static function runs_code( mixed $value ): bool {
+		if ( is_string( $value ) ) {
+			return 1 === preg_match( '#<\s*(script|iframe|object|embed)\b|<[^>]*[\s/"\']on[a-z]+\s*=|(^|["\'=(])\s*(javascript|vbscript):#i', html_entity_decode( $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+		}
+
+		if ( is_object( $value ) && in_array( $value->widgetType ?? '', array( 'html', 'shortcode' ), true ) ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Elementor's own name.
+			return true;
+		}
+
+		foreach ( is_object( $value ) || is_array( $value ) ? (array) $value : array() as $inner ) {
+			if ( self::runs_code( $inner ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
