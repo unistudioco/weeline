@@ -17,11 +17,12 @@
  *
  * A Timeline's own hover / click is motion/timelines.js's (`on:`).
  */
-import { timeline, set, splitText, whenMedia } from '../kit/index.js';
+import { timeline, set, splitText, whenMedia, onFrame } from '../kit/index.js';
 import { parseMotionAttr } from './dsl.js';
 import { queryScoped, resolveTarget, killTransition, splitTarget, queryOne, closestOne, eachSafely } from './dom.js';
-import { entranceParams } from './props.js';
+import { entranceParams, clearPose } from './props.js';
 import { createPlayer } from './player.js';
+import { hasArrived, isEntering } from './arrivals.js';
 
 const TRIGGER = '[data-weeline-trigger]';
 
@@ -38,6 +39,24 @@ function triggerHost( el, config ) {
     if ( 'parent' === config.on ) return el.parentElement?.closest( '.e-con' ) || el.parentElement || el;
 
     return el;
+}
+
+/** The start pose in an animation's params: what each `from` says. */
+const startPose = ( params ) => Object.fromEntries( Object.entries( params ).filter( ( [ , v ] ) => v && 'object' === typeof v && 'from' in v ).map( ( [ k, v ] ) => [ k, v.from ] ) );
+
+const TIMING = new Set( [ 'duration', 'delay', 'ease', 'composition' ] );
+
+/** Whether two of the steps move the same property of the same element. */
+function stepsMeet( steps ) {
+    const seen = new Map();
+    return steps.some( ( { targets, params } ) => [].concat( targets ).some( ( target ) => {
+        const before = seen.get( target ) || new Set();
+        const mine = Object.keys( params ).filter( ( k ) => ! TIMING.has( k ) );
+        const meets = mine.some( ( k ) => before.has( k ) );
+        mine.forEach( ( k ) => before.add( k ) );
+        seen.set( target, before );
+        return meets;
+    } ) );
 }
 
 function build( el, triggerType, configs ) {
@@ -58,10 +77,10 @@ function build( el, triggerType, configs ) {
 
     const player = createPlayer();
     let tl = null;
+    let entering = []; // the targets an entrance moves too, when the timeline is built
     const make = () => {
-        tl = timeline( { autoplay: false } );
         let previousStart = 0;
-        configs.forEach( ( config ) => {
+        const steps = configs.map( ( config ) => {
             const targets = targetsOf( config );
             killTransition( targets );
             const positioned = undefined !== config.position && '' !== config.position && null !== config.position;
@@ -70,33 +89,82 @@ function build( el, triggerType, configs ) {
             const start = positioned ? Number( config.position ) || 0 : previousStart + delay;
             const { params, drawing } = entranceParams( positioned ? config : { ...config, delay: 0 }, el );
             delete params.autoplay;
+            previousStart = start + ( positioned ? delay : 0 ); // where it really begins
+            return { targets, params, drawing, start };
+        } );
+        entering = steps.flatMap( ( { targets } ) => targets ).filter( isEntering );
+        // 'replace', the kit's rule on a timeline, lets a later step carry on
+        // from an earlier one, but it also cuts short whatever else moves the
+        // same property: the element's own entrance in a Timeline (Q-163). So
+        // only where two steps do follow one another.
+        tl = timeline( { autoplay: false, defaults: { composition: stepsMeet( steps ) ? 'replace' : 'none' } } );
+        steps.forEach( ( { targets, params, drawing, start } ) => {
             if ( Object.keys( drawing ).length ) set( targets, drawing );
             tl.add( targets, params, start );
             // The earlier engine drew a `from` at once, so the element waits in it.
-            const pose = Object.fromEntries( Object.entries( params ).filter( ( [ , v ] ) => v && 'object' === typeof v && 'from' in v ).map( ( [ k, v ] ) => [ k, v.from ] ) );
+            const pose = startPose( params );
             if ( Object.keys( pose ).length ) set( targets, pose );
-            previousStart = start + ( positioned ? delay : 0 ); // where it really begins
         } );
         player.attach( tl );
     };
-    // A hover's start pose is written while it is built: one that fails part
-    // way must not leave the element waiting in it with nothing to play it.
-    try {
-        make();
-    } catch ( error ) {
-        tl?.revert();
-        splits.forEach( ( s ) => s.split.release() );
-        throw error;
-    }
 
-    let first = true;
-    splits.forEach( ( s ) => s.split.effect( () => {
-        if ( first ) return;
-        player.snapshot();
-        tl.revert();
-        make();
-    } ) );
-    first = false;
+    // An element still on its way in stands in its entrance's pose, not at
+    // rest: the timeline, which goes back to the values it was built on, is
+    // then built when it first plays, and plays once the entrance is over
+    // (Q-163). One with a start pose of its own (Hidden Until Triggered)
+    // needs that pose now, and never waits.
+    const posed = configs.some( ( config ) => Object.keys( startPose( entranceParams( config, el ).params ) ).length );
+    const arrived = () => posed || configs.every( ( config ) => 'split' === config.type || hasArrived( resolveTarget( el, config, false ) ) );
+    const begin = () => {
+        // A hover's start pose is written while it is built: one that fails part
+        // way must not leave the element waiting in it with nothing to play it.
+        try {
+            make();
+        } catch ( error ) {
+            tl?.revert();
+            tl = null;
+            splits.splice( 0 ).forEach( ( s ) => s.split.release() );
+            throw error;
+        }
+        let first = true;
+        splits.forEach( ( s ) => s.split.effect( () => {
+            if ( first ) return;
+            player.snapshot();
+            tl.revert();
+            make();
+        } ) );
+        first = false;
+    };
+    if ( arrived() ) begin();
+
+    // Frames are only watched between a hover or click and the end of the entrance.
+    let stopWaiting = null;
+    let broken = false;
+    const forget = () => {
+        stopWaiting?.();
+        stopWaiting = null;
+    };
+    const play = () => {
+        forget();
+        if ( broken ) return;
+        if ( ! arrived() ) {
+            stopWaiting = onFrame( () => arrived() && play() );
+            return;
+        }
+        try {
+            if ( ! tl ) begin();
+        } catch ( error ) {
+            broken = true; // said once, as at the start (eachSafely)
+            // eslint-disable-next-line no-console
+            console.error( 'Weeline: an interaction failed', error );
+            return;
+        }
+        player.play();
+    };
+    const back = () => {
+        if ( stopWaiting ) forget();
+        else if ( tl ) player.reverse();
+    };
 
     const host = triggerHost( el, configs[ 0 ] || {} );
     const listeners = [];
@@ -106,16 +174,16 @@ function build( el, triggerType, configs ) {
     };
 
     if ( 'hover' === triggerType ) {
-        bind( 'mouseenter', () => player.play() );
-        bind( 'mouseleave', () => player.reverse() );
+        bind( 'mouseenter', play );
+        bind( 'mouseleave', back );
     } else if ( 'click' === triggerType ) {
         let played = false;
         bind( 'click', () => {
-            if ( played && ! tl.reversed ) {
-                player.reverse();
+            if ( played && ! tl?.reversed ) {
+                back();
                 played = false;
             } else {
-                player.play();
+                play();
                 played = true;
             }
         } );
@@ -131,7 +199,11 @@ function build( el, triggerType, configs ) {
 
     return () => {
         listeners.forEach( ( [ event, handler ] ) => host.removeEventListener( event, handler ) );
-        tl.revert();
+        forget();
+        tl?.revert();
+        // The revert puts back what was inline when it was built: at rest, but
+        // the entrance's. One torn down before this left nothing, so nothing stays.
+        clearPose( entering.filter( ( target ) => ! isEntering( target ) ) );
         if ( gated ) el.classList.remove( 'weeline-reveal-live' );
         splits.forEach( ( s ) => s.split.release() );
     };

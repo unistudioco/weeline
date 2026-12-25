@@ -76,6 +76,7 @@ import { watchShown } from './shown.js';
 import { addLoopToTimeline } from './loop.js';
 import { loopSpec, loopTargets, loopStart, loopFit } from './loop-presets.js';
 import { createPlayer } from './player.js';
+import { expectArrival, inPlace } from './arrivals.js';
 
 /** Registered extensions, in the order they were added. */
 const extensions = [];
@@ -278,7 +279,7 @@ function addTimelineLoop( tl, el, from, gone, roundEnd ) {
  * last, an Out takes over from wherever the element is, including a loop
  * whose last cycle it cuts short).
  *
- * @return {{ tl: Object, rows: Array, content: number, round: number, endless: boolean, undo: Function[] }}
+ * @return {{ tl: Object, rows: Array, moved: Map, content: number, round: number, endless: boolean, undo: Function[] }}
  */
 function layout( timelineEl, children, splits, o ) {
     const renders = extensions.map( ( x ) => x.render ).filter( Boolean );
@@ -305,6 +306,8 @@ function layout( timelineEl, children, splits, o ) {
 /** The three passes of layout(), onto the kit timeline it made. */
 function layoutOnto( tl, undo, timelineEl, children, splits, o ) {
     const rows = [];
+    // What each of this file's own rows moves (an extension's: its element).
+    const moved = new Map();
     const loops = [];
     let anchor = 0; // where the last thing laid out ends (as before: '>')
     let content = 0;
@@ -410,6 +413,7 @@ function layoutOnto( tl, undo, timelineEl, children, splits, o ) {
             }
         }
         rows.push( row );
+        moved.set( row, targets );
         reach( row.in[ 1 ] );
 
         // Extensions: more moves on this row, and when it leaves.
@@ -466,7 +470,7 @@ function layoutOnto( tl, undo, timelineEl, children, splits, o ) {
     // ── 3. Extensions, last (an Out takes over from wherever the element is) ─
     extensions.forEach( ( x ) => x.finish?.( ctx ) );
 
-    return { tl, rows, content, round, endless, undo };
+    return { tl, rows, moved, content, round, endless, undo };
 }
 
 /**
@@ -573,6 +577,11 @@ function build( timelineEl, base ) {
         if ( 'fade' === mode || 'play' === mode ) ownSpeed = atOwnSpeed( built.tl );
         player.attach( built.tl );
         publish();
+        // A nested Timeline's row moves nothing itself: its children say so.
+        const { tl, rows, moved, undo } = built;
+        rows.filter( ( row ) => row.in && ! row.nested ).forEach( ( row ) => {
+            undo.push( expectArrival( moved.get( row ) || row.el, () => inPlace( row, tl.iterationCurrentTime ) ) );
+        } );
     };
     const unmake = () => {
         player.snapshot();

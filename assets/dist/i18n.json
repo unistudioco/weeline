@@ -94,6 +94,7 @@
 	"frontend": [
 		"assets/src/js/api.js",
 		"assets/src/js/engine/animated-text.js",
+		"assets/src/js/engine/arrivals.js",
 		"assets/src/js/engine/dom.js",
 		"assets/src/js/engine/draw-build.js",
 		"assets/src/js/engine/draw.js",

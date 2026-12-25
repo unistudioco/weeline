@@ -24,6 +24,7 @@ import { parseMotionAttr } from './dsl.js';
 import { queryScoped, resolveTarget, killTransition, splitTarget, queryOne, eachSafely, dimOf, dimRest, undimHeld } from './dom.js';
 import { entranceParams, clearPose, handBackNone } from './props.js';
 import { createPlayer } from './player.js';
+import { atEnd, expectArrival } from './arrivals.js';
 
 export const ENTRANCE_SELECTOR = '[data-weeline-motion], [data-weeline-split]';
 
@@ -40,6 +41,7 @@ function build( child, config, isSplit ) {
     let split = null;
     let sc = null;
     let dimmed = false;
+    let forget = null;
     const undim = () => {
         if ( dimmed ) child.style.removeProperty( 'opacity' );
         dimmed = false;
@@ -48,6 +50,7 @@ function build( child, config, isSplit ) {
     const teardown = () => {
         dead = true;
         sc?.kill();
+        forget?.();
         player.animation?.revert();
         split?.release();
         child.style.removeProperty( 'visibility' );
@@ -104,7 +107,9 @@ function build( child, config, isSplit ) {
                 }
             }
         } else {
-            player.attach( make( resolveTarget( child, config, false ) ) );
+            const targets = resolveTarget( child, config, false );
+            player.attach( make( targets ) );
+            forget = expectArrival( targets, () => atEnd( player.animation ) );
         }
 
         child._weelineEntrance = player;
