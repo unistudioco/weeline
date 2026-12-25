@@ -83,7 +83,7 @@ Select any widget or Container, open the Motion panel (Alt+M, or Option+M on a M
 
 = What it is not =
 
-Weeline is not a page builder and not a widget pack. It adds motion to the pages you already build with Elementor, plus one widget, Animated Text. It does not restyle your site, and it sends nothing anywhere. Weeline is an independent plugin by UniStudio. It is not made by, affiliated with or endorsed by Elementor.
+Weeline is not a page builder and not a widget pack. It adds motion to the pages you already build with Elementor, plus one widget, Animated Text. It does not restyle your site, and it sends nothing anywhere unless you open its online library (see External services). Weeline is an independent plugin by UniStudio. It is not made by, affiliated with or endorsed by Elementor.
 
 = Source code =
 
@@ -158,11 +158,18 @@ The free plugin is complete on its own. It never stops working, never expires an
 
 == External services ==
 
-Weeline does not connect to any outside service. Everything it needs ships with the plugin: the animation libraries, icons and styles load from your own site.
+Everything Weeline needs to run ships with the plugin: the animation libraries, icons and styles load from your own site. Your visitors' browsers never contact an outside service because of Weeline.
+
+The Motion Library is the one part that is online. It is a collection of ready motions and sections, served by UniStudio, who make Weeline, at api.unistudio.co. It is contacted only when someone who can edit your site opens the library in the Elementor editor or adds an item from it:
+
+* Your site asks for the list of items, at most once every 12 hours (sooner after a failed try), and for an item when you add it. The request says which item is wanted and which version of Weeline is asking. It does not include your site's address, your name, your email or anything from your pages. Like any request on the internet, it comes from an IP address: your server's.
+* The previews (short videos and pictures) load in your own browser from the same server, which sees your browser's IP address.
+
+If you never open the library, none of this happens. The service is covered by UniStudio's [terms](https://unistudio.co/terms/) and [privacy policy](https://unistudio.co/privacy-policy/).
 
 == Privacy ==
 
-Weeline does not collect, store or send any personal data. It sets no cookies, adds no tracking and makes no requests to outside services, on your visitors' side or in wp-admin.
+Weeline does not collect, store or send any personal data. It sets no cookies and adds no tracking. It makes no requests to outside services on your visitors' side, and in wp-admin only when you open the Motion Library (see External services).
 
 It keeps its settings in one WordPress option. The motion you add is saved in each Elementor page, with the rest of the page's settings. In the Elementor editor, your own browser remembers a few preferences in local storage (where the Motion panel sits and how big it is, whether the Timeline dock is open, whether the controls under Advanced → Weeline are folded, and the effects or timing you copied). Nothing is stored for visitors.
 
