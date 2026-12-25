@@ -16,8 +16,11 @@
  *
  * Pro items carry a lock, play their preview and lead to Weeline Pro's page.
  * They are left out where Weeline's Pro links are hidden (Admin\ProLink) and
- * Pro is not here.
- * Adding one is Weeline Pro's to answer (`weeline_library_pro_item`).
+ * Pro is not here. Whether they can be added is Weeline Pro's to say
+ * (`weeline_library_pro`), and it is asked again each time the window opens or
+ * someone comes back to it: a licence can start or end meanwhile.
+ *
+ * A card can carry more buttons beside Add (registerCardAction()).
  */
 import '../../css/library.css';
 import { __, _n, sprintf } from '../lib/i18n.js';
@@ -25,7 +28,7 @@ import { fields } from '../spec/fields.js';
 import { hasMotionSet } from './effects.js';
 import { hasMotion, nameOf, selected } from './elementor.js';
 import { icon } from './icons.js';
-import { matchMotion, problemOf, useFile } from './library-file.js';
+import { cardActions, matchMotion, problemOf, useFile } from './library-file.js';
 import { proUrl } from './pro-teasers.js';
 import { watchEditorTheme } from './theme.js';
 import { placeTip } from './tooltip.js';
@@ -87,6 +90,7 @@ const partsOf = ( list ) => ( list || [] ).reduce( ( n, child ) => n + 1 + parts
 let target = null;
 let root = null;
 const files = new Map(); // An item's file, by id.
+let access = {}; // What can be done with Pro items (Library\Catalogue::pro()).
 
 /** The page of a preview's frame. Autoplay needs scripts allowed there, though it has none. */
 const clipPage = ( url ) => `<!doctype html><meta name="referrer" content="no-referrer"><style>body{margin:0}video{display:block;width:100vw;height:100vh;object-fit:cover}</style><video src="${ t( url ) }" autoplay loop muted playsinline></video>`;
@@ -98,7 +102,9 @@ function template() {
 	const media = `
 						<template x-if="it.poster"><img :src="it.poster" alt="" referrerpolicy="no-referrer" loading="lazy" @error="$el.remove()"></template>
 						<template x-if="playing === it.id"><iframe :srcdoc="it.clip" sandbox="allow-scripts" referrerpolicy="no-referrer" tabindex="-1" aria-hidden="true"></iframe></template>
-						<template x-if="! it.canAdd"><span class="weeline-library__lock">${ icon( 'lock', 14 ) }</span></template>`;
+						<template x-if="! it.canAdd"><span class="weeline-library__lock" @pointerenter="showTip( $el, it.lockTip )" @pointerleave="tip = ''">${ icon( 'lock', 14 ) }</span></template>`;
+	const actions = cardActions.map( ( a ) => `
+						<template x-if="it.canAdd"><button type="button" class="weeline-library__more" data-action="${ t( a.id ) }" :aria-label="${ q( a.label ) } + ': ' + it.title" @pointerenter="showTip( $el, ${ q( a.label ) } )" @pointerleave="tip = ''" @focus="$el.matches( ':focus-visible' ) && showTip( $el, ${ q( a.label ) } )" @blur="tip = ''" @click="tip = ''; askFor( ${ q( a.id ) }, it )">${ icon( a.icon, 16 ) }</button></template>` ).join( '' );
 	return `
 	<header class="weeline-library__head">
 		<h2 class="weeline-library__title" id="weeline-library-title">${ t( __( 'Library', 'weeline' ) ) }</h2>
@@ -141,6 +147,7 @@ function template() {
 								<template x-if="! it.author.url"><span x-text="it.author.name"></span></template>
 							</div>
 						</div>
+${ actions }
 						<template x-if="it.canAdd"><button type="button" class="weeline-library__add" :aria-label="it.addLabel" :disabled="! ready" :aria-busy="busy === it.id" @click="add( it )">${ t( __( 'Add', 'weeline' ) ) }</button></template>
 					</div>
 				</li>
@@ -149,8 +156,13 @@ function template() {
 	</div>
 
 	<footer class="weeline-library__foot" :class="{ 'is-asking': !! note }">
-		<p role="status" x-text="note ? note.text : where"></p>
-		<template x-if="note"><div class="weeline-library__acts">
+		<p role="status" id="weeline-library-note" x-text="note ? note.text : where"></p>
+		<template x-if="note?.action"><form class="weeline-library__acts" @submit.prevent="carryOut()">
+			<label class="weeline-library__field weeline-library__ask"><input type="text" x-model="note.value" :maxlength="note.max" aria-labelledby="weeline-library-note" x-init="$el.focus(); $el.select()" @keydown.escape.prevent="dismiss()"></label>
+			<button type="button" class="weeline-library__quiet" @click="dismiss()">${ t( __( 'Cancel', 'weeline' ) ) }</button>
+			<button type="submit" class="weeline-library__primary" :disabled="! note.value.trim() || !! busy" :aria-busy="!! busy" x-text="note.done"></button>
+		</form></template>
+		<template x-if="note && ! note.action"><div class="weeline-library__acts">
 			<button type="button" class="weeline-library__quiet" @click="dismiss()" x-text="note.add ? ${ q( __( 'Cancel', 'weeline' ) ) } : ${ q( __( 'OK', 'weeline' ) ) }"></button>
 			<template x-if="note.add"><button type="button" class="weeline-library__primary" x-init="$el.focus()" @click="add( note.add, true )">${ t( __( 'Add anyway', 'weeline' ) ) }</button></template>
 		</div></template>
@@ -184,7 +196,7 @@ function component() {
 			this.query = '';
 			this.category = '';
 			this.pickTab( target ? 'motion' : 'section' );
-			if ( 'ready' !== this.status ) this.load();
+			this.load( 'ready' === this.status );
 		},
 		hide() {
 			this.run++;
@@ -192,35 +204,51 @@ function component() {
 			this.tip = '';
 			this.halt();
 		},
-		async load() {
+		/** Read the catalogue. `quiet`: what is shown stays until there is an answer, or none. */
+		async load( quiet = false ) {
 			const run = this.run;
-			this.status = 'loading';
-			this.error = '';
+			if ( ! quiet ) {
+				this.status = 'loading';
+				this.error = '';
+			}
 			try {
-				const { items } = await ask();
+				const { items, pro } = await ask();
+				const at = document.activeElement?.closest?.( '.weeline-library [data-item]' )?.dataset.item;
+				access = pro || {};
 				this.items = items.map( ( it ) => this.item( it ) ).filter( Boolean );
 				this.status = 'ready';
+				// The button that had the focus may have gone (Add, once its item is locked): its card keeps it.
+				if ( at ) this.$nextTick( () => {
+					if ( root.open && ! root.contains( document.activeElement ) ) root.querySelector( `[data-item="${ at }"] .weeline-library__media` )?.focus();
+				} );
 			} catch ( e ) {
-				if ( run !== this.run && 'ready' === this.status ) return;
+				if ( quiet || ( run !== this.run && 'ready' === this.status ) ) return;
 				this.status = 'error';
 				this.error = e?.message || __( 'The library could not be reached. Try again in a few minutes.', 'weeline' );
 			}
+		},
+		/** Someone came back to this window: from Weeline Pro's licence page, perhaps. */
+		back() {
+			if ( root.open && 'ready' === this.status && access.label ) this.load( true );
 		},
 		/** A catalogue entry with its words, or null when this site does not show it. */
 		item( it ) {
 			const proHere = [ ...fields().values() ].some( ( f ) => f.pro );
 			const pro = 'free' !== it.tier;
-			if ( pro && ! proUrl() && ! proHere ) return null;
+			if ( pro && ! access.can && ! proUrl() && ! proHere ) return null;
+			const lockTip = access.label || __( 'Part of Weeline Pro', 'weeline' );
+			const link = pro && ! access.can ? access.link || '' : '';
 			const fits = it.fits || [];
 			return {
 				...it,
-				canAdd: ! pro || !! window.weeline?.config?.library?.pro,
-				link: pro && ! window.weeline?.config?.library?.pro ? proUrl() : '',
+				canAdd: ! pro || !! access.can,
+				link,
+				lockTip,
 				clip: it.preview ? clipPage( it.preview ) : '',
 				fits: fits.length ? sprintf( /* translators: %s: elements, such as "a heading, text and a button" */ __( 'Made for %s', 'weeline' ), listOf( fits.map( kindName ) ) ) : '',
-				playLabel: sprintf( /* translators: %s: an item's title */ __( 'Preview: %s', 'weeline' ), it.title ),
+				playLabel: sprintf( /* translators: %s: an item's title */ __( 'Preview: %s', 'weeline' ), it.title ) + ( pro && ! access.can ? `. ${ lockTip }` : '' ),
 				addLabel: sprintf( /* translators: %s: an item's title */ __( 'Add: %s', 'weeline' ), it.title ),
-				proLabel: sprintf( /* translators: %s: an item's title */ __( '%s: part of Weeline Pro (opens in a new tab)', 'weeline' ), it.title ),
+				proLabel: sprintf( /* translators: 1: an item's title, 2: why it is locked, such as "Part of Weeline Pro" */ __( '%1$s. %2$s (opens in a new tab)', 'weeline' ), it.title, lockTip ),
 				words: [ it.title, it.author.name, categoryName( it.category ), ...it.tags ].join( ' ' ).toLowerCase(),
 			};
 		},
@@ -291,14 +319,15 @@ function component() {
 
 		// Adding.
 		dismiss() {
+			const { action, item } = this.note;
 			this.note = null;
-			this.$root.querySelector( '.weeline-library__search input' )?.focus();
+			if ( action ) this.askedFrom( action, item );
+			else this.$root.querySelector( '.weeline-library__search input' )?.focus();
 		},
-		async add( it, anyway = false ) {
-			if ( this.busy ) return;
+		/** An item's file, or what is in the way. Neither: the window was closed meanwhile. */
+		async fetch( it ) {
 			const run = this.run;
 			this.busy = it.id;
-			this.note = null;
 			let file = files.get( it.id );
 			let problem = '';
 			try {
@@ -307,9 +336,16 @@ function component() {
 				if ( ! problem ) files.set( it.id, file );
 			} catch ( e ) {
 				problem = e?.message || __( 'The library could not be reached. Try again in a few minutes.', 'weeline' );
+				// Refused: the licence ended since the window opened, and every Pro item is locked.
+				if ( 403 === e?.data?.status ) this.load( true );
 			}
-			// Closed, or opened again on something else, while it was coming.
-			if ( run !== this.run ) return;
+			return run === this.run ? ( problem ? { problem } : { file } ) : {};
+		},
+		async add( it, anyway = false ) {
+			if ( this.busy ) return;
+			this.note = null;
+			const { file, problem } = await this.fetch( it );
+			if ( ! file && ! problem ) return;
 			this.busy = '';
 			if ( problem ) {
 				this.note = { text: problem };
@@ -335,6 +371,43 @@ function component() {
 			const result = useFile( at, JSON.parse( JSON.stringify( file ) ) );
 			toast( result.message );
 			if ( result.added?.length ) window.setTimeout( () => arrive( result.added[ 0 ] ), DRAWN_MS );
+		},
+
+		// A card's other buttons.
+		askFor( id, it ) {
+			if ( this.busy ) return;
+			const { ask: text, max, done } = cardActions.find( ( a ) => id === a.id );
+			// Null first: the same field for another item starts again.
+			this.note = null;
+			this.$nextTick( () => {
+				this.note = { action: id, item: it, text, max, done, value: it.title.slice( 0, max ) };
+			} );
+		},
+		/** Back to the button that asked: the field is gone, and the focus with it. */
+		askedFrom( action, item ) {
+			this.$root.querySelector( `[data-item="${ item.id }"] [data-action="${ action }"]` )?.focus();
+		},
+		async carryOut() {
+			const { action, item, value } = this.note;
+			if ( this.busy || ! value.trim() ) return;
+			const run = this.run;
+			const { file, problem } = await this.fetch( item );
+			if ( ! file && ! problem ) return;
+			let text = problem;
+			let kept = false;
+			if ( file ) {
+				try {
+					text = await cardActions.find( ( a ) => action === a.id ).run( JSON.parse( JSON.stringify( file ) ), value.trim(), item );
+					kept = true;
+				} catch ( e ) {
+					text = e?.message || __( 'That did not work. Try again.', 'weeline' );
+				}
+			}
+			if ( run !== this.run ) return;
+			this.busy = '';
+			// Refused, what was typed stays.
+			this.note = kept ? { text } : { ...this.note, text };
+			if ( kept ) this.askedFrom( action, item );
 		},
 	};
 }
@@ -375,6 +448,7 @@ function build() {
 		if ( event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom ) root.close();
 	} );
 	root.addEventListener( 'close', () => A.$data( root ).hide() );
+	window.addEventListener( 'focus', () => A.$data( root ).back() );
 }
 
 /** Open the window for what is selected now. */

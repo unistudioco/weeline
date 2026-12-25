@@ -401,6 +401,24 @@
 	transition: background-color 0.12s ease, color 0.12s ease;
 }
 
+/* A card's other buttons, before Add: a picture each, its words in the tip. */
+.weeline-library .weeline-library__more {
+	flex: none;
+	width: 30px;
+	height: 30px;
+	display: grid;
+	place-items: center;
+	margin-inline-end: -6px;
+	border-radius: 8px;
+	color: var(--weeline-panel-icon);
+	transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.weeline-library .weeline-library__more:is(:hover, :focus-visible) {
+	background: var(--weeline-panel-tab-on);
+	color: var(--weeline-panel-value);
+}
+
 .weeline-library .weeline-library__quiet:hover {
 	background: var(--weeline-panel-field-hover);
 }
@@ -468,6 +486,17 @@
 	gap: 8px;
 }
 
+.weeline-library__ask {
+	width: 220px;
+	height: 30px;
+	padding: 0 10px;
+}
+
+.weeline-library .weeline-library__primary:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
 @media (max-width: 760px) {
 	.weeline-library {
 		width: calc(100vw - 24px);
@@ -496,8 +525,28 @@
 		flex-wrap: wrap;
 	}
 
-	.weeline-library__field {
+	.weeline-library__head .weeline-library__field {
 		order: 1;
+	}
+
+	.weeline-library__foot.is-asking {
+		flex-wrap: wrap;
+		gap: 10px;
+	}
+
+	.weeline-library .weeline-library__foot.is-asking p {
+		flex-basis: 100%;
+	}
+
+	.weeline-library__foot.is-asking .weeline-library__acts {
+		flex: 1;
+		justify-content: flex-end;
+	}
+
+	.weeline-library__ask {
+		flex: 1;
+		width: auto;
+		min-width: 0;
 	}
 }
 

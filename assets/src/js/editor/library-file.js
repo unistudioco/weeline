@@ -338,8 +338,28 @@ export function pickFile( container ) {
 	input.click();
 }
 
-/** `weeline.library` (the editor): for the menu, tests and later the Library tab. */
+/** What the library's cards offer beside Add (library-gallery.js): Weeline Pro's. */
+export const cardActions = [];
+
+/**
+ * Give every item someone can add one more button.
+ *
+ * @param {Object}   action
+ * @param {string}   action.id
+ * @param {string}   action.icon  An icon of the panel's (weeline.panel.registerIcon).
+ * @param {string}   action.label What the button does.
+ * @param {string}   action.ask   What its text field asks for, such as a name; it starts as the item's title.
+ * @param {number}   action.max   The most characters it takes.
+ * @param {string}   action.done  The words on the button beside the field.
+ * @param {Function} action.run   ( file, text, item ) → a promise of what happened, in words; refused, its message is shown.
+ */
+function registerCardAction( action ) {
+	if ( action?.id && 'function' === typeof action.run && ! cardActions.some( ( a ) => a.id === action.id ) ) cardActions.push( action );
+}
+
+/** `weeline.library` (the editor): for the menu, the library's window, Weeline Pro and tests. */
 export const libraryApi = {
+	registerCardAction,
 	motionFile,
 	sectionFile,
 	download,

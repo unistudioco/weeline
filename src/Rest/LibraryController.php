@@ -74,12 +74,17 @@ final class LibraryController {
 	}
 
 	/**
-	 * The items this Weeline can use.
+	 * The items this Weeline can use, and what can be done with the Pro ones.
 	 */
 	public function items(): WP_REST_Response|WP_Error {
 		$items = Catalogue::items();
 
-		return is_wp_error( $items ) ? $items : new WP_REST_Response( array( 'items' => $items ) );
+		return is_wp_error( $items ) ? $items : new WP_REST_Response(
+			array(
+				'items' => $items,
+				'pro'   => Catalogue::pro(),
+			)
+		);
 	}
 
 	/**

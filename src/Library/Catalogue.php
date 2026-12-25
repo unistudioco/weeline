@@ -9,6 +9,7 @@ declare( strict_types = 1 );
 
 namespace Weeline\Library;
 
+use Weeline\Admin\ProLink;
 use WP_Error;
 
 defined( 'ABSPATH' ) || exit;
@@ -85,6 +86,37 @@ final class Catalogue {
 	}
 
 	/**
+	 * What someone can do with the library's Pro items right now.
+	 *
+	 * @return array{can: bool, link: string, label: string}
+	 */
+	public static function pro(): array {
+		$none = array(
+			'can'   => false,
+			'link'  => ProLink::url(),
+			'label' => '',
+		);
+
+		/**
+		 * Whether the library's Pro items can be added here. Asked each time the
+		 * library opens.
+		 *
+		 * @param mixed $pro An array. `can`: they can be added
+		 *                   (`weeline_library_pro_item` answers). Else `link`:
+		 *                   where the lock leads, or '', and `label`: what the
+		 *                   lock says.
+		 */
+		$pro = apply_filters( 'weeline_library_pro', $none );
+		$pro = is_array( $pro ) ? $pro : $none;
+
+		return array(
+			'can'   => true === ( $pro['can'] ?? false ),
+			'link'  => esc_url_raw( is_string( $pro['link'] ?? null ) ? $pro['link'] : '', array( 'https', 'http' ) ),
+			'label' => sanitize_text_field( is_string( $pro['label'] ?? null ) ? $pro['label'] : '' ),
+		);
+	}
+
+	/**
 	 * An item's library file.
 	 *
 	 * @param string $id Item id.
@@ -115,6 +147,10 @@ final class Catalogue {
 			$file = apply_filters( 'weeline_library_pro_item', null, $id, $item );
 
 			if ( is_wp_error( $file ) ) {
+				if ( 'weeline_library_gone' === $file->get_error_code() ) {
+					self::forget();
+				}
+
 				return $file;
 			}
 

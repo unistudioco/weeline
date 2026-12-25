@@ -170,8 +170,6 @@ final class EditorAssets {
 				'url'     => ProLink::url(),
 				'teasers' => self::pro_teasers(),
 			),
-			// Whether something here (Weeline Pro) can fetch the library's Pro items (Library\Catalogue::content()).
-			'library' => array( 'pro' => false !== has_filter( 'weeline_library_pro_item' ) ),
 		);
 
 		/**

@@ -256,7 +256,7 @@ weeline_lib_answer(
 		'items'   => array(),
 	)
 );
-weeline_lib_ok( 'nothing published yet: an empty list, no error', array( 'items' => array() ) === weeline_lib_get()->get_data() );
+weeline_lib_ok( 'nothing published yet: an empty list, no error', array() === weeline_lib_get()->get_data()['items'] );
 
 // ── an item's file ──────────────────────────────────────────────────────────
 Catalogue::forget();
@@ -290,6 +290,20 @@ $weeline_no = static fn() => new WP_Error( 'lapsed', 'The licence ended.', array
 add_filter( 'weeline_library_pro_item', $weeline_no );
 weeline_lib_ok( 'Pro\'s own reason is passed on', 'lapsed' === ( weeline_lib_get( '/pinned' )->get_data()['code'] ?? '' ) );
 remove_filter( 'weeline_library_pro_item', $weeline_no );
+
+$weeline_gone = static fn() => new WP_Error( 'weeline_library_gone', 'Gone.', array( 'status' => 404 ) );
+add_filter( 'weeline_library_pro_item', $weeline_gone );
+weeline_lib_get( '/pinned' );
+remove_filter( 'weeline_library_pro_item', $weeline_gone );
+weeline_lib_ok( 'a Pro item taken away since: the catalogue is read again next time', false === get_transient( Catalogue::TRANSIENT ) );
+weeline_lib_answer( 200, $catalogue );
+$got = weeline_lib_get()->get_data()['pro'];
+weeline_lib_ok( 'without Pro: its items cannot be added, and the lock leads to Pro\'s page', array( 'can' => false, 'link' => Weeline\Admin\ProLink::url(), 'label' => '' ) === $got, $got );
+$weeline_can = static fn() => array( 'can' => 1, 'link' => 'javascript:alert(1)', 'label' => '<b>Renew</b>' );
+add_filter( 'weeline_library_pro', $weeline_can );
+$got = weeline_lib_get()->get_data()['pro'];
+weeline_lib_ok( 'what Pro says is cleaned, and only `true` unlocks', array( 'can' => false, 'link' => '', 'label' => 'Renew' ) === $got, $got );
+remove_filter( 'weeline_library_pro', $weeline_can );
 
 // ── gone from the library ───────────────────────────────────────────────────
 weeline_lib_answer( 404, '{"content":null}' );
