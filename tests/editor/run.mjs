@@ -2579,12 +2579,20 @@ test( 'Dock editing: shift-click and the rubber band pick rows; a picked bar dra
 	await until( () => /3 selected/.test( document.querySelector( '.weeline-dock__facts' ).textContent ), 'the footer counts three' );
 
 	const tool = ( name ) => page.locator( `.weeline-dock__arrange-btn[title="${ name }"]` );
+	// After an undo the dock redraws a moment after the setting is back, and the
+	// footer's tools are new buttons: a click that straddles that is lost.
+	const redrawn = async () => {
+		await waitStart( DA, 0 );
+		await waitStart( DB, 0.8 );
+		await waitStart( DC, 1.5 );
+	};
 	// Align starts: B and C go to A's start.
 	await tool( 'Align starts' ).click();
 	await bothAre( '0', '0', 'B and C at 0' );
 	eq( await positions(), [ '', '0', '0' ], 'starts aligned' );
 	await undo();
 	await bothAre( '0.8', '1.5', 'one undo' );
+	await redrawn();
 
 	// Align ends: every bar ends where the last one does (2.5s).
 	await tool( 'Align ends' ).click();
@@ -2592,12 +2600,14 @@ test( 'Dock editing: shift-click and the rubber band pick rows; a picked bar dra
 	eq( await positions(), [ '1.5', '2', '1.5' ], 'ends aligned' );
 	await undo();
 	await positionIs( DA, '', 'undone' );
+	await redrawn();
 
 	// Distribute: starts evenly between the first and the last (0 … 1.5).
 	await tool( 'Distribute' ).click();
 	await positionIs( DB, '0.75', 'B at 0.75' );
 	await undo();
 	await positionIs( DB, '0.8', 'undone' );
+	await redrawn();
 
 	// One after another: B starts when A ends.
 	await tool( 'One after another' ).click();
@@ -2605,6 +2615,7 @@ test( 'Dock editing: shift-click and the rubber band pick rows; a picked bar dra
 	eq( await positions(), [ '', '1', '1.5' ], 'in a chain: C already starts where B ends' );
 	await undo();
 	await positionIs( DB, '0.8', 'undone' );
+	await redrawn();
 
 	// Cascade with its own gap.
 	const gap = page.locator( '.weeline-dock__cascade-input' );
@@ -2616,6 +2627,7 @@ test( 'Dock editing: shift-click and the rubber band pick rows; a picked bar dra
 	eq( await page.evaluate( () => JSON.parse( localStorage.getItem( 'weelineDock' ) ).cascade ), 0.2, 'the gap is remembered' );
 	await undo();
 	await positionIs( DB, '0.8', 'undone' );
+	await redrawn();
 	await page.evaluate( () => localStorage.removeItem( 'weelineDock' ) );
 } );
 
