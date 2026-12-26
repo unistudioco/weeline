@@ -4,13 +4,11 @@ Timeline animations and scroll effects for Elementor: a Motion panel and a visua
 
 ## Download
 
-**[Download the latest version](https://github.com/unistudioco/weeline/releases/latest)**: under *Assets*, take `weeline-<version>.zip`.
+**[Get Weeline on WordPress.org](https://wordpress.org/plugins/weeline/)**, or in WordPress go to **Plugins › Add New Plugin**, search for *Weeline*, then **Install Now** and **Activate**. You need [Elementor](https://wordpress.org/plugins/elementor/) (the free one is enough). Updates arrive in WordPress like any other plugin's.
 
-Then in WordPress: **Plugins › Add New Plugin › Upload Plugin**, choose the zip, **Install Now**, **Activate**. You need [Elementor](https://wordpress.org/plugins/elementor/) (the free one is enough).
-
-- The release zip is the one to use. It installs as `weeline`, so once Weeline is on WordPress.org your site gets its updates from there by itself.
-- GitHub's green **Code › Download ZIP** works too, but it installs as `weeline-main`, which WordPress.org will not update. Fine for trying it; use the release for a real site.
-- This is a beta, ahead of WordPress.org's review. Something odd? [Open an issue](https://github.com/unistudioco/weeline/issues).
+- Every version is also on the [Releases page](https://github.com/unistudioco/weeline/releases): under *Assets*, take `weeline-<version>.zip` and upload it in **Plugins › Add New Plugin › Upload Plugin**. It installs as `weeline`, so WordPress.org updates it from then on.
+- GitHub's green **Code › Download ZIP** installs as `weeline-main`, which WordPress.org will not update. Use it only to try the code.
+- Something odd? [Open an issue](https://github.com/unistudioco/weeline/issues).
 
 This is also the development repository of the free plugin. Its description, FAQ and changelog are in [`readme.txt`](readme.txt), in WordPress.org's readme format.
 
@@ -21,6 +19,7 @@ This is also the development repository of the free plugin. Its description, FAQ
 - **Hover, Click and Mouse**: hover and click presets, Mouse Follow, 3D Tilt and Magnetic.
 - **Scroll**: Scroll Effects, Sticky and Scroll Speed, plus optional site-wide smooth scrolling and smooth anchor links.
 - **Animated Text** widget with five effects.
+- **Motion Library**: ready-made motions and sections to add from inside the editor.
 
 ## Requirements
 

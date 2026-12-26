@@ -5,7 +5,7 @@ Tags: elementor, animation, scroll animation, timeline, animated text
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.0-beta.2
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -163,7 +163,8 @@ The free plugin is complete on its own. It never stops working, never expires, a
 2. The Timeline dock: each element of a sequence is a bar you drag, with play, scrub and markers.
 3. Scroll Effects: move, fade, blur, rotate and scale an element as the page scrolls, each with its own speed and range.
 4. The Animated Text widget in the Elementor editor, with its five effects.
-5. The Settings screen: smooth scrolling, smooth anchor links and what happens to your data.
+5. The Settings screen: smooth scrolling, smooth anchor links and access for AI agents, all off until you turn them on.
+6. The Motion Library: ready motions and sections you add from inside the editor. Items with a lock belong to Weeline Pro.
 
 == External services ==
 
@@ -195,20 +196,24 @@ Weeline's own source ships with the plugin in `assets/src/`; each library's sour
 
 == Changelog ==
 
-= 1.1.0-beta.2 =
+= 1.1.0 =
+* New: the Motion Library. Browse ready motions and sections inside the Elementor editor, watch them play and add them to your page. Open it from the Motion panel or the round Weeline button in any "Drag widget here" area. It is online, and Weeline contacts it only when you open it (see External services).
+* New: export a motion or a whole section as a file and import it on any page or site (right-click an element, then More motion actions).
+* New: Dim In, an entrance that starts faint instead of hidden, so the text can be read from the first paint.
+* New: AI agents can read and edit an element's motion through WordPress's Abilities API. Off until you turn it on in Weeline's settings.
+* Shorter right-click menu: Weeline takes two rows, so Elementor's own actions stay in view.
 * Lighter on phones: Weeline starts its motion in small steps, so the page keeps answering taps and scrolls while it loads.
-* Smoother Scroll Effects (parallax): moving elements are drawn on their own layer instead of being redrawn every frame.
-* Export and import motions and whole sections as files (right-click an element, then More motion actions), to reuse them on any page or site.
-
-= 1.1.0-beta.1 =
-* Beta from GitHub, ahead of WordPress.org.
-* AI agents can read and edit an element's motion through WordPress's Abilities API (off by default).
-* A copy downloaded straight from GitHub ("Download ZIP") runs as it is.
+* Smoother Scroll Effects: moving elements are drawn on their own layer instead of being redrawn every frame.
+* Fixed: an element with both an entrance and a hover or click effect could end up at the wrong size or place after the first hover.
+* Fixed: a hover could leave its element turned by a tiny angle, which made images slightly soft.
 
 = 1.0.0 =
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Adds the online Motion Library, export and import, and a shorter right-click menu. Fixes elements that ended up out of place when they had both an entrance and a hover.
 
 = 1.0.0 =
 Initial release.
