@@ -10,7 +10,9 @@
  * hover and focus, and none for someone who turned animations off; a motion
  * added (one undo), the warning when it does not fit, a section added after
  * the selection and at the end of an empty selection; Pro items; the keyboard;
- * the service down, then back.
+ * the round button and the right-click menu of Elementor's empty areas, at the
+ * end of the page, between two sections and in a nested widget; an element's
+ * menu in a short window; the service down, then back.
  */
 import http from 'node:http';
 import path from 'node:path';
@@ -180,7 +182,7 @@ try {
 
 	await select( 'cB' );
 	await open();
-	ok( 'opened again: the catalogue is not asked for again', 1 === asked.filter( ( a ) => '/library' === a.path ).length );
+	ok( 'opened again: the catalogue is not asked for again', 1 === asked.filter( ( a ) => /^\/library(?!.*\bid=)/.test( a.path ) ).length );
 	await add( 'hero' );
 	await page.waitForSelector( '.weeline-library__foot.is-asking' );
 	ok( 'a motion that does not fit: it says so first', /2 of its 3 parts have no matching element in Container/.test( await foot() ) && await isOpen() && '' === await effectOf( 'bH' ), await foot() );
@@ -241,16 +243,107 @@ try {
 	const told = asked.filter( ( a ) => JSON.stringify( a ).includes( host ) );
 	ok( 'no request says which site asks', 0 === told.length && [ '/previews/hero.mp4', '/previews/hero.png', '/previews/hero.avatar.png' ].every( ( p ) => asked.some( ( a ) => p === a.path ) ), JSON.stringify( told[ 0 ] ) );
 
-	// ── the right-click menu ──
-	const menu = await page.evaluate( () => {
-		const view = window.elementor.getContainer( 'aH' ).view;
-		const groups = window.elementor.hooks.applyFilters( 'elements/widget/contextMenuGroups', view.getContextMenuGroups(), view );
-		const item = groups.flatMap( ( g ) => g.actions ).find( ( a ) => 'weeline_library' === a.name );
-		item?.callback();
-		return item?.title;
+	// ── Elementor's empty areas: the round button and the right-click menu ──
+	const canvas = page.frameLocator( '#elementor-preview-iframe' );
+	const end = canvas.locator( '#elementor-add-new-section' );
+	const menuRows = ( group = '' ) => page.evaluate( ( g ) => [ ...document.querySelectorAll( `.elementor-context-menu-list__group${ g } .elementor-context-menu-list__item` ) ].filter( ( n ) => n.offsetParent ).map( ( n ) => n.querySelector( '.elementor-context-menu-list__item__title' ).textContent.trim() ), group );
+	const addCards = async () => {
+		await add( 'cards' );
+		await page.waitForFunction( () => ! document.querySelector( '.weeline-library' ).open );
+		await page.waitForTimeout( 900 );
+	};
+	// Between two sections, as "+" on a section does.
+	const openBetween = async () => {
+		await page.evaluate( () => {
+			const el = window.elementor.getContainer( 'cB' ).view.el;
+			el.scrollIntoView( { block: 'center' } );
+			el.querySelector( '.elementor-editor-element-add' ).click();
+		} );
+		await canvas.locator( '.elementor-add-section-inline .weeline-library-button' ).waitFor();
+	};
+	await openEditor();
+	await end.locator( '.weeline-library-button' ).waitFor();
+	ok( 'the area at the end of the page has the round button, last of the buttons', await end.evaluate( ( n ) => {
+		const all = [ ...n.querySelectorAll( '.elementor-add-new-section > *' ) ];
+		return 1 === n.querySelectorAll( '.weeline-library-button' ).length && all.at( -2 ).matches( '.weeline-library-button' ) && all.at( -1 ).matches( '.elementor-add-section-drag-title' );
+	} ) );
+	ok( 'it is as large as Elementor’s, and has a name', await end.evaluate( ( n ) => {
+		const [ own, ours ] = [ '.elementor-add-section-button', '.weeline-library-button' ].map( ( s ) => n.querySelector( s ).getBoundingClientRect() );
+		return own.width === ours.width && own.height === ours.height && own.top === ours.top && 'Weeline Library' === n.querySelector( '.weeline-library-button' ).getAttribute( 'aria-label' );
+	} ) );
+	const start = await top();
+	await select( 'cA' );
+	await end.locator( '.weeline-library-button' ).click();
+	await page.waitForSelector( '.weeline-library[open] [data-item="cards"]' );
+	ok( 'the button opens the sections, for the end of the page, whatever is selected', /end of the page/.test( await foot() ), await foot() );
+	await addCards();
+	let now = await top();
+	ok( 'the section is the last one', now.length === start.length + 1 && now.slice( 0, -1 ).join() === start.join(), JSON.stringify( now ) );
+
+	await openBetween();
+	await canvas.locator( '.elementor-add-section-inline .weeline-library-button' ).click();
+	await page.waitForSelector( '.weeline-library[open] [data-item="cards"]' );
+	ok( 'between two sections: it says before which', /Goes before: /.test( await foot() ), await foot() );
+	await addCards();
+	now = await top();
+	ok( 'the section is between them', 'cA' === now[ 0 ] && 'cB' === now[ 2 ] && now.length === start.length + 2, JSON.stringify( now ) );
+	ok( 'and the area has closed', 0 === await canvas.locator( '.elementor-add-section-inline' ).count() );
+
+	// The slots of a nested widget.
+	const slot = await page.evaluate( () => {
+		const made = window.$e.run( 'document/elements/create', { container: window.elementor.getContainer( 'cB' ), model: { elType: 'widget', widgetType: 'nested-tabs' }, options: { edit: false } } );
+		return made?.children?.[ 0 ]?.id || '';
 	} );
+	if ( slot ) {
+		const inSlot = canvas.locator( `[data-id="${ slot }"] .weeline-library-button` );
+		await inSlot.waitFor();
+		await inSlot.click();
+		await page.waitForSelector( '.weeline-library[open] [data-item="cards"]' );
+		ok( 'an empty tab has the button: a section goes in it', /Goes in: /.test( await foot() ), await foot() );
+		await addCards();
+		ok( 'the section is in the tab', 1 === await page.evaluate( ( id ) => window.elementor.getContainer( id ).children.length, slot ) );
+	} else ok( 'an empty tab has the button', false, 'no nested tabs widget' );
+
+	await end.locator( '.elementor-add-section-inner' ).click( { button: 'right', position: { x: 12, y: 12 } } );
+	await page.waitForTimeout( 300 );
+	const areaRows = await menuRows( '-weeline' );
+	ok( 'right-click on the empty area: Weeline’s rows', 'Add container with motion|Add from Weeline Library…|Import section…' === areaRows.join( '|' ), JSON.stringify( areaRows ) );
+	await page.locator( '.elementor-context-menu-list__item-weeline_library:visible' ).click();
 	await page.waitForSelector( '.weeline-library[open]' );
-	ok( 'right-click: Browse the library…, on that element', 'Browse the library…' === menu && /Goes on: Heading/.test( await foot() ), `${ menu } ${ await foot() }` );
+	ok( 'Add from Weeline Library… opens it for that place', /end of the page/.test( await foot() ), await foot() );
+	await page.keyboard.press( 'Escape' );
+	const before2 = await top();
+	await end.locator( '.elementor-add-section-inner' ).click( { button: 'right', position: { x: 12, y: 12 } } );
+	await page.locator( '.elementor-context-menu-list__item-weeline_add_container:visible' ).click();
+	await page.waitForTimeout( 700 );
+	now = await top();
+	ok( 'Add container with motion: one more container, selected, and the panel is open on it', now.length === before2.length + 1 && await page.evaluate( ( id ) => ! document.querySelector( '.weeline-panel' ).hidden && id === window.elementor.selection.getElements()[ 0 ]?.id, now.at( -1 ) ), JSON.stringify( now ) );
+	await page.evaluate( () => window.weeline.panel.close() );
+	await canvas.locator( `[data-id="${ now.at( -1 ) }"] .elementor-first-add` ).click( { button: 'right' } );
+	await page.waitForTimeout( 300 );
+	const emptyRows = await menuRows( '-weeline' );
+	ok( 'right-click on an empty container: Add motion effect', 'Add motion effect|More motion actions…' === emptyRows.join( '|' ), JSON.stringify( emptyRows ) );
+	await page.keyboard.press( 'Escape' );
+	await page.evaluate( () => window.$e.run( 'document/history/undo' ) );
+	await page.waitForTimeout( 500 );
+	ok( 'one undo takes the container away', ( await top() ).length === before2.length, JSON.stringify( await top() ) );
+
+	// ── an element's menu ──
+	const view = page.viewportSize();
+	await page.setViewportSize( { width: view.width, height: 460 } );
+	await canvas.locator( '[data-id="aH"]' ).click( { button: 'right', position: { x: 30, y: 8 } } );
+	await page.waitForTimeout( 300 );
+	const long = await page.evaluate( () => {
+		const box = [ ...document.querySelectorAll( '.elementor-context-menu' ) ].find( ( n ) => n.offsetParent );
+		const last = box.querySelector( '.elementor-context-menu-list__item-delete' );
+		last.scrollIntoView( { block: 'nearest' } );
+		const [ b, r ] = [ box.getBoundingClientRect(), last.getBoundingClientRect() ];
+		return { weeline: box.querySelectorAll( '[class*="item-weeline"]' ).length, top: b.top, bottom: b.bottom, last: r.bottom, high: window.innerHeight };
+	} );
+	ok( 'an element’s menu has two Weeline rows', 2 === long.weeline, JSON.stringify( long ) );
+	ok( 'in a short window its Delete can be reached', long.top >= 0 && long.bottom <= long.high && long.last <= long.bottom + 1, JSON.stringify( long ) );
+	await page.keyboard.press( 'Escape' );
+	await page.setViewportSize( view );
 
 	// ── the service down ──
 	down = true;

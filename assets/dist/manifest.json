@@ -60,7 +60,7 @@
     ]
   },
   "js/editor.js": {
-    "file": "assets/editor-CNIGHlaw.js",
+    "file": "assets/editor-CU4H-tsO.js",
     "name": "editor",
     "src": "js/editor.js",
     "isEntry": true,
@@ -74,11 +74,11 @@
       "js/editor/library-gallery.js"
     ],
     "css": [
-      "assets/editor-B-h3yhvg.css"
+      "assets/editor-VW3AhxtB.css"
     ]
   },
   "js/editor/library-gallery.js": {
-    "file": "assets/library-gallery-DmQRRxTA.js",
+    "file": "assets/library-gallery-Bmype1RZ.js",
     "name": "library-gallery",
     "src": "js/editor/library-gallery.js",
     "isDynamicEntry": true,

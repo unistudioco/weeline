@@ -6,10 +6,14 @@ import { __ } from '../lib/i18n.js';
 
 let loading = null;
 
-/** Open the library. */
-export function openLibrary() {
+/**
+ * Open the library.
+ *
+ * @param {import('./add-area.js').Place|null} [place] Where a section goes: after the selection, or at the end of the page, without one.
+ */
+export function openLibrary( place = null ) {
 	loading ??= import( './library-gallery.js' );
-	return loading.then( ( m ) => m.open() ).catch( () => {
+	return loading.then( ( m ) => m.open( place ) ).catch( () => {
 		loading = null;
 		window.elementor?.notifications?.showToast?.( { message: __( 'The library could not be opened. Reload the editor and try again.', 'weeline' ) } );
 	} );

@@ -196,7 +196,9 @@ weeline_lib_ok( 'a contributor: 200, the usable items in order', 200 === $got->g
 // ── what is sent ────────────────────────────────────────────────────────────
 list( $url, $args ) = $GLOBALS['weeline_last'];
 $sent               = $url . wp_json_encode( array_diff_key( $args, array( '_redirection' => 1 ) ) );
-weeline_lib_ok( 'the address is the service\'s, with nothing added', Catalogue::SERVER === $url, $url );
+// A site set to the test release (WEELINE_LIBRARY_CHANNEL) asks for it by name; nothing else may be added.
+$channel = defined( 'WEELINE_LIBRARY_CHANNEL' ) && 'test' === constant( 'WEELINE_LIBRARY_CHANNEL' ) ? array( 'channel' => 'test' ) : array();
+weeline_lib_ok( 'the address is the service\'s, with nothing added', add_query_arg( $channel, Catalogue::SERVER ) === $url, $url );
 weeline_lib_ok( 'the user agent is Weeline and its version', 'Weeline/' . WEELINE_VERSION === $args['user-agent'], $args['user-agent'] );
 weeline_lib_ok( 'nothing names the site', false === strpos( str_replace( '\/', '/', $sent ), (string) wp_parse_url( home_url(), PHP_URL_HOST ) ), $sent );
 weeline_lib_ok( 'no redirect is followed, no cookie or body sent', 0 === $args['redirection'] && array() === $args['cookies'] && empty( $args['body'] ), $args );
@@ -265,7 +267,7 @@ weeline_lib_get();
 weeline_lib_answer( 200, '{"licensed":true,"release":"20261225-101500","content":' . $file . '}' );
 $got = weeline_lib_get( '/hero' );
 weeline_lib_ok( 'an item\'s file, exactly as published', 200 === $got->get_status() && wp_json_encode( $got->get_data()['content'] ) === $file, $got->get_data() );
-weeline_lib_ok( 'asked for by its id', Catalogue::SERVER . '?id=hero' === $GLOBALS['weeline_last'][0], $GLOBALS['weeline_last'][0] );
+weeline_lib_ok( 'asked for by its id', add_query_arg( array( 'id' => 'hero' ) + $channel, Catalogue::SERVER ) === $GLOBALS['weeline_last'][0], $GLOBALS['weeline_last'][0] );
 weeline_lib_ok( 'a motion where a section was promised: refused', 502 === weeline_lib_get( '/cards' )->get_status() );
 
 foreach ( array( 'something else' => '{"licensed":true,"content":{"hello":1}}', 'no content' => '{"licensed":false,"content":null}' ) as $weeline_case => $weeline_with ) {

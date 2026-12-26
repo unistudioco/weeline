@@ -350,7 +350,17 @@ test( 'Open: the right-click menu’s Weeline group opens the element’s effect
 		const list = [ ...document.querySelectorAll( '.elementor-context-menu-list__group-weeline .elementor-context-menu-list__item' ) ];
 		return list.length && list.map( ( n ) => n.textContent.trim() );
 	}, 'the Weeline group' );
-	ok( items.length === 4 && /Edit motion effect/.test( items[ 0 ] ), 'the group lists its actions: ' + items.join( ', ' ) );
+	ok( items.length === 2 && /Edit motion effect/.test( items[ 0 ] ) && /More motion actions/.test( items[ 1 ] ), 'two rows, so Elementor’s own stay in view: ' + items.join( ', ' ) );
+	await page.locator( '.elementor-context-menu-list__item-weeline_more' ).click();
+	const more = await until( () => {
+		const list = [ ...document.querySelectorAll( '.weeline-dock-menu .weeline-dock-menu__label' ) ];
+		return list.length && list.map( ( n ) => n.textContent.trim() );
+	}, 'the second menu' );
+	eq( more, [ 'Copy effects', 'Paste effects', 'Remove effects', 'Export motion', 'Import motion or section…' ], 'More motion actions… opens the rest' );
+	await shot( 'menu-more', '.weeline-dock-menu' );
+	await page.keyboard.press( 'Escape' );
+	ok( await page.evaluate( () => ! document.querySelector( '.weeline-dock-menu' ) ), 'Escape closes it' );
+	await frame.locator( `.elementor-element-${ HEAD }` ).click( { button: 'right', position: { x: 40, y: 10 } } );
 	await page.locator( '.elementor-context-menu-list__item-weeline_add' ).click();
 	await until( () => document.querySelectorAll( '.weeline-panel__effect' ).length, 'the effects list' );
 	await shot( 'panel-list', '.weeline-panel' );

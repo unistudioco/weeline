@@ -47,7 +47,7 @@ const kindOf = ( c ) => {
 	const m = c?.model;
 	return 'widget' === m?.get?.( 'elType' ) ? m.get( 'widgetType' ) : m?.get?.( 'elType' ) || '';
 };
-const kids = ( c ) => Array.from( c?.children || [] );
+export const kids = ( c ) => Array.from( c?.children || [] );
 const version = () => window.weeline?.version || '';
 
 /** The element's own title in the Navigator, or its kind: the file's title. */
@@ -270,19 +270,21 @@ function fresh( el ) {
 }
 
 /** The page itself: what holds its top-level elements. */
-const page = () => window.elementor?.documents?.getCurrent?.()?.container || lookup( 'document' );
+export const page = () => window.elementor?.documents?.getCurrent?.()?.container || lookup( 'document' );
 
 /**
  * Use a library file at `container`: a motion goes onto it, a section is
- * added after it, or at the end of the page when there is no container.
+ * added after it, or at the end of the page when there is no container. Given
+ * a place (add-area.js), a section goes there instead.
  * Returns what happened, in plain words, for the toast, and the ids of the
  * elements a section added.
  *
  * @param {Object|null} container
  * @param {Object}      file
+ * @param {import('./add-area.js').Place|null} [place]
  * @return {{ ok: boolean, message: string, added?: string[] }}
  */
-export function useFile( container, file ) {
+export function useFile( container, file, place = null ) {
 	const problem = problemOf( file );
 	if ( problem ) return { ok: false, message: problem };
 	// Pro's fields are registered only while Pro runs.
@@ -300,23 +302,24 @@ export function useFile( container, file ) {
 		return { ok: true, message: [ __( 'Motion added.', 'weeline' ), ...notes ].join( ' ' ) };
 	}
 
-	const parent = container?.parent && container.parent !== container ? container.parent : page();
+	const parent = place?.parent || ( container?.parent && container.parent !== container ? container.parent : page() );
 	if ( ! parent ) return { ok: false, message: __( 'This section could not be added here.', 'weeline' ) };
 	const after = container ? kids( parent ).findIndex( ( k ) => k.id === container.id ) : -1;
-	const index = after > -1 ? after : kids( parent ).length - 1;
+	const first = place ? place.at : after > -1 ? after + 1 : kids( parent ).length;
 	const added = [];
 	const done = historyStep( sprintf( /* translators: %s: the file's title */ __( 'Import section: %s', 'weeline' ), file.title || '' ), () => {
 		file.elements.forEach( ( el, i ) => {
-			const made = window.$e.run( 'document/elements/create', { container: parent, model: fresh( el ), options: { at: index + 1 + i, edit: false } } );
+			const made = window.$e.run( 'document/elements/create', { container: parent, model: fresh( el ), options: { at: first + i, edit: false } } );
 			added.push( ...[ made ].flat().map( ( c ) => c?.id ).filter( Boolean ) );
 		} );
 	} );
 	if ( ! done ) return { ok: false, message: __( 'This section could not be added here.', 'weeline' ) };
+	place?.done();
 	return { ok: true, added, message: [ __( 'Section added.', 'weeline' ), pro ? __( 'Some of its motion needs Weeline Pro.', 'weeline' ) : '' ].filter( Boolean ).join( ' ' ) };
 }
 
-/** Ask for a file, then use it at `container`. */
-export function pickFile( container ) {
+/** Ask for a file, then use it at `container`, or a section at `place`. */
+export function pickFile( container, place = null ) {
 	const input = document.createElement( 'input' );
 	input.type = 'file';
 	input.accept = '.json,application/json';
@@ -332,7 +335,7 @@ export function pickFile( container ) {
 			try {
 				file = JSON.parse( text );
 			} catch ( e ) {}
-			toast( useFile( container, file ).message );
+			toast( useFile( container, file, place ).message );
 		} );
 	} );
 	input.click();

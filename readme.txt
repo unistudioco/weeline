@@ -198,7 +198,7 @@ Weeline's own source ships with the plugin in `assets/src/`; each library's sour
 = 1.1.0-beta.2 =
 * Lighter on phones: Weeline starts its motion in small steps, so the page keeps answering taps and scrolls while it loads.
 * Smoother Scroll Effects (parallax): moving elements are drawn on their own layer instead of being redrawn every frame.
-* Export and import motions and whole sections as files (right-click an element), to reuse them on any page or site.
+* Export and import motions and whole sections as files (right-click an element, then More motion actions), to reuse them on any page or site.
 
 = 1.1.0-beta.1 =
 * Beta from GitHub, ahead of WordPress.org.

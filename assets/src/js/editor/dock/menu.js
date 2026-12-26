@@ -1,5 +1,6 @@
 /**
- * The dock's right-click menu and the popover the easing picker shares.
+ * The dock's right-click menu and the popover the easing picker shares. The
+ * element's "More motion actions…" (../menu.js) opens as the same menu.
  *
  * Free items: align / distribute / cascade for several picked rows, play
  * the element, (on an In or Draw bar) pick its easing, copy / paste / delete a part,
@@ -23,6 +24,7 @@ import { menuList } from './registry.js';
 import { hooks, state, ui } from './state.js';
 import { el } from './util.js';
 import { hasEasing, openEasing } from './ease.js';
+import { editorTheme } from '../theme.js';
 
 let menu = null;
 
@@ -53,7 +55,7 @@ function outside( event ) {
 export function showPopover( node, where ) {
 	closeMenu();
 	menu = node;
-	menu.setAttribute( 'data-theme', ui.root.getAttribute( 'data-theme' ) || 'dark' );
+	menu.setAttribute( 'data-theme', editorTheme() );
 	document.body.appendChild( menu );
 
 	const place = where( menu.offsetWidth, menu.offsetHeight );
@@ -65,7 +67,7 @@ export function showPopover( node, where ) {
 		if ( 'Escape' === event.key ) {
 			event.stopPropagation();
 			closeMenu();
-			ui.root.focus( { preventScroll: true } );
+			ui.root?.focus( { preventScroll: true } );
 		}
 	} );
 

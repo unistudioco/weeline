@@ -1855,6 +1855,14 @@ body.weeline-panel-moving #elementor-panel {
 }
 /* ds-allow-hardcode:end */
 
+/* Elementor's right-click menu has no height limit: in a window shorter than
+   the menu its last rows (Delete) are off the screen. It scrolls instead. */
+.elementor-context-menu {
+	max-height: calc(100vh - 16px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
 /* Media: the file as a row (thumbnail, name, Replace / Remove), or one button to choose one. */
 .weeline-panel__row:has(> .weeline-panel__media) {
 	flex-wrap: wrap;

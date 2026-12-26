@@ -10,8 +10,8 @@
  * (and fetch() would send an Origin), so a preview plays in a frame of its own
  * whose page has no referrer.
  *
- * A motion goes onto the selected element, a section after it (or at the end
- * of the page), both through a library file's import (library-file.js): one
+ * A motion goes onto the selected element, a section after it (at the end of
+ * the page, or where the window was opened from), both through a library file's import (library-file.js): one
  * undo step. A motion whose parts would not all find an element says so first.
  *
  * Pro items carry a lock, play their preview and lead to Weeline Pro's page.
@@ -88,6 +88,7 @@ const partsOf = ( list ) => ( list || [] ).reduce( ( n, child ) => n + 1 + parts
 
 // Kept out of Alpine's state: Elementor's containers must not be wrapped.
 let target = null;
+let place = null; // Where a section goes, when the window was opened from one of Elementor's empty areas (add-area.js).
 let root = null;
 const files = new Map(); // An item's file, by id.
 let access = {}; // What can be done with Pro items (Library\Catalogue::pro()).
@@ -195,7 +196,7 @@ function component() {
 			this.note = null;
 			this.query = '';
 			this.category = '';
-			this.pickTab( target ? 'motion' : 'section' );
+			this.pickTab( target && ! place ? 'motion' : 'section' );
 			this.load( 'ready' === this.status );
 		},
 		hide() {
@@ -274,7 +275,7 @@ function component() {
 			const name = nameOf( target );
 			const takes = !! target && hasMotion( target );
 			this.ready = 'section' === tab || takes;
-			if ( 'section' === tab ) this.where = target ? sprintf( /* translators: %s: an element's name */ __( 'Goes after: %s', 'weeline' ), name ) : __( 'Goes at the end of the page', 'weeline' );
+			if ( 'section' === tab ) this.where = place ? place.label : target ? sprintf( /* translators: %s: an element's name */ __( 'Goes after: %s', 'weeline' ), name ) : __( 'Goes at the end of the page', 'weeline' );
 			else if ( ! target ) this.where = __( 'To add a motion, close this and select an element first', 'weeline' );
 			else if ( ! takes ) this.where = sprintf( /* translators: %s: an element's name */ __( '%s cannot take a motion. Select another element', 'weeline' ), name );
 			else if ( hasMotionSet( target ) ) this.where = sprintf( /* translators: %s: an element's name */ __( 'Replaces the motion on: %s', 'weeline' ), name );
@@ -368,7 +369,7 @@ function component() {
 			root.close();
 			// In view first: the motion plays as Elementor draws the element again.
 			if ( 'motion' === file.kind ) show( at, 'nearest' );
-			const result = useFile( at, JSON.parse( JSON.stringify( file ) ) );
+			const result = useFile( at, JSON.parse( JSON.stringify( file ) ), 'section' === file.kind ? place : null );
 			toast( result.message );
 			if ( result.added?.length ) window.setTimeout( () => arrive( result.added[ 0 ] ), DRAWN_MS );
 		},
@@ -451,10 +452,11 @@ function build() {
 	window.addEventListener( 'focus', () => A.$data( root ).back() );
 }
 
-/** Open the window for what is selected now. */
-export function open() {
+/** Open the window for what is selected now, or for a place on the page. */
+export function open( at = null ) {
 	if ( ! root ) build();
 	if ( root.open ) return;
+	place = at;
 	window.Alpine.$data( root ).show();
 	root.showModal();
 	root.querySelector( '.weeline-library__search input' )?.focus();
