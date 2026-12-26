@@ -2,6 +2,10 @@
  * Where the Motion panel opens from: Elementor's right-click menu (a
  * Weeline group after Elementor's clipboard group) and the keyboard.
  *
+ * Elementor's menu has no submenus and is long already, so the group is two
+ * rows: the element's effects, and "More motion actions…", which opens the
+ * rest (copy, paste, remove, export, import) as a menu of Weeline's own.
+ *
  * ⌥M opens and closes the panel; ⌥⇧C, ⌥⇧V and ⌥⇧⌫ copy, paste and remove
  * the selected elements' effects. From the editor or the canvas, never while
  * typing. (⌥, not ⌘⌥: ⌘⌥C opens Chrome's inspector.)
@@ -10,10 +14,12 @@
  * (@62ac893): watchCanvasPointer(), onKey(), openFor(), contextMenu().
  */
 import { __ } from '../lib/i18n.js';
-import { selected } from './elementor.js';
+import { nameOf, selected } from './elementor.js';
 import { effectsOf, hasMotionSet } from './effects.js';
 import { clipboardApi as clip } from './copy-paste.js';
 import { libraryApi as library } from './library-file.js';
+import { startAreaMenu, watchAddAreas } from './add-area.js';
+import { menuAt } from './dock/menu.js';
 import { viewOf } from './registry.js';
 import { elementTypes } from './atomic.js';
 
@@ -43,6 +49,7 @@ const typing = ( t ) => t && ( t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$
  * Delete would remove the whole element.
  */
 function onKey( event ) {
+	if ( event.target?.closest?.( '.weeline-library' ) ) return;
 	const root = panel?.root();
 	const d = panel?.data();
 	if ( ! event.altKey && root && d && root.contains( event.target ) && ! typing( event.target ) ) {
@@ -78,13 +85,17 @@ function onKey( event ) {
 function watchCanvasPointer() {
 	const iframe = document.getElementById( 'elementor-preview-iframe' );
 	const doc = iframe?.contentDocument;
-	if ( ! doc || doc.__weelinePanel ) return;
+	// Still being read: `preview:loaded` comes later and calls this again. An
+	// element this window sees before the canvas's own scripts do is not an
+	// `instanceof` anything for them (Chrome), so watching has to wait.
+	if ( ! doc || 'loading' === doc.readyState || doc.__weelinePanel ) return;
 	doc.__weelinePanel = true;
 	doc.addEventListener( 'contextmenu', ( event ) => {
 		const r = iframe.getBoundingClientRect();
 		lastPointer = { x: r.left + event.clientX, y: r.top + event.clientY };
 	}, true );
 	doc.addEventListener( 'keydown', onKey, true );
+	watchAddAreas( doc );
 	// A Timeline was (re)built: the Sequence section reads its new map.
 	doc.addEventListener( 'weeline:timeline-built', () => {
 		const d = panel?.data();
@@ -93,19 +104,41 @@ function watchCanvasPointer() {
 }
 
 /**
- * Open the panel on the element right-clicked. Right-clicking does not select
- * in Elementor, so it is selected first: the panel shows what Elementor's own
- * panel shows, never a second idea of "the element".
+ * Select the element right-clicked, which Elementor does not do: the panel and
+ * the library work on what Elementor's own panel shows, never a second idea of
+ * "the element".
  */
-function openFor( view ) {
-	const container = view?.getContainer?.();
+function select( container ) {
 	const current = selected();
 	if ( container && ( ! current || current.id !== container.id ) ) {
 		try {
 			window.$e.run( 'document/elements/select', { container } );
 		} catch ( e ) {}
 	}
+}
+
+/** Open the panel on the element right-clicked. */
+function openFor( view ) {
+	select( view?.getContainer?.() );
 	panel?.open( lastPointer || undefined );
+}
+
+/** Everything else for the element right-clicked, opened at (x, y). */
+function openMore( view, x, y ) {
+	const container = view.getContainer();
+	const targets = clip.targets( view );
+	const has = hasMotionSet( container );
+	const items = [
+		{ icon: 'copy', label: __( 'Copy effects', 'weeline' ), keys: '⌥⇧C', disabled: ! has, action: () => clip.copy( container ) },
+		{ icon: 'paste', label: __( 'Paste effects', 'weeline' ), keys: '⌥⇧V', disabled: ! clip.has() || ! targets.length, action: () => clip.paste( targets ) },
+		{ icon: 'trash', label: __( 'Remove effects', 'weeline' ), keys: '⌥⇧⌫', disabled: ! targets.some( ( c ) => hasMotionSet( c ) ), action: () => clip.reset( targets ) },
+		'sep',
+		// Library files (Q-051): a motion or a section to a file, and back.
+		{ icon: 'export', label: __( 'Export motion', 'weeline' ), disabled: ! has, action: () => library.exportMotion( container ) },
+	];
+	if ( 'widget' !== container.model?.get?.( 'elType' ) ) items.push( { icon: 'export', label: __( 'Export section', 'weeline' ), action: () => library.exportSection( container ) } );
+	items.push( { icon: 'import', label: __( 'Import motion or section…', 'weeline' ), action: () => library.pick( container ) } );
+	menuAt( x, y, nameOf( container ), items );
 }
 
 /** The Weeline group: after Elementor's clipboard group. */
@@ -113,7 +146,6 @@ function contextMenu( groups, view ) {
 	const model = view && ( view.model || ( view.options && view.options.model ) );
 	if ( ! clip.typeHasMotion( model ) ) return groups;
 
-	const targets = () => clip.targets( view );
 	const actions = [
 		{
 			name: 'weeline_add',
@@ -122,18 +154,18 @@ function contextMenu( groups, view ) {
 			shortcut: '⌥M',
 			callback: () => openFor( view ),
 		},
-		{ name: 'weeline_copy', title: __( 'Copy effects', 'weeline' ), shortcut: '⌥⇧C', isEnabled: () => hasMotionSet( view.getContainer() ), callback: () => clip.copy( view.getContainer() ) },
-		{ name: 'weeline_paste', title: __( 'Paste effects', 'weeline' ), shortcut: '⌥⇧V', isEnabled: () => clip.has() && targets().length > 0, callback: () => clip.paste( targets() ) },
-		{ name: 'weeline_remove', title: __( 'Remove effects', 'weeline' ), shortcut: '⌥⇧⌫', isEnabled: () => targets().some( ( c ) => hasMotionSet( c ) ), callback: () => clip.reset( targets() ) },
+		{
+			name: 'weeline_more',
+			title: __( 'More motion actions…', 'weeline' ),
+			callback: () => {
+				// In the row's place: Elementor's menu closes as this returns.
+				const row = [ ...document.querySelectorAll( '.elementor-context-menu-list__item-weeline_more' ) ].find( ( n ) => n.offsetParent )?.getBoundingClientRect();
+				openMore( view, row?.left ?? lastPointer?.x ?? 0, row?.top ?? lastPointer?.y ?? 0 );
+			},
+		},
 	];
-	// Library files (Q-051): a motion or a section to a file, and back.
-	const lib = [
-		{ name: 'weeline_export_motion', title: __( 'Export motion', 'weeline' ), isEnabled: () => hasMotionSet( view.getContainer() ), callback: () => library.exportMotion( view.getContainer() ) },
-		{ name: 'weeline_import', title: __( 'Import motion or section…', 'weeline' ), callback: () => library.pick( view.getContainer() ) },
-	];
-	if ( 'widget' !== model?.get?.( 'elType' ) ) lib.splice( 1, 0, { name: 'weeline_export_section', title: __( 'Export section', 'weeline' ), callback: () => library.exportSection( view.getContainer() ) } );
 	const at = groups.findIndex( ( g ) => 'clipboard' === g.name );
-	groups.splice( at > -1 ? at + 1 : groups.length, 0, { name: 'weeline', actions }, { name: 'weeline_library', actions: lib } );
+	groups.splice( at > -1 ? at + 1 : groups.length, 0, { name: 'weeline', actions } );
 	return groups;
 }
 
@@ -146,6 +178,7 @@ export function startMenu( handle ) {
 	panel = handle;
 	window.elementor.hooks.addFilter( 'elements/widget/contextMenuGroups', contextMenu );
 	window.elementor.hooks.addFilter( 'elements/container/contextMenuGroups', contextMenu );
+	startAreaMenu( () => panel?.open( lastPointer || undefined ) );
 	// V4 elements that hold others (Div Block, Flexbox…) have a hook of their
 	// own type; V4 widgets are `widget`s.
 	elementTypes().forEach( ( type ) => window.elementor.hooks.addFilter( `elements/${ type }/contextMenuGroups`, contextMenu ) );

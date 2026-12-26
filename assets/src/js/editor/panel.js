@@ -32,6 +32,7 @@ import { setFolded } from './summary.js';
 import { clipboardApi } from './copy-paste.js';
 import { notesFor } from './conflicts.js';
 import { elementId } from '../lib/element.js';
+import { openLibrary } from './library-open.js';
 import { teasers, proUrl } from './pro-teasers.js';
 import { LISTBOX, listboxMixin } from './listbox.js';
 import { PICKER, colorMixin } from './color.js';
@@ -85,6 +86,7 @@ function template() {
 		<div class="weeline-panel__head">
 			<span class="weeline-panel__title"><b x-text="element || ${ q( __( 'Nothing selected', 'weeline' ) ) }"></b></span>
 			${ sections( 'head' ) }
+			${ btn( 'library', t( __( 'Library', 'weeline' ) ), '@click="openLibrary()"' ) }
 			${ btn( 'panel', '', `:class="{ 'is-on': docked }" @click="toggleDock()" :aria-label="docked ? ${ float } : ${ dockTo }" :title="docked ? ${ float } : ${ dockTo }"` ) }
 			${ close }
 		</div>
@@ -633,6 +635,7 @@ function component() {
 		},
 
 		// Header.
+		openLibrary,
 		toggleDock() {
 			shell.toggleDock();
 			this.docked = shell.docked;

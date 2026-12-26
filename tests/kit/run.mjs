@@ -337,6 +337,43 @@ test( 'Off grid: a move turns its elements a hair (OFF_GRID) while it runs, squa
     ok( ! /rotateZ/.test( r.fixed ), `not inside a fixed element, where the turn makes it worse (${ r.fixed })` );
 } );
 
+test( 'Off grid: square again when a move has played back to its start, on a timeline or alone, and turned while it goes (Q-164)', async () => {
+    const page = await fresh();
+    await setup( page, `<div class="box" id="h" data-weeline-trigger="hover" data-weeline-trigger-anim="to: {scale: 1.1}; duration: 0.5;"></div>
+        <div class="box" id="two" data-weeline-trigger="click" data-weeline-trigger-anim="[ {to: {y: -20}, duration: 0.3}, {to: {scale: 1.2}, duration: 0.3, position: 0.3, ease: 'spring-gentle'} ]"></div>
+        <div class="box" id="s"></div>` );
+    const turnOf = ( sel ) => page.evaluate( ( q ) => { const m = new DOMMatrixReadOnly( getComputedStyle( $( q ) ).transform ); return Math.atan2( m.b, m.a ) * 180 / Math.PI; }, sel );
+    const send = ( sel, type ) => page.evaluate( ( [ q, t ] ) => { $( q ).dispatchEvent( new MouseEvent( t ) ); }, [ sel, type ] );
+    await page.evaluate( () => {
+        window.weeline.engine.init();
+        window.alone = window.kit.to( $( '#s' ), { x: 50, duration: 0.5, autoplay: false } );
+        window.alone.play();
+    } );
+    for ( const round of [ 1, 2 ] ) {
+        await send( '#h', 'mouseenter' );
+        await send( '#two', 'click' );
+        await step( page, 0.2 );
+        near( await turnOf( '#h' ), 0.05, 0.001, `round ${ round }: turned on the way in` );
+        near( await turnOf( '#two' ), 0.05, 0.001, `round ${ round }: the first of two steps too` );
+        await step( page, 2.5 );
+        near( await turnOf( '#h' ), 0, 0.0001, `round ${ round }: square when grown` );
+        near( await turnOf( '#two' ), 0, 0.0001, `round ${ round }: square after both steps` );
+        await send( '#h', 'mouseleave' );
+        await send( '#two', 'click' );
+        await step( page, 0.2 );
+        near( await turnOf( '#h' ), 0.05, 0.001, `round ${ round }: turned on the way back` );
+        await step( page, 2.5 );
+        near( await turnOf( '#h' ), 0, 0.0001, `round ${ round }: square after the pointer has left` );
+        near( await turnOf( '#two' ), 0, 0.0001, `round ${ round }: square after the second click` );
+    }
+    near( await turnOf( '#s' ), 0, 0.0001, 'alone: square at the end' );
+    await page.evaluate( () => { window.alone.seek( 0.2 ); } );
+    near( await turnOf( '#s' ), 0.05, 0.001, 'alone, sought back into the move: turned' );
+    await page.evaluate( () => { window.alone.seek( 0 ); } );
+    near( await turnOf( '#s' ), 0, 0.0001, 'alone, sought to its start: square' );
+    return page;
+} );
+
 test( 'Off grid: text the kit scales grows evenly, frame to frame (no pixel-snapped baselines)', async () => {
     const page = await fresh( { width: 720, height: 300 } );
     await page.addStyleTag( { content: 'html,body{background:#fff!important}' } );
@@ -1249,6 +1286,170 @@ test( 'Interaction: hover with a Delay waits it once, and plays back on leave', 
     near( await txOf( page, '#c' ), 0, 0.5, 'back on leave' );
     await page.evaluate( () => window.motionInteractions.destroyInteractions( document.getElementById( 'stage' ) ) );
     ok( ! ( await page.evaluate( () => $( '#c' ).style.transform ) ), 'put back on destroy' );
+    return page;
+} );
+
+// Q-163: an entrance and a hover that move the same property. The hover's
+// resting values are the element's own, never the pose the entrance starts in.
+const standsAt = ( page, sel ) => page.evaluate( ( s ) => {
+    const m = new DOMMatrixReadOnly( getComputedStyle( $( s ) ).transform );
+    return { scale: Math.hypot( m.a, m.b ), y: m.m42, opacity: Number( getComputedStyle( $( s ) ).opacity ) };
+}, sel );
+const point = ( page, sel, type = 'mouseenter' ) => page.evaluate( ( [ s, t ] ) => $( s ).dispatchEvent( new MouseEvent( t ) ), [ sel, type ] );
+const startPage = ( page ) => page.evaluate( () => window.weeline.engine.init() );
+const POP = `data-weeline-motion="from: {opacity: 0, scale: 0.6}; duration: 1; ease: 'linear';"`;
+const GROW = `data-weeline-trigger="hover" data-weeline-trigger-anim="to: {scale: 1.1}; duration: 0.5; ease: 'linear';"`;
+const RISE = `data-weeline-motion="from: {opacity: 0, y: 40}; duration: 1; ease: 'linear';"`;
+const LIFT = `data-weeline-trigger="hover" data-weeline-trigger-anim="to: {y: -8}; duration: 0.5; ease: 'linear';"`;
+
+test( 'Interaction over an entrance: rests where the entrance left the element (Q-163)', async () => {
+    const page = await fresh();
+    await setup( page, `<div class="box" id="e" ${ POP } ${ GROW }></div>` );
+    await startPage( page );
+    near( ( await standsAt( page, '#e' ) ).scale, 0.6, 0.01, 'the entrance waits in its start pose' );
+    await step( page, 1.2 );
+    near( ( await standsAt( page, '#e' ) ).scale, 1, 0.001, 'arrived' );
+    for ( const round of [ 'first', 'second' ] ) {
+        await point( page, '#e' );
+        await step( page, 0.25 );
+        near( ( await standsAt( page, '#e' ) ).scale, 1.05, 0.01, `${ round } hover: half way, from its real size` );
+        await step( page, 0.4 );
+        near( ( await standsAt( page, '#e' ) ).scale, 1.1, 0.001, `${ round } hover: grown` );
+        await point( page, '#e', 'mouseleave' );
+        await step( page, 0.7 );
+        const rest = await standsAt( page, '#e' );
+        near( rest.scale, 1, 0.001, `${ round } leave: back at its own size` );
+        near( rest.opacity, 1, 0.001, `${ round } leave: still opaque` );
+    }
+    await page.evaluate( () => window.weeline.engine.destroyScoped( document.getElementById( 'stage' ) ) );
+    eq( await page.evaluate( () => $( '#e' ).style.transform + $( '#e' ).style.opacity ), '', 'nothing left inline on destroy' );
+    return page;
+} );
+
+test( 'Interaction over an entrance: a hover before it has arrived waits for it (Q-163)', async () => {
+    const page = await fresh();
+    await setup( page, `<div class="box" id="stay" ${ POP } ${ GROW }></div><div class="box" id="go" ${ POP } ${ GROW }></div><div class="box" id="click" ${ POP } ${ GROW.replace( '"hover"', '"click"' ) }></div>` );
+    await startPage( page );
+    await step( page, 0.5 );
+    await point( page, '#stay' );
+    await point( page, '#go' );
+    await point( page, '#click', 'click' );
+    await step( page, 0.25 );
+    near( ( await standsAt( page, '#stay' ) ).scale, 0.9, 0.02, 'the entrance carries on undisturbed' );
+    await point( page, '#go', 'mouseleave' );
+    await step( page, 1 );
+    near( ( await standsAt( page, '#stay' ) ).scale, 1.1, 0.001, 'pointer still there: it plays once the entrance is over' );
+    near( ( await standsAt( page, '#go' ) ).scale, 1, 0.001, 'pointer gone: it does not' );
+    near( ( await standsAt( page, '#click' ) ).scale, 1.1, 0.001, 'a click is kept until the entrance is over' );
+    await point( page, '#stay', 'mouseleave' );
+    await point( page, '#click', 'click' );
+    await step( page, 0.7 );
+    near( ( await standsAt( page, '#stay' ) ).scale, 1, 0.001, 'back on leave' );
+    near( ( await standsAt( page, '#click' ) ).scale, 1, 0.001, 'back on the second click' );
+    return page;
+} );
+
+test( 'Interaction in a Timeline: never cuts the entrance short, and rests at rest (Q-163)', async () => {
+    const page = await fresh();
+    await setup( page, `<div id="tl" data-weeline-timeline="visible: true;">${ [ 'a', 'b', 'c' ].map( ( id ) => `<div class="box" id="${ id }" ${ RISE } ${ LIFT }></div>` ).join( '' ) }</div><div class="tall"></div>` );
+    await startPage( page );
+    await realFrames( page );
+    await step( page, 1.5 );
+    await point( page, '#c' ); // its turn has not come
+    await point( page, '#a' ); // arrived, while the others are on their way
+    await step( page, 0.6 );
+    near( ( await standsAt( page, '#a' ) ).y, -8, 0.05, 'one that has arrived lifts at once' );
+    await point( page, '#a', 'mouseleave' );
+    await point( page, '#c', 'mouseleave' );
+    await step( page, 2 );
+    for ( const id of [ '#a', '#b', '#c' ] ) near( ( await standsAt( page, id ) ).y, 0, 0.05, `${ id } finished its entrance` );
+    for ( const id of [ '#a', '#b', '#c' ] ) {
+        await point( page, id );
+        await step( page, 0.7 );
+        near( ( await standsAt( page, id ) ).y, -8, 0.05, `${ id } lifts` );
+        await point( page, id, 'mouseleave' );
+        await step( page, 0.7 );
+        near( ( await standsAt( page, id ) ).y, 0, 0.05, `${ id } rests` );
+    }
+    // Every time: the hover, built since, must not have taken the entrance's moves.
+    await page.evaluate( () => { $( '#tl' )._weelineTimelinePlayer.restart(); } ); // not returned: a player has a then()
+    await step( page, 0.5 );
+    near( ( await standsAt( page, '#a' ) ).y, 20, 2, 'played again: the first is half way up' );
+    near( ( await standsAt( page, '#b' ) ).y, 40, 0.1, 'and the next waits in its start pose' );
+    await point( page, '#b' );
+    await step( page, 1 );
+    near( ( await standsAt( page, '#b' ) ).y, 20, 2, 'a hover during the replay waits too' );
+    await step( page, 2.2 );
+    near( ( await standsAt( page, '#b' ) ).y, -8, 0.05, 'and plays when it has arrived' );
+    await point( page, '#b', 'mouseleave' );
+    await step( page, 0.7 );
+    for ( const id of [ '#a', '#b', '#c' ] ) near( ( await standsAt( page, id ) ).y, 0, 0.05, `${ id } in place after the replay` );
+    await page.evaluate( () => window.weeline.engine.destroyScoped( document.getElementById( 'stage' ) ) );
+    eq( await page.evaluate( () => [ 'a', 'b', 'c' ].map( ( i ) => $( `#${ i }` ).style.transform + $( `#${ i }` ).style.opacity ).join( '' ) ), '', 'nothing left inline on destroy' );
+    return page;
+} );
+
+test( 'Interaction in a repeating Timeline: every round still plays in full (Q-163)', async () => {
+    const page = await fresh();
+    await setup( page, `<div id="tl" data-weeline-timeline="repeat: -1; hold: 2;"><div class="box" id="a" ${ RISE } ${ LIFT }></div></div>` );
+    await startPage( page );
+    await step( page, 1.2 );
+    await point( page, '#a' );
+    await step( page, 0.6 );
+    near( ( await standsAt( page, '#a' ) ).y, -8, 0.05, 'lifts in the Hold' );
+    await point( page, '#a', 'mouseleave' );
+    await step( page, 0.7 ); // 2.5 s
+    near( ( await standsAt( page, '#a' ) ).y, 0, 0.05, 'rests' );
+    await step( page, 1 ); // 3.5 s: half way into round two
+    near( ( await standsAt( page, '#a' ) ).y, 20, 2, 'the second round moves it again' );
+    await step( page, 0.8 );
+    near( ( await standsAt( page, '#a' ) ).y, 0, 0.05, 'and brings it home' );
+    return page;
+} );
+
+test( 'Interaction over an entrance: two steps, Triggered By the parent, bound again (Q-163)', async () => {
+    const page = await fresh();
+    const TWO = `data-weeline-trigger="hover" data-weeline-trigger-anim="[ {on: 'parent', to: {y: -20}, duration: 0.5, ease: 'linear'}, {to: {y: -4}, duration: 0.5, position: 0.5, ease: 'linear'} ]"`;
+    await setup( page, `<div class="e-con" id="p"><div class="box" id="e" ${ RISE } ${ TWO }></div></div><div class="e-con" id="tp" data-weeline-timeline=""><div class="box" id="t" ${ RISE } ${ TWO }></div></div>` );
+    await startPage( page );
+    // The editor binds the same node again after a control change, mid-entrance.
+    await step( page, 0.3 );
+    await page.evaluate( () => window.motionInteractions.initInteractions( document.getElementById( 'stage' ) ) );
+    await step( page, 1 );
+    for ( const [ host, el ] of [ [ '#p', '#e' ], [ '#tp', '#t' ] ] ) {
+        near( ( await standsAt( page, el ) ).y, 0, 0.05, `${ el } arrived` );
+        await point( page, host );
+        await step( page, 0.5 );
+        near( ( await standsAt( page, el ) ).y, -20, 1, `${ el }: the first step` );
+        await step( page, 0.6 );
+        near( ( await standsAt( page, el ) ).y, -4, 0.05, `${ el }: the second carries on from it` );
+        await point( page, host, 'mouseleave' );
+        await step( page, 1.2 );
+        near( ( await standsAt( page, el ) ).y, 0, 0.05, `${ el } rests` );
+    }
+    // Bound again at rest: what the first binding left is the entrance's, still at rest.
+    await page.evaluate( () => window.motionInteractions.initInteractions( document.getElementById( 'stage' ) ) );
+    near( ( await standsAt( page, '#e' ) ).y, 0, 0.05, 'bound again: still at rest' );
+    near( ( await standsAt( page, '#e' ) ).opacity, 1, 0.001, 'and visible' );
+    return page;
+} );
+
+test( 'Interaction over an entrance: reduced motion, and Hidden Until Triggered, as before (Q-163)', async () => {
+    const page = await fresh( { reduced: true } );
+    await setup( page, `<div class="box" id="e" ${ POP } ${ GROW }></div><div class="box" id="h" data-weeline-trigger="hover" data-weeline-trigger-anim="from: {opacity: 0, y: 30}; duration: 0.5;"></div>` );
+    await startPage( page );
+    near( ( await standsAt( page, '#h' ) ).opacity, 0, 0.001, 'hidden from the start' );
+    near( ( await standsAt( page, '#h' ) ).y, 30, 0.05, 'in its start pose' );
+    await step( page, 0.1 );
+    await point( page, '#e' );
+    await step( page, 0.1 );
+    near( ( await standsAt( page, '#e' ) ).scale, 1.1, 0.001, 'grows' );
+    await point( page, '#e', 'mouseleave' );
+    await step( page, 0.1 );
+    near( ( await standsAt( page, '#e' ) ).scale, 1, 0.001, 'rests at its own size' );
+    await point( page, '#h' );
+    await step( page, 0.1 );
+    near( ( await standsAt( page, '#h' ) ).opacity, 1, 0.001, 'shown by the hover' );
     return page;
 } );
 

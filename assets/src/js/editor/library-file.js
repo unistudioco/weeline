@@ -47,7 +47,7 @@ const kindOf = ( c ) => {
 	const m = c?.model;
 	return 'widget' === m?.get?.( 'elType' ) ? m.get( 'widgetType' ) : m?.get?.( 'elType' ) || '';
 };
-const kids = ( c ) => Array.from( c?.children || [] );
+export const kids = ( c ) => Array.from( c?.children || [] );
 const version = () => window.weeline?.version || '';
 
 /** The element's own title in the Navigator, or its kind: the file's title. */
@@ -269,15 +269,22 @@ function fresh( el ) {
 	return { ...el, id: uid(), settings, elements: ( el.elements || [] ).map( fresh ) };
 }
 
+/** The page itself: what holds its top-level elements. */
+export const page = () => window.elementor?.documents?.getCurrent?.()?.container || lookup( 'document' );
+
 /**
  * Use a library file at `container`: a motion goes onto it, a section is
- * added after it. Returns what happened, in plain words, for the toast.
+ * added after it, or at the end of the page when there is no container. Given
+ * a place (add-area.js), a section goes there instead.
+ * Returns what happened, in plain words, for the toast, and the ids of the
+ * elements a section added.
  *
- * @param {Object} container
- * @param {Object} file
- * @return {{ ok: boolean, message: string }}
+ * @param {Object|null} container
+ * @param {Object}      file
+ * @param {import('./add-area.js').Place|null} [place]
+ * @return {{ ok: boolean, message: string, added?: string[] }}
  */
-export function useFile( container, file ) {
+export function useFile( container, file, place = null ) {
 	const problem = problemOf( file );
 	if ( problem ) return { ok: false, message: problem };
 	// Pro's fields are registered only while Pro runs.
@@ -285,29 +292,34 @@ export function useFile( container, file ) {
 	const pro = !! file.requires?.pro && ! proHere;
 
 	if ( 'motion' === file.kind ) {
+		if ( ! container ) return { ok: false, message: __( 'Select an element on the page first.', 'weeline' ) };
 		const { spec, missed } = matchMotion( container, file.motion );
 		const result = write( container.id, spec, { label: sprintf( /* translators: %s: the file's title */ __( 'Import motion: %s', 'weeline' ), file.title || '' ) } );
 		if ( ! result.ok ) return { ok: false, message: __( 'This motion could not be used here.', 'weeline' ) };
 		const notes = [];
 		if ( missed ) notes.push( sprintf( /* translators: %d: how many parts */ __( '%d part found no matching element.', 'weeline' ), missed ) );
 		if ( pro ) notes.push( __( 'Some of it needs Weeline Pro.', 'weeline' ) );
-		return { ok: true, message: [ __( 'Motion imported.', 'weeline' ), ...notes ].join( ' ' ) };
+		return { ok: true, message: [ __( 'Motion added.', 'weeline' ), ...notes ].join( ' ' ) };
 	}
 
-	const parent = container.parent && container.parent !== container ? container.parent : null;
-	if ( ! parent ) return { ok: false, message: __( 'Right-click an element on the page to add the section after it.', 'weeline' ) };
-	const index = kids( parent ).findIndex( ( k ) => k.id === container.id );
+	const parent = place?.parent || ( container?.parent && container.parent !== container ? container.parent : page() );
+	if ( ! parent ) return { ok: false, message: __( 'This section could not be added here.', 'weeline' ) };
+	const after = container ? kids( parent ).findIndex( ( k ) => k.id === container.id ) : -1;
+	const first = place ? place.at : after > -1 ? after + 1 : kids( parent ).length;
+	const added = [];
 	const done = historyStep( sprintf( /* translators: %s: the file's title */ __( 'Import section: %s', 'weeline' ), file.title || '' ), () => {
 		file.elements.forEach( ( el, i ) => {
-			window.$e.run( 'document/elements/create', { container: parent, model: fresh( el ), options: { at: index + 1 + i, edit: false } } );
+			const made = window.$e.run( 'document/elements/create', { container: parent, model: fresh( el ), options: { at: first + i, edit: false } } );
+			added.push( ...[ made ].flat().map( ( c ) => c?.id ).filter( Boolean ) );
 		} );
 	} );
 	if ( ! done ) return { ok: false, message: __( 'This section could not be added here.', 'weeline' ) };
-	return { ok: true, message: [ __( 'Section added.', 'weeline' ), pro ? __( 'Some of its motion needs Weeline Pro.', 'weeline' ) : '' ].filter( Boolean ).join( ' ' ) };
+	place?.done();
+	return { ok: true, added, message: [ __( 'Section added.', 'weeline' ), pro ? __( 'Some of its motion needs Weeline Pro.', 'weeline' ) : '' ].filter( Boolean ).join( ' ' ) };
 }
 
-/** Ask for a file, then use it at `container`. */
-export function pickFile( container ) {
+/** Ask for a file, then use it at `container`, or a section at `place`. */
+export function pickFile( container, place = null ) {
 	const input = document.createElement( 'input' );
 	input.type = 'file';
 	input.accept = '.json,application/json';
@@ -323,14 +335,34 @@ export function pickFile( container ) {
 			try {
 				file = JSON.parse( text );
 			} catch ( e ) {}
-			toast( useFile( container, file ).message );
+			toast( useFile( container, file, place ).message );
 		} );
 	} );
 	input.click();
 }
 
-/** `weeline.library` (the editor): for the menu, tests and later the Library tab. */
+/** What the library's cards offer beside Add (library-gallery.js): Weeline Pro's. */
+export const cardActions = [];
+
+/**
+ * Give every item someone can add one more button.
+ *
+ * @param {Object}   action
+ * @param {string}   action.id
+ * @param {string}   action.icon  An icon of the panel's (weeline.panel.registerIcon).
+ * @param {string}   action.label What the button does.
+ * @param {string}   action.ask   What its text field asks for, such as a name; it starts as the item's title.
+ * @param {number}   action.max   The most characters it takes.
+ * @param {string}   action.done  The words on the button beside the field.
+ * @param {Function} action.run   ( file, text, item ) → a promise of what happened, in words; refused, its message is shown.
+ */
+function registerCardAction( action ) {
+	if ( action?.id && 'function' === typeof action.run && ! cardActions.some( ( a ) => a.id === action.id ) ) cardActions.push( action );
+}
+
+/** `weeline.library` (the editor): for the menu, the library's window, Weeline Pro and tests. */
 export const libraryApi = {
+	registerCardAction,
 	motionFile,
 	sectionFile,
 	download,

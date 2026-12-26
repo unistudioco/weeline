@@ -117,7 +117,10 @@ try {
 		await frame.locator( node( id ) ).first().click( { button: 'right', position: { x: 10, y: 5 } } );
 		await pause( 500 );
 		const items = await ev( () => [ ...document.querySelectorAll( '.elementor-context-menu-list__item' ) ].filter( ( e ) => e.offsetParent ).map( ( e ) => e.textContent.trim() ) );
-		ok( items.some( ( t ) => /Edit motion effect/.test( t ) ) && items.some( ( t ) => /Copy effects/.test( t ) ) && items.some( ( t ) => /Remove effects/.test( t ) ), `${ what }: Weeline's group in the menu`, JSON.stringify( items ) );
+		ok( items.some( ( t ) => /Edit motion effect/.test( t ) ) && items.some( ( t ) => /More motion actions/.test( t ) ), `${ what }: Weeline's group in the menu`, JSON.stringify( items ) );
+		await page.locator( '.elementor-context-menu-list__item-weeline_more:visible' ).first().click();
+		const more = await ev( () => [ ...document.querySelectorAll( '.weeline-dock-menu button' ) ].filter( ( b ) => ! b.disabled ).map( ( b ) => b.textContent.trim() ) );
+		ok( more.some( ( t ) => /Copy effects/.test( t ) ) && more.some( ( t ) => /Remove effects/.test( t ) ), `${ what }: the rest behind "More motion actions…"`, JSON.stringify( more ) );
 		await page.keyboard.press( 'Escape' );
 		await pause( 200 );
 	}

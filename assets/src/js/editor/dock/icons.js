@@ -24,6 +24,8 @@ const STROKE = {
 	paste: '<rect x="3.5" y="3" width="9" height="11" rx="1.5"/><path d="M6 3V2.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V3M6 7.5h4M6 10h2.5"/>',
 	trash: '<path d="M3 4.5h10M6.5 4.5V3a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1.5M4.5 4.5l.6 8.1a1.5 1.5 0 0 0 1.5 1.4h2.8a1.5 1.5 0 0 0 1.5-1.4l.6-8.1"/>',
 	add: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5.5v5M5.5 8h5"/>',
+	export: '<path d="M8 10V2.5M5 5.5l3-3 3 3M2.5 10v2A1.5 1.5 0 0 0 4 13.5h8a1.5 1.5 0 0 0 1.5-1.5v-2"/>',
+	import: '<path d="M8 2.5V10M5 7l3 3 3-3M2.5 10v2A1.5 1.5 0 0 0 4 13.5h8a1.5 1.5 0 0 0 1.5-1.5v-2"/>',
 	flag: '<path d="M4 14V2.5M4 3h7.5l-2 2.5 2 2.5H4"/>',
 	edit: '<path d="M10.5 2.5 13.5 5.5 6 13H3v-3z"/><path d="m9 4 3 3"/>',
 	ease: '<path d="M2.5 13.5C7 13.5 6 2.5 13.5 2.5"/><path d="M2.5 2.5v11h11" stroke-opacity=".35"/>',

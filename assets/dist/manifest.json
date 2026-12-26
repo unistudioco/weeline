@@ -9,8 +9,8 @@
     "file": "assets/i18n-SgabxwNO.js",
     "name": "i18n"
   },
-  "_lean-aOgaB5Y5.js": {
-    "file": "assets/lean-aOgaB5Y5.js",
+  "_lean-BWZwXm7_.js": {
+    "file": "assets/lean-BWZwXm7_.js",
     "name": "lean",
     "imports": [
       "js/frontend.js"
@@ -19,6 +19,10 @@
   "_module.esm-stJ4KnaK.js": {
     "file": "assets/module.esm-stJ4KnaK.js",
     "name": "module.esm"
+  },
+  "_preload-helper-DUTjbZNf.js": {
+    "file": "assets/preload-helper-DUTjbZNf.js",
+    "name": "preload-helper"
   },
   "_settings-CA9S92tr.js": {
     "file": "assets/settings-CA9S92tr.js",
@@ -56,21 +60,38 @@
     ]
   },
   "js/editor.js": {
-    "file": "assets/editor-Dfj27_KK.js",
+    "file": "assets/editor-CU4H-tsO.js",
     "name": "editor",
     "src": "js/editor.js",
     "isEntry": true,
     "imports": [
       "_i18n-SgabxwNO.js",
       "_settings-CA9S92tr.js",
-      "_module.esm-stJ4KnaK.js"
+      "_module.esm-stJ4KnaK.js",
+      "_preload-helper-DUTjbZNf.js"
+    ],
+    "dynamicImports": [
+      "js/editor/library-gallery.js"
     ],
     "css": [
-      "assets/editor-DMiJ4F2W.css"
+      "assets/editor-VW3AhxtB.css"
+    ]
+  },
+  "js/editor/library-gallery.js": {
+    "file": "assets/library-gallery-Bmype1RZ.js",
+    "name": "library-gallery",
+    "src": "js/editor/library-gallery.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_i18n-SgabxwNO.js",
+      "js/editor.js"
+    ],
+    "css": [
+      "assets/library-gallery-Bsz8543T.css"
     ]
   },
   "js/engine/animated-text.js": {
-    "file": "assets/animated-text-D_iifBd3.js",
+    "file": "assets/animated-text-BOAvGjVa.js",
     "name": "animated-text",
     "src": "js/engine/animated-text.js",
     "isDynamicEntry": true,
@@ -79,7 +100,7 @@
     ]
   },
   "js/engine/draw.js": {
-    "file": "assets/draw-CSeyT0oc.js",
+    "file": "assets/draw-DBVorwIZ.js",
     "name": "draw",
     "src": "js/engine/draw.js",
     "isDynamicEntry": true,
@@ -88,7 +109,7 @@
     ]
   },
   "js/engine/mouse.js": {
-    "file": "assets/mouse-mIrBRf2J.js",
+    "file": "assets/mouse-DXKXACD5.js",
     "name": "mouse",
     "src": "js/engine/mouse.js",
     "isDynamicEntry": true,
@@ -97,30 +118,33 @@
     ]
   },
   "js/engine/scroll-effects.js": {
-    "file": "assets/scroll-effects-yeyV1Wr-.js",
+    "file": "assets/scroll-effects-UeJTGpmi.js",
     "name": "scroll-effects",
     "src": "js/engine/scroll-effects.js",
     "isDynamicEntry": true,
     "imports": [
       "js/frontend.js",
-      "_lean-aOgaB5Y5.js"
+      "_lean-BWZwXm7_.js"
     ]
   },
   "js/engine/velocity.js": {
-    "file": "assets/velocity-DrZjg7SB.js",
+    "file": "assets/velocity-DL6JkBBa.js",
     "name": "velocity",
     "src": "js/engine/velocity.js",
     "isDynamicEntry": true,
     "imports": [
       "js/frontend.js",
-      "_lean-aOgaB5Y5.js"
+      "_lean-BWZwXm7_.js"
     ]
   },
   "js/frontend.js": {
-    "file": "assets/frontend-9FQP6jUr.js",
+    "file": "assets/frontend-CXqnoLvz.js",
     "name": "frontend",
     "src": "js/frontend.js",
     "isEntry": true,
+    "imports": [
+      "_preload-helper-DUTjbZNf.js"
+    ],
     "dynamicImports": [
       "js/engine/mouse.js",
       "js/engine/velocity.js",

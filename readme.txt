@@ -62,6 +62,15 @@ Select any widget or Container, open the Motion panel (Alt+M, or Option+M on a M
 * Plays on page load, when it comes into view, or on hover.
 * Screen readers hear the whole sentence once, not a heading that keeps changing.
 
+= Start from a ready one: the Motion Library =
+
+* **Browse ready motions and sections** inside the Elementor editor, and watch each one play before you add it.
+* **Add a motion** to the element you selected. Your text, images and styles stay as they are.
+* **Add a whole section** with its content and its motion. Its images arrive as placeholders for you to replace.
+* **One undo** takes back everything an item added.
+* Items with a small lock are part of Weeline Pro. All the others work in full with the free plugin.
+* The library is online, and Weeline contacts it only when you open it (see External services).
+
 = Everything in one Motion panel =
 
 * **One list of every effect** on the selected element, with Add, search and an editor for each effect.
@@ -83,7 +92,7 @@ Select any widget or Container, open the Motion panel (Alt+M, or Option+M on a M
 
 = What it is not =
 
-Weeline is not a page builder and not a widget pack. It adds motion to the pages you already build with Elementor, plus one widget, Animated Text. It does not restyle your site, and it sends nothing anywhere. Weeline is an independent plugin by UniStudio. It is not made by, affiliated with or endorsed by Elementor.
+Weeline is not a page builder and not a widget pack. It adds motion to the pages you already build with Elementor, plus one widget, Animated Text, and an online library of ready motions and sections. It does not restyle your site, and it sends nothing anywhere unless you open that library (see External services). Weeline is an independent plugin by UniStudio. It is not made by, affiliated with or endorsed by Elementor.
 
 = Source code =
 
@@ -140,13 +149,13 @@ Your pages keep working: elements show in place, without motion. The motion you 
 
 = Is Weeline translation ready? =
 
-Yes. Every text in the editor, the settings screen and the Animated Text widget can be translated.
+Yes. Every text in the editor, the settings screen and the Animated Text widget can be translated. The names of the Motion Library's items come from the library as they are.
 
 = Is there a Pro version? =
 
-Yes. Weeline Pro is a separate, paid plugin. It adds keyframes and per-property tracks, a curve and spring editor, Customize to tune any effect's values, more Timeline starts (scroll, hover and click), scroll scenes with pinning, a horizontal track, per-device control, page transitions, a preloader, a site cursor, saved presets with export and import, and the Pinned Panels, Scroll Swap and Video widgets. Read more at https://weeline.unistudio.co/pro/
+Yes. Weeline Pro is a separate, paid plugin. It adds keyframes and per-property tracks, a curve and spring editor, Customize to tune any effect's values, more Timeline starts (scroll, hover and click), scroll scenes with pinning, a horizontal track, per-device control, page transitions, a preloader, a site cursor, saved presets with export and import, the Motion Library's Pro items (with an active licence), and the Pinned Panels, Scroll Swap and Video widgets. Read more at https://weeline.unistudio.co/pro/
 
-The free plugin is complete on its own. It never stops working, never expires and shows no notices or popups. Pro appears only as a "Get Pro" link on Weeline's row in Plugins and on its settings screen, and as dimmed entries in the Motion panel's Add list; choosing one shows one line about it and the link. Nothing opens by itself, and nothing is sent from your site.
+The free plugin is complete on its own. It never stops working, never expires, and shows no notices and no popups that open by themselves. Pro appears only inside Weeline: a "Get Pro" link on its row in Plugins and on its settings screen, dimmed entries in the Motion panel's Add list, one line on a Timeline placed inside another Timeline, and items with a small lock in the Motion Library. You can watch a locked item's preview; choosing it opens the Weeline Pro website in a new tab. None of these links sends anything from your site.
 
 == Screenshots ==
 
@@ -158,13 +167,20 @@ The free plugin is complete on its own. It never stops working, never expires an
 
 == External services ==
 
-Weeline does not connect to any outside service. Everything it needs ships with the plugin: the animation libraries, icons and styles load from your own site.
+Everything Weeline needs to run ships with the plugin: the animation libraries, icons and styles load from your own site. Your visitors' browsers never contact an outside service because of Weeline.
+
+The Motion Library is the one part that is online. It is a collection of ready motions and sections, served by UniStudio, who make Weeline, at api.unistudio.co. Nothing is requested until someone who is signed in and can edit posts opens the library in the Elementor editor:
+
+* Your site asks for the list of items when the library is opened, then keeps it for 12 hours. It asks again sooner if the service could not be reached (after 15 minutes) or if an item you chose is no longer there. It asks for an item when you add it. A request says which item is wanted, if any, and which version of Weeline is asking. It does not include your site's address, your name, your email or anything from your pages. Like any request on the internet, it comes from an IP address: your server's.
+* Pictures (of the items and their authors) load in your own browser from the same server while the library is open, and an item's short video when you point at it or select it. That server sees your browser's IP address and the usual details a browser sends, such as its type and language. It is not told your site's address.
+
+If you never open the library, none of this happens. The service is covered by UniStudio's [terms](https://unistudio.co/terms/) and [privacy policy](https://unistudio.co/privacy-policy/).
 
 == Privacy ==
 
-Weeline does not collect, store or send any personal data. It sets no cookies, adds no tracking and makes no requests to outside services, on your visitors' side or in wp-admin.
+Weeline does not collect or store any personal data. It sets no cookies and adds no tracking. It makes no requests to outside services on your visitors' side. In the Elementor editor it contacts UniStudio's server only when you open the Motion Library, and that server then sees an IP address, as with any request (see External services).
 
-It keeps its settings in one WordPress option. The motion you add is saved in each Elementor page, with the rest of the page's settings. In the Elementor editor, your own browser remembers a few preferences in local storage (where the Motion panel sits and how big it is, whether the Timeline dock is open, whether the controls under Advanced → Weeline are folded, and the effects or timing you copied). Nothing is stored for visitors.
+It keeps its settings in one WordPress option and, once you have opened the Motion Library, a temporary copy of its list of items. The motion you add is saved in each Elementor page, with the rest of the page's settings. In the Elementor editor, your own browser remembers a few preferences in local storage (where the Motion panel sits and how big it is, whether the Timeline dock is open, whether the controls under Advanced → Weeline are folded, and the effects or timing you copied). Nothing is stored for visitors.
 
 == Credits ==
 
@@ -182,7 +198,7 @@ Weeline's own source ships with the plugin in `assets/src/`; each library's sour
 = 1.1.0-beta.2 =
 * Lighter on phones: Weeline starts its motion in small steps, so the page keeps answering taps and scrolls while it loads.
 * Smoother Scroll Effects (parallax): moving elements are drawn on their own layer instead of being redrawn every frame.
-* Export and import motions and whole sections as files (right-click an element), to reuse them on any page or site.
+* Export and import motions and whole sections as files (right-click an element, then More motion actions), to reuse them on any page or site.
 
 = 1.1.0-beta.1 =
 * Beta from GitHub, ahead of WordPress.org.

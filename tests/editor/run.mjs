@@ -350,7 +350,17 @@ test( 'Open: the right-click menu’s Weeline group opens the element’s effect
 		const list = [ ...document.querySelectorAll( '.elementor-context-menu-list__group-weeline .elementor-context-menu-list__item' ) ];
 		return list.length && list.map( ( n ) => n.textContent.trim() );
 	}, 'the Weeline group' );
-	ok( items.length === 4 && /Edit motion effect/.test( items[ 0 ] ), 'the group lists its actions: ' + items.join( ', ' ) );
+	ok( items.length === 2 && /Edit motion effect/.test( items[ 0 ] ) && /More motion actions/.test( items[ 1 ] ), 'two rows, so Elementor’s own stay in view: ' + items.join( ', ' ) );
+	await page.locator( '.elementor-context-menu-list__item-weeline_more' ).click();
+	const more = await until( () => {
+		const list = [ ...document.querySelectorAll( '.weeline-dock-menu .weeline-dock-menu__label' ) ];
+		return list.length && list.map( ( n ) => n.textContent.trim() );
+	}, 'the second menu' );
+	eq( more, [ 'Copy effects', 'Paste effects', 'Remove effects', 'Export motion', 'Import motion or section…' ], 'More motion actions… opens the rest' );
+	await shot( 'menu-more', '.weeline-dock-menu' );
+	await page.keyboard.press( 'Escape' );
+	ok( await page.evaluate( () => ! document.querySelector( '.weeline-dock-menu' ) ), 'Escape closes it' );
+	await frame.locator( `.elementor-element-${ HEAD }` ).click( { button: 'right', position: { x: 40, y: 10 } } );
 	await page.locator( '.elementor-context-menu-list__item-weeline_add' ).click();
 	await until( () => document.querySelectorAll( '.weeline-panel__effect' ).length, 'the effects list' );
 	await shot( 'panel-list', '.weeline-panel' );
@@ -2471,7 +2481,9 @@ test( 'Dock editing: a staggered In has a handle for the gap between pieces; dra
 		window.__staggerOff = window.weeline.dock.registerStagger( ( c, row ) => window.__staggerSeen.push( [ c.id, row.pieces.n ] ) );
 	} );
 	await until( () => document.querySelector( '.weeline-dock__stagger.is-studio' ), 'the handle redrawn for the editor' );
-	eq( await page.locator( '.weeline-dock__stagger' ).getAttribute( 'title' ), 'Edit the stagger', 'its tip says so' );
+	// Under the pointer, its title is already the dock's own tip (dock/tips.js moves it).
+	const tip = await page.locator( '.weeline-dock__stagger' ).evaluate( ( el ) => [ el.getAttribute( 'title' ), el.getAttribute( 'data-weeline-tip' ) ] );
+	eq( tip[ 0 ] || tip[ 1 ], 'Edit the stagger', 'its tip says so' );
 	await pause( 600 ); // the dock redraws once more as the map comes back
 	const h = await boxOf( '.weeline-dock__stagger' );
 	await dragFrom( h.x + h.width / 2, h.y + h.height / 2, Math.round( 0.5 * pps ), { alt: true } );
@@ -2577,12 +2589,20 @@ test( 'Dock editing: shift-click and the rubber band pick rows; a picked bar dra
 	await until( () => /3 selected/.test( document.querySelector( '.weeline-dock__facts' ).textContent ), 'the footer counts three' );
 
 	const tool = ( name ) => page.locator( `.weeline-dock__arrange-btn[title="${ name }"]` );
+	// After an undo the dock redraws a moment after the setting is back, and the
+	// footer's tools are new buttons: a click that straddles that is lost.
+	const redrawn = async () => {
+		await waitStart( DA, 0 );
+		await waitStart( DB, 0.8 );
+		await waitStart( DC, 1.5 );
+	};
 	// Align starts: B and C go to A's start.
 	await tool( 'Align starts' ).click();
 	await bothAre( '0', '0', 'B and C at 0' );
 	eq( await positions(), [ '', '0', '0' ], 'starts aligned' );
 	await undo();
 	await bothAre( '0.8', '1.5', 'one undo' );
+	await redrawn();
 
 	// Align ends: every bar ends where the last one does (2.5s).
 	await tool( 'Align ends' ).click();
@@ -2590,12 +2610,14 @@ test( 'Dock editing: shift-click and the rubber band pick rows; a picked bar dra
 	eq( await positions(), [ '1.5', '2', '1.5' ], 'ends aligned' );
 	await undo();
 	await positionIs( DA, '', 'undone' );
+	await redrawn();
 
 	// Distribute: starts evenly between the first and the last (0 … 1.5).
 	await tool( 'Distribute' ).click();
 	await positionIs( DB, '0.75', 'B at 0.75' );
 	await undo();
 	await positionIs( DB, '0.8', 'undone' );
+	await redrawn();
 
 	// One after another: B starts when A ends.
 	await tool( 'One after another' ).click();
@@ -2603,6 +2625,7 @@ test( 'Dock editing: shift-click and the rubber band pick rows; a picked bar dra
 	eq( await positions(), [ '', '1', '1.5' ], 'in a chain: C already starts where B ends' );
 	await undo();
 	await positionIs( DB, '0.8', 'undone' );
+	await redrawn();
 
 	// Cascade with its own gap.
 	const gap = page.locator( '.weeline-dock__cascade-input' );
@@ -2614,6 +2637,7 @@ test( 'Dock editing: shift-click and the rubber band pick rows; a picked bar dra
 	eq( await page.evaluate( () => JSON.parse( localStorage.getItem( 'weelineDock' ) ).cascade ), 0.2, 'the gap is remembered' );
 	await undo();
 	await positionIs( DB, '0.8', 'undone' );
+	await redrawn();
 	await page.evaluate( () => localStorage.removeItem( 'weelineDock' ) );
 } );
 

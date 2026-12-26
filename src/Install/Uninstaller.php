@@ -9,6 +9,7 @@ declare( strict_types = 1 );
 
 namespace Weeline\Install;
 
+use Weeline\Library\Catalogue;
 use Weeline\Settings;
 
 defined( 'ABSPATH' ) || exit;
@@ -58,6 +59,9 @@ final class Uninstaller {
 	 * Remove this site's data, if asked to.
 	 */
 	private static function site(): void {
+		// The library's catalogue is a copy, not the site's data: it always goes.
+		Catalogue::forget();
+
 		if ( true !== (bool) Settings::get( 'delete_data' ) ) {
 			return;
 		}

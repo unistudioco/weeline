@@ -30,7 +30,9 @@ function i18nMap() {
 							files.add( path );
 						}
 					}
-					chunk.imports.forEach( ( file ) => walk( byFile.get( file ) ) );
+					// Lazily imported chunks too: their words come with the
+					// entry's translations, which are loaded once, up front.
+					[ ...chunk.imports, ...chunk.dynamicImports ].forEach( ( file ) => walk( byFile.get( file ) ) );
 				};
 				walk( entry );
 				map[ entry.name ] = [ ...files ].sort();
