@@ -259,6 +259,12 @@ weeline_lib_answer(
 	)
 );
 weeline_lib_ok( 'nothing published yet: an empty list, no error', array() === weeline_lib_get()->get_data()['items'] );
+$kept = get_transient( Catalogue::TRANSIENT );
+weeline_lib_ok( 'and asked again after 15 minutes, not 12 hours', abs( $kept['next'] - time() - 15 * MINUTE_IN_SECONDS ) < 10, $kept['next'] - time() );
+weeline_lib_age();
+weeline_lib_answer( 200, $catalogue );
+weeline_lib_ok( 'published since: its items are there', 5 === count( weeline_lib_get()->get_data()['items'] ) );
+Catalogue::forget();
 
 // ── an item's file ──────────────────────────────────────────────────────────
 Catalogue::forget();

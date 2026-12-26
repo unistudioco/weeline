@@ -205,7 +205,8 @@ final class Catalogue {
 			return $last ?? $read;
 		}
 
-		self::keep( $read, self::KEEP );
+		// An empty library is about to be filled: ask again soon.
+		self::keep( $read, array() === $read ? self::RETRY : self::KEEP );
 
 		return $read;
 	}
