@@ -35,7 +35,9 @@ defined( 'ABSPATH' ) || exit;
  * before the engine poses it), never hidden for good.
  *
  * SVG Draw's hold (shapes inside the element, not the element) is built the
- * same way as SiteMotion::draw_hold_css(), keyed on the id.
+ * same way as SiteMotion::draw_hold_css(), keyed on the id. So is the hold of
+ * an element that is Hidden at first (SiteMotion::critical_css()), whose class
+ * comes with the map too.
  */
 final class Hold {
 
@@ -74,7 +76,28 @@ final class Hold {
 			$css .= '@media (prefers-reduced-motion:reduce){' . $scoped . '{visibility:hidden}}';
 		}
 
-		return $css . self::draw( $scoped, $attrs );
+		return $css . self::draw( $scoped, $attrs ) . self::hidden( $scoped, $attrs );
+	}
+
+	/**
+	 * The hold of an element that is Hidden at first, until the map gives it
+	 * its class: the held half of SiteMotion::critical_css(), in the same
+	 * layer. Only where the page can hover, unless it is hidden on touch
+	 * screens too. (Gated or not makes no difference while the hold is on.)
+	 *
+	 * @param string                $scoped The element's scoped selector.
+	 * @param array<string, string> $attrs  Its attributes.
+	 */
+	private static function hidden( string $scoped, array $attrs ): string {
+		$classes = explode( ' ', $attrs['class'] ?? '' );
+
+		if ( ! in_array( 'weeline-reveal-hidden', $classes, true ) ) {
+			return '';
+		}
+
+		$rule = $scoped . '{opacity:0}';
+
+		return '@layer weeline{' . ( in_array( 'weeline-reveal-touch', $classes, true ) ? $rule : '@media (hover:hover){' . $rule . '}' ) . '}';
 	}
 
 	/**

@@ -151,6 +151,10 @@ function weeline_test_attrs( string $html, string $id ): array {
 	foreach ( $found as $one ) {
 		$out[ $one[1] ] = html_entity_decode( $one[2], ENT_QUOTES );
 	}
+	// The motion's own classes (Hidden at first), which a classic element prints among Elementor's.
+	if ( preg_match( '/\sclass="([^"]*)"/', $tag[0], $class ) && preg_match_all( '/(?<!\S)weeline-[a-z0-9-]+(?!\S)/', $class[1], $own ) ) {
+		$out['class'] = implode( ' ', $own[0] );
+	}
 	ksort( $out );
 	return $out;
 }
@@ -274,6 +278,22 @@ try {
 		'velocity'    => array(
 			'scroll'     => array( 'velocity' => array( 'on' => true ) ),
 			'mobile_off' => true,
+		),
+		'hidden'       => array(
+			'interaction' => array(
+				'type'   => 'hover',
+				'effect' => 'fade',
+				'hidden' => true,
+			),
+		),
+		'hidden touch' => array(
+			'interaction' => array(
+				'type'         => 'click',
+				'effect'       => 'fade',
+				'hidden'       => true,
+				'hidden_touch' => true,
+			),
+			'mobile_off'  => true,
 		),
 	);
 
@@ -403,6 +423,11 @@ try {
 	$kid = '.weeline-motion-hold [data-interaction-id="c4t0001"]';
 	weeline_test_ok( (bool) preg_match( '/@media \(prefers-reduced-motion:reduce\)\{[^}]*' . preg_quote( $kid, '/' ) . '[^}]*\{visibility:hidden\}/', $css ), 'a child of a Fade-only Timeline is held under reduced motion' );
 	weeline_test_ok( ! str_contains( $css, '[data-interaction-id="c4w0003"]{visibility' ), 'a Hover effect alone is not held' );
+	$hidden = '.weeline-motion-hold [data-interaction-id="c4w0007"]{opacity:0}';
+	$touch  = '.weeline-motion-hold [data-interaction-id="c4w0008"]{opacity:0}';
+	weeline_test_ok( str_contains( $css, '@layer weeline{@media (hover:hover){' . $hidden . '}}' ), 'Hidden at first is held, only where the page can hover' );
+	weeline_test_ok( str_contains( $css, '@layer weeline{' . $touch . '}' ), 'and on touch screens too with its touch switch' );
+	weeline_test_eq( Hold::rules( 'x', array( 'class' => 'weeline-reveal-hiddenish' ), array() ), '', 'another class holds nothing' );
 	weeline_test_ok( str_contains( $css, '[data-interaction-id="c4w0005"] path' ) && str_contains( $css, 'fill-opacity:0' ), 'SVG Draw holds its shapes' );
 
 	// ── SaveGuard ────────────────────────────────────────────────────────

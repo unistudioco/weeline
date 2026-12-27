@@ -731,6 +731,47 @@ test( '13. V4 elements: entrances play, no flash, a Timeline in order (motion ma
 // Every instance of a component prints the component's own ids, so each element
 // of each instance is keyed by its id in that instance (data-weeline-id); an
 // instance's own motion plays on its outer element, in that instance only.
+test( '13b. V4 elements: Hidden at first (hover the element, or its container), no flash; shown on a phone', async ( browser ) => {
+	if ( ! wp( 'eval', 'echo \\Weeline\\Elementor\\Atomic\\Module::is_supported() ? "yes" : "no";' ).trim().endsWith( 'yes' ) ) {
+		info( 'skipped: this Elementor has no atomic API' );
+		return;
+	}
+	const hide = ( by, o = {} ) => Object.assign( { interaction: { type: 'hover', effect: 'fade', duration: 0.3, hidden: true, by } }, o );
+	const pg = tempPage( [ v4box( 'vb', null, [ v4heading( 'vs', hide( 'self' ) ), v4heading( 'vg', hide( 'self', { mobile_off: true } ) ) ] ), v4box( 'vc', null, [ v4heading( 'vp', hide( 'parent' ) ), v4heading( 'vn', null, 'Plain' ) ] ) ], 'NM frontend V4 hidden' );
+
+	const v = await visit( browser, pg.url, { wait: 1800 } );
+	for ( const [ id, over ] of [ [ 't-vs', '#t-vs' ], [ 't-vg', '#t-vg' ], [ 't-vp', '#t-vn' ] ] ) {
+		ok( 0 === await opacityOf( v.p, id ), `${ id } is invisible at rest`, String( await opacityOf( v.p, id ) ) );
+		await v.p.hover( over );
+		await v.p.waitForTimeout( 800 );
+		ok( 1 === await opacityOf( v.p, id ), `${ id } is revealed on hover`, String( await opacityOf( v.p, id ) ) );
+		await v.p.mouse.move( 5, 760 );
+		await v.p.waitForTimeout( 800 );
+		ok( 0 === await opacityOf( v.p, id ), `${ id } hides again on leave`, String( await opacityOf( v.p, id ) ) );
+	}
+	noErrors( v.logs, 'V4 hidden' );
+	await v.close();
+
+	const m = await visit( browser, pg.url, { ctx: { viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true }, wait: 1800 } );
+	for ( const id of [ 't-vs', 't-vg', 't-vp' ] ) ok( 1 === await opacityOf( m.p, id ), `phone: ${ id } is shown`, String( await opacityOf( m.p, id ) ) );
+	noErrors( m.logs, 'V4 hidden, phone' );
+	await m.close();
+
+	// Once the engine has started nothing but a hover shows it, so a finished frame at any time is a flash.
+	const res = {};
+	for ( const control of [ false, true ] ) {
+		const f = await visit( browser, pg.url, {
+			before: ( p ) => watchFlash( p, { selector: '#t-vs', control, started: sticky( 'el.classList.contains("weeline-reveal-hidden")' ), finished: '(el)=>+getComputedStyle(el).opacity>=.99' } ),
+			after: async ( p ) => p.waitForTimeout( 1200 ),
+		} );
+		res[ control ] = await readFlash( f.p );
+		await f.close();
+	}
+	info( `V4 hidden element: ${ res[ false ].flashes }/${ res[ false ].frames } flash frames; control ${ res[ true ].flashes }/${ res[ true ].frames }` );
+	ok( res[ false ].frames > 0 && 0 === res[ false ].flashes, `no visible frame before the engine (${ res[ false ].flashes })`, JSON.stringify( res[ false ] ) );
+	ok( res[ true ].flashes > 0, `control (hold stripped) counts flash frames (${ res[ true ].flashes })`, JSON.stringify( res[ true ] ) );
+} );
+
 test( '14. V4 components: the component’s motion plays in every instance; an instance’s own motion only in that one', async ( browser ) => {
 	const has = wp( 'eval', 'echo \\Weeline\\Elementor\\Atomic\\Module::is_supported() && class_exists( "\\Elementor\\Modules\\Components\\Components_Repository" ) ? "yes" : "no";' ).trim().endsWith( 'yes' );
 	if ( ! has ) {

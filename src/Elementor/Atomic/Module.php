@@ -33,7 +33,8 @@ defined( 'ABSPATH' ) || exit;
  * 2. The motion map. At render, the node is mapped to the same settings the
  *    classic controls hold and run through the same pipeline
  *    (Elementor\Module::motion_attributes()), so both kinds of element get
- *    the same `data-weeline-*` attributes. They are printed once, in the
+ *    the same `data-weeline-*` attributes and the same classes
+ *    (`weeline-reveal-hidden`…). They are printed once, in the
  *    footer, as `<script type="application/json" id="weeline-map">` keyed by
  *    `data-interaction-id`; the engine writes them onto the elements before
  *    its first pass (engine/map.js).
@@ -401,7 +402,8 @@ final class Module {
 	/**
 	 * A V4 element's motion attributes: its stored node, as the settings the
 	 * classic controls would hold, through the classic pipeline. Empty when
-	 * it has no motion.
+	 * it has no motion. With `class`: the motion's own classes, which the
+	 * page's CSS reads (Hidden at first).
 	 *
 	 * @param \Elementor\Element_Base $element A V4 element.
 	 * @return array<string, string>
@@ -423,7 +425,7 @@ final class Module {
 
 		return array_filter(
 			$attrs,
-			static fn ( string $name ): bool => str_starts_with( $name, 'data-weeline-' ),
+			static fn ( string $name ): bool => 'class' === $name || str_starts_with( $name, 'data-weeline-' ),
 			ARRAY_FILTER_USE_KEY
 		);
 	}

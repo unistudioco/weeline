@@ -18,12 +18,14 @@
  * instance, so PHP keys it `p:<its id in this instance>` and gives its tag
  * that id as `data-weeline-id` (Elementor\Atomic\Module::mark()).
  *
- * Only `data-weeline-*` attributes are written; anything else in the map is
- * ignored. An attribute the element already has is kept.
+ * Only `data-weeline-*` attributes are written, and of `class` only Weeline's
+ * own (`weeline-reveal-hidden`…), added to the element's; anything else in the
+ * map is ignored. An attribute the element already has is kept.
  */
 
 const MAP_ID = 'weeline-map';
 const NAME = /^data-weeline-[a-z0-9-]+$/;
+const CLASS = /^weeline-[a-z0-9-]+$/;
 
 /**
  * Write the map's attributes onto their elements, once per map.
@@ -52,7 +54,8 @@ export function hydrateMap( root = document ) {
             : `[data-interaction-id="${ CSS.escape( id ) }"]`;
         root.querySelectorAll( selector ).forEach( ( el ) => {
             Object.entries( attrs ).forEach( ( [ name, value ] ) => {
-                if ( NAME.test( name ) && ! el.hasAttribute( name ) ) el.setAttribute( name, String( value ) );
+                if ( 'class' === name ) el.classList.add( ...String( value ).split( /\s+/ ).filter( ( c ) => CLASS.test( c ) ) );
+                else if ( NAME.test( name ) && ! el.hasAttribute( name ) ) el.setAttribute( name, String( value ) );
             } );
             count++;
         } );

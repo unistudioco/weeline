@@ -1244,7 +1244,7 @@ test( 'API: weeline.engine.helpers is frozen and carries every listed helper (N-
     return page;
 } );
 
-test( 'Motion map: V4 elements get their motion by interaction id, every copy, data-weeline-* only', async () => {
+test( 'Motion map: V4 elements get their motion by interaction id, every copy, only data-weeline-* and Weeline\'s classes', async () => {
     const page = await fresh();
     await setup( page, `<div class="box" id="v" data-interaction-id="abc"></div><div class="box" id="v2" data-interaction-id="abc"></div><div class="box" id="w" data-interaction-id="zzz" data-weeline-motion="from: {x: 50}; duration: 0.5; ease: 'linear'"></div>` );
     const r = await page.evaluate( () => {
@@ -1252,14 +1252,15 @@ test( 'Motion map: V4 elements get their motion by interaction id, every copy, d
         map.type = 'application/json';
         map.id = 'weeline-map';
         map.textContent = JSON.stringify( {
-            abc: { 'data-weeline-motion': "from: {x: 100}; duration: 0.5; ease: 'linear'", onclick: 'alert(1)' },
+            abc: { 'data-weeline-motion': "from: {x: 100}; duration: 0.5; ease: 'linear'", class: 'weeline-reveal-hidden theirs weeline-reveal-touch', onclick: 'alert(1)' },
             zzz: { 'data-weeline-motion': "from: {x: 999}; duration: 0.5; ease: 'linear'" },
         } );
         document.body.appendChild( map );
         window.weeline.engine.init();
-        return { onclick: $( '#v' ).hasAttribute( 'onclick' ), kept: $( '#w' ).getAttribute( 'data-weeline-motion' ) };
+        return { onclick: $( '#v' ).hasAttribute( 'onclick' ), cls: [ '#v', '#v2' ].map( ( id ) => $( id ).className ), kept: $( '#w' ).getAttribute( 'data-weeline-motion' ) };
     } );
     ok( ! r.onclick, 'only data-weeline-* attributes are written' );
+    ok( r.cls.every( ( c ) => /^box weeline-reveal-hidden weeline-reveal-touch\b/.test( c ) && ! c.includes( 'theirs' ) ), 'Weeline\'s classes are added to the element\'s own, no others: ' + r.cls );
     ok( /x: 50/.test( r.kept ), 'an attribute already there is kept' );
     await step( page, 0.25 );
     const mid = await txOf( page, '#v' );
