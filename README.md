@@ -17,8 +17,9 @@ This is also the development repository of the free plugin. Its description, FAQ
 - **Timeline**: turn a Container into a sequence; drag each element's bar in the dock to set when it starts and how long it plays.
 - **Entrance, Split Text, Loop and SVG Draw**: a library of presets, word, line or letter reveals, and outlines that draw themselves.
 - **Hover, Click and Mouse**: hover and click presets, Mouse Follow, 3D Tilt and Magnetic.
-- **Scroll**: Scroll Effects, Sticky and Scroll Speed, plus optional site-wide smooth scrolling and smooth anchor links.
-- **Animated Text** widget with five effects.
+- **Scroll**: Scroll Effects, Image Parallax, Sticky and Scroll Speed, plus optional site-wide smooth scrolling and smooth anchor links.
+- **Animated Text** widget with five effects, and **Motion Image**, an image with parallax, a reveal and hover effects.
+- **Several elements at once**: select them and edit their motion together.
 - **Motion Library**: ready-made motions and sections to add from inside the editor.
 
 ## Requirements

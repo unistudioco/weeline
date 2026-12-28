@@ -5,7 +5,7 @@ Tags: elementor, animation, scroll animation, timeline, animated text
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -204,6 +204,15 @@ Weeline's own source ships with the plugin in `assets/src/`; each library's sour
 
 == Changelog ==
 
+= 1.2.0 =
+* New: edit the motion of several elements at once. Select them, open the Motion panel, and what you add, change, hide, remove or paste goes to all of them, in one undo step. A Gap field starts them one after another.
+* New: Image Parallax. A picture, or a Container's background image, drifts inside its frame as the page scrolls. Its edges never show.
+* New: the Motion Image widget. An image with parallax, a reveal with a zoom out, and a zoom or a second image on hover.
+* Fixed: text that moved with a blur could disappear for a moment.
+* Fixed: text split by lines could stay hidden when its font loaded late, and could show for a moment before its Timeline began.
+* Fixed: a Timeline that follows the scroll could rest at the wrong place when a font loaded late.
+* Fixed: "Hidden at first" did nothing on Elementor's new (V4) elements.
+
 = 1.1.0 =
 * New: the Motion Library. Browse ready motions and sections inside the Elementor editor, watch them play and add them to your page. Open it from the Motion panel or the round Weeline button in any "Drag widget here" area. It is online, and Weeline contacts it only when you open it (see External services).
 * New: export a motion or a whole section as a file and import it on any page or site (right-click an element, then More motion actions).
@@ -219,6 +228,9 @@ Weeline's own source ships with the plugin in `assets/src/`; each library's sour
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Edit several elements at once, Image Parallax and the Motion Image widget. Fixes text that could disappear or stay hidden while it moved.
 
 = 1.1.0 =
 Adds the online Motion Library, export and import, and a shorter right-click menu. Fixes elements that ended up out of place when they had both an entrance and a hover.
