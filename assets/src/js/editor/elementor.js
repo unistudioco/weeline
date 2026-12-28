@@ -23,11 +23,15 @@ import * as atomic from './atomic.js';
 export const SECTION = 'weeline_section_motion';
 
 export function selected() {
+	return selectedAll()[ 0 ] || null;
+}
+
+/** Every selected element (Ctrl / Cmd or Shift click), in the order they were picked. */
+export function selectedAll() {
 	try {
-		const list = window.elementor?.selection?.getElements?.() || [];
-		return list[ 0 ] || null;
+		return ( window.elementor?.selection?.getElements?.() || [] ).filter( Boolean );
 	} catch ( e ) {
-		return null;
+		return [];
 	}
 }
 
@@ -96,11 +100,60 @@ export function get( container, name ) {
  */
 export function write( container, values ) {
 	if ( ! container || ! values || ! Object.keys( values ).length ) return;
+	if ( gathered ) {
+		gather( container, values );
+		return;
+	}
 	window.$e.run( 'document/elements/settings', {
 		container,
 		settings: stored( container, values ),
 		options: { external: true },
 	} );
+}
+
+// While together() runs: the writes so far, one entry per element.
+let gathered = null;
+
+function gather( container, values ) {
+	const { of, lead, list } = gathered;
+	// Meant for the one the panel shows: for every element of the group that has the control.
+	const all = lead && container.id === lead.id ? list : [ container ];
+	const own = controlsOf( container );
+	all.forEach( ( c ) => {
+		const has = controlsOf( c );
+		const mine = {};
+		Object.keys( values ).forEach( ( name ) => {
+			if ( c.id === container.id || has[ name ] || ! own[ name ] ) mine[ name ] = c.id === container.id ? values[ name ] : copyOf( values[ name ] );
+		} );
+		const at = of.get( c.id ) || { c, values: {} };
+		Object.assign( at.values, mine );
+		of.set( c.id, at );
+	} );
+}
+
+const copyOf = ( value ) => ( value && 'object' === typeof value ? JSON.parse( JSON.stringify( value ) ) : value );
+
+/**
+ * Run `fn` and make every write() in it one command, so one undo step for all
+ * the elements it wrote to.
+ *
+ * @param {Function} fn     The writes.
+ * @param {Object}   [lead] With `list`: what is written to this element goes to all of them.
+ * @param {Object[]} [list]
+ * @return {*} What `fn` returns.
+ */
+export function together( fn, lead = null, list = [] ) {
+	if ( gathered ) return fn();
+	gathered = { of: new Map(), lead, list };
+	let entries = [];
+	try {
+		return fn();
+	} finally {
+		entries = [ ...gathered.of.values() ].filter( ( e ) => Object.keys( e.values ).length );
+		gathered = null;
+		if ( 1 === entries.length ) write( entries[ 0 ].c, entries[ 0 ].values );
+		else if ( entries.length ) writeMany( entries.map( ( e ) => e.c ), Object.fromEntries( entries.map( ( e ) => [ e.c.id, e.values ] ) ) );
+	}
 }
 
 /**

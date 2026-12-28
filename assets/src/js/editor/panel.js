@@ -21,13 +21,14 @@
  * are Weeline Pro's, registered by it through the same registry.
  */
 import Alpine from 'alpinejs';
-import { __ } from '../lib/i18n.js';
+import { __, sprintf } from '../lib/i18n.js';
 import { icon } from './icons.js';
 import { createShell } from './shell.js';
 import { watchEditorTheme } from './theme.js';
-import { controlsOf, dock, get, hasMotion, nameOf, replay, reveal, selected, timelineOf, write } from './elementor.js';
+import { controlsOf, dock, get, hasMotion, nameOf, replay, reveal, selected, selectedAll, timelineOf, together, write } from './elementor.js';
 import { add, blockedBy, canAdd, effectsOf, elsewhere, hasMotionSet, remove, supports, toggle } from './effects.js';
 import { groups, numberValue, rows } from './fields.js';
+import { GAP_ROW, addToAll, addToRest, addToRestLabel, countLabel, effectsOfMany, gapRow, having, mergeRows, removeFromAll, replayAll, setGap, sharedTimeline, skippedLabel, targetsNow } from './many.js';
 import { setFolded } from './summary.js';
 import { clipboardApi } from './copy-paste.js';
 import { notesFor } from './conflicts.js';
@@ -52,9 +53,22 @@ if ( ! borrowed ) window.Alpine = A;
 let shell = null;
 let root = null;
 
-/** Where the container's settings change: re-read, once per frame at most. */
-let watched = null;
+/**
+ * The elements the panel edits, in page order: the selected one, or all of
+ * them when several are selected (many.js). Kept out of Alpine's state, which
+ * would wrap Elementor's containers in proxies.
+ */
+let targets = [];
+
+/** The first of them: the one a view for a single element shows. */
+const lead = () => targets[ 0 ] || selected();
+
+/** Where the elements' settings change: re-read, once per frame at most. */
+let watched = [];
 let watchedOff = null;
+
+/** How many of the open editor's rows are left out because they are for one element at a time. */
+let oneByOne = 0;
 
 /** How long Elementor takes to draw an element again after a change, before an editor's notes read it. */
 const REDRAW_MS = 450;
@@ -62,10 +76,17 @@ const REDRAW_MS = 450;
 /** Text Effects show their pieces one after another: a 0.15s stagger, unless one is set. */
 const splitStagger = ( c ) => ( 'yes' === get( c, 'weeline_stagger' ) ? {} : { weeline_stagger: 'yes', weeline_stagger_duration: 0.15 } );
 
+/** Of `values`, the ones the element has a control for. */
+const onlyIts = ( c, values ) => {
+	const has = controlsOf( c );
+	return Object.fromEntries( Object.entries( values ).filter( ( [ name ] ) => has[ name ] ) );
+};
+
 const env = {
 	root: () => root,
 	nextTick: ( fn ) => A.nextTick( fn ),
-	selected,
+	// The easing view's element: the first one that has the effect it eases.
+	selected: () => data()?.subject() || lead(),
 };
 
 // ── Templates ──────────────────────────────────────────────────────────────
@@ -85,8 +106,10 @@ function template() {
 	<template x-if="view === 'list'"><div class="weeline-panel__view">
 		<div class="weeline-panel__head">
 			<span class="weeline-panel__title"><b x-text="element || ${ q( __( 'Nothing selected', 'weeline' ) ) }"></b></span>
-			${ sections( 'head' ) }
-			${ btn( 'library', t( __( 'Library', 'weeline' ) ), '@click="openLibrary()"' ) }
+			<template x-if="! many"><div class="weeline-panel__head-tools">
+				${ sections( 'head' ) }
+				${ btn( 'library', t( __( 'Library', 'weeline' ) ), '@click="openLibrary()"' ) }
+			</div></template>
 			${ btn( 'panel', '', `:class="{ 'is-on': docked }" @click="toggleDock()" :aria-label="docked ? ${ float } : ${ dockTo }" :title="docked ? ${ float } : ${ dockTo }"` ) }
 			${ close }
 		</div>
@@ -105,15 +128,17 @@ function template() {
 				<template x-for="e in effects" :key="e.id">
 					<div class="weeline-panel__effect" :class="{ 'is-off': e.off }">
 						<button type="button" class="weeline-panel__item" @click="edit( e.id )" :title="e.name">
-							<span class="weeline-panel__item-icon" x-html="ico( e.icon )"></span><span class="weeline-panel__item-name" x-text="e.name"></span>
+							<span class="weeline-panel__item-icon" x-html="ico( e.icon )"></span><span class="weeline-panel__item-name" x-text="e.name"></span><template x-if="e.count < e.total"><span class="weeline-panel__item-meta" x-text="shareOf( e )"></span></template>
 						</button>
 						<button type="button" class="weeline-panel__btn weeline-panel__eye" :aria-pressed="! e.off" :aria-label="( e.off ? ${ q( __( 'Show', 'weeline' ) + ' ' ) } : ${ q( __( 'Hide', 'weeline' ) + ' ' ) } ) + e.name" :title="( e.off ? ${ q( __( 'Show', 'weeline' ) + ' ' ) } : ${ q( __( 'Hide', 'weeline' ) + ' ' ) } ) + e.name" @click="toggleEffect( e.id )" x-html="ico( e.off ? 'hide' : 'visible' )"></button>
 						<button type="button" class="weeline-panel__btn weeline-panel__remove" :aria-label="${ q( __( 'Remove', 'weeline' ) + ' ' ) } + e.name" :title="${ q( __( 'Remove', 'weeline' ) + ' ' ) } + e.name" @click="removeEffect( e.id )">${ icon( 'minus' ) }</button>
+						<template x-if="e.missing > 0"><button type="button" class="weeline-panel__rest" :aria-label="restLabel( e ) + ': ' + e.name" @click="addRest( e.id )">${ icon( 'add', 12 ) }<span x-text="restLabel( e )"></span></button></template>
 					</div>
 				</template>
+				<template x-if="skipped"><div class="weeline-panel__note weeline-panel__note--info" role="status" x-text="skipped"></div></template>
 			</section></template>
-			<template x-if="ready">${ '<div class="weeline-panel__slot">' + sections( 'list' ) + '</div>' }</template>
-			<template x-if="ready && sequence"><section class="weeline-panel__section">
+			<template x-if="ready && ! many">${ '<div class="weeline-panel__slot">' + sections( 'list' ) + '</div>' }</template>
+			<template x-if="ready && sequence && ! many"><section class="weeline-panel__section">
 				<div class="weeline-panel__section-head">
 					<span class="weeline-panel__section-title">${ t( __( 'Sequence', 'weeline' ) ) }</span>
 					<template x-if="hasDock">${ btn( 'clips', t( __( 'Open in the Timeline', 'weeline' ) ), '@click="openTimeline()"' ) }</template>
@@ -175,7 +200,7 @@ function template() {
 	<template x-if="view === 'edit'"><div class="weeline-panel__view">
 		<div class="weeline-panel__head weeline-panel__head--sub">
 			${ back( 'go( \'list\' )', backEffects ) }
-			<span class="weeline-panel__title weeline-panel__title--center" x-text="editName"></span>
+			<span class="weeline-panel__title weeline-panel__title--center"><span x-text="editName"></span><template x-if="many"><small class="weeline-panel__title-count" x-text="editCount"></small></template></span>
 			<template x-if="editPlayable">${ btn( 'play', t( __( 'Play this effect', 'weeline' ) ), '@click="preview()"' ) }</template>
 			${ close }
 		</div>
@@ -221,6 +246,9 @@ function component() {
 		view: 'list',
 		element: '',
 		elementId: '',
+		picked: '', // Every element the panel edits, as one key: what changes when the selection does.
+		many: false,
+		skipped: '',
 		ready: false,
 		docked: false,
 		rev: 0,
@@ -238,18 +266,27 @@ function component() {
 
 		// The element and when it changes.
 		refresh() {
-			const c = selected();
-			const changed = ( c ? c.id : '' ) !== this.elementId;
+			targets = targetsNow();
+			const all = selectedAll().length;
+			const c = lead();
+			const key = targets.map( ( x ) => x.id ).join();
+			const changed = ( c ? c.id : '' ) !== this.elementId || key !== this.picked;
 			this.elementId = c ? c.id : '';
-			this.element = nameOf( c );
+			this.picked = key;
+			this.many = targets.length > 1;
+			this.skipped = all > 1 && targets.length ? skippedLabel( all - targets.length ) : '';
+			this.element = this.title();
 			this.ready = !! c && hasMotion( c );
-			this.watch( c );
+			this.watch( targets );
 			// Another element: a sub-view (Stagger, Easing) was the last one's;
 			// go back to the same effect's editor, or to the list when this
 			// element does not have it. A registered view decides for itself.
-			const has = this.editing && c && effectsOf( c ).some( ( e ) => e.id === this.editing );
+			const has = this.editing && having( targets, this.editing ).length > 0;
 			const own = viewOf( this.view );
-			if ( own ) {
+			// A registered view edits one element: with several, the list (its data are one element's).
+			if ( own && this.many ) {
+				this.view = 'list';
+			} else if ( own ) {
 				const next = own.onSelect ? own.onSelect.call( this, c, changed, this.view ) : ( changed ? '' : this.view );
 				this.view = next || ( has ? 'edit' : 'list' );
 			} else if ( 'ease' === this.view && this.easeOwner ) {
@@ -262,12 +299,14 @@ function component() {
 			this.rev++;
 			emit( 'select', c, changed );
 		},
-		watch( c ) {
-			const model = c && c.settings;
-			if ( model === watched ) return;
-			if ( watched && watchedOff ) watched.off( 'change', watchedOff );
-			watched = model || null;
-			if ( ! model || ! model.on ) return;
+		title() {
+			return this.many ? countLabel( targets.length ) : nameOf( lead() );
+		},
+		watch( list ) {
+			const models = list.map( ( c ) => c.settings ).filter( ( m ) => m?.on );
+			if ( models.length === watched.length && models.every( ( m, i ) => m === watched[ i ] ) ) return;
+			watched.forEach( ( m ) => m.off( 'change', watchedOff ) );
+			watched = models;
 			let queued = false;
 			watchedOff = () => {
 				if ( queued ) return;
@@ -275,12 +314,12 @@ function component() {
 				window.requestAnimationFrame( () => {
 					queued = false;
 					this.rev++;
-					const now = selected();
-					this.element = nameOf( now );
+					const now = lead();
+					this.element = this.title();
 					// The edited effect went away from outside the list (undo, Elementor's
 					// panel, a paste): its editor would show only the rows with no condition.
 					// Back to the list, as refresh() does on another element.
-					const editingGone = this.editing && ! effectsOf( now ).some( ( e ) => e.id === this.editing );
+					const editingGone = this.editing && ! having( targets, this.editing ).length;
 					if ( editingGone && ( [ 'edit', 'pop' ].includes( this.view ) || ( 'ease' === this.view && ! this.easeOwner ) ) ) this.view = 'list';
 					allViews().forEach( ( [ , def ] ) => def.onChange?.call( this, now ) );
 					// An editor's notes read the canvas, which Elementor draws again a moment later.
@@ -291,7 +330,39 @@ function component() {
 					emit( 'change', now );
 				} );
 			};
-			model.on( 'change', watchedOff );
+			models.forEach( ( m ) => m.on( 'change', watchedOff ) );
+		},
+		/** The elements the open editor changes: of several, those with the effect. */
+		group() {
+			if ( ! this.many ) return lead() ? [ lead() ] : [];
+			const own = this.editing && [ 'edit', 'pop', 'ease' ].includes( this.view ) ? having( targets, this.editing ) : [];
+			return own.length ? own : targets;
+		},
+		subject() {
+			return this.group()[ 0 ] || null;
+		},
+		/** Run an edit of the element shown for every element it stands for, as one undo step. */
+		forAll( fn ) {
+			const list = this.group();
+			return list.length > 1 ? together( fn, list[ 0 ], list ) : fn();
+		},
+		/**
+		 * The rows of what the panel edits: one element's, or several as one
+		 * list (many.js). `count` hears how many are for one element at a time.
+		 */
+		merged( rowsOf, count ) {
+			const list = this.group();
+			if ( ! list.length ) return [];
+			const { rows: out, left } = mergeRows( list, rowsOf );
+			count?.( left );
+			// A registered row writes by itself (`toggle`…): for all of them too.
+			if ( list.length > 1 ) {
+				out.forEach( ( r ) => Object.keys( r ).forEach( ( k ) => {
+					const own = r[ k ];
+					if ( 'function' === typeof own ) r[ k ] = ( ...args ) => this.forAll( () => own.apply( r, args ) );
+				} ) );
+			}
+			return out;
 		},
 
 		// Views.
@@ -323,15 +394,16 @@ function component() {
 		// The list.
 		get effects() {
 			this.rev; // eslint-disable-line no-unused-expressions
-			return this.ready ? effectsOf( selected() ) : [];
+			if ( ! this.ready ) return [];
+			return this.many ? effectsOfMany( targets ) : effectsOf( lead() );
 		},
 		get sequence() {
 			this.rev; // eslint-disable-line no-unused-expressions
-			return this.ready && 'timeline' === get( selected(), 'weeline_type' );
+			return this.ready && 'timeline' === get( lead(), 'weeline_type' );
 		},
 		get inTimeline() {
 			this.rev; // eslint-disable-line no-unused-expressions
-			return this.ready && !! timelineOf( selected() );
+			return this.ready && !! ( this.many ? sharedTimeline( targets ) : timelineOf( lead() ) );
 		},
 		/** Whether the Timeline dock is there to open (Q-021). */
 		get hasDock() {
@@ -344,8 +416,8 @@ function component() {
 		 */
 		get sequenceItems() {
 			this.rev; // eslint-disable-line no-unused-expressions
-			const c = selected();
-			if ( ! this.sequence || ! c ) return [];
+			const c = lead();
+			if ( ! this.sequence || ! c || this.many ) return [];
 			const doc = document.getElementById( 'elementor-preview-iframe' )?.contentDocument;
 			const map = doc?.querySelector( '.elementor-element-' + c.id )?._weelineTimelineMap;
 			if ( ! map || ! Array.isArray( map.rows ) ) return [];
@@ -366,44 +438,67 @@ function component() {
 		},
 		get repeatMode() {
 			this.rev; // eslint-disable-line no-unused-expressions
-			const c = selected();
-			const repeat = Number( get( c, 'weeline_timeline_repeat' ) || 0 );
-			if ( ! repeat ) return 'off';
-			return 'yes' === get( c, 'weeline_timeline_yoyo' ) ? 'alternate' : 'loop';
+			const modeOf = ( c ) => {
+				if ( ! Number( get( c, 'weeline_timeline_repeat' ) || 0 ) ) return 'off';
+				return 'yes' === get( c, 'weeline_timeline_yoyo' ) ? 'alternate' : 'loop';
+			};
+			const modes = new Set( this.group().map( modeOf ) );
+			return 1 === modes.size ? [ ...modes ][ 0 ] : '';
 		},
 		setRepeat( mode ) {
-			write( selected(), {
+			this.forAll( () => write( this.subject(), {
 				weeline_timeline_repeat: 'off' === mode ? 0 : -1,
 				weeline_timeline_yoyo: 'alternate' === mode ? 'yes' : '',
-			} );
+			} ) );
 		},
 		/** Under the effects: Turn off on mobile, Live Preview, and what extensions add. */
 		get sharedRows() {
 			this.rev; // eslint-disable-line no-unused-expressions
-			return rows( selected(), sharedRows() );
+			return this.merged( ( c ) => rows( c, sharedRows() ) );
 		},
 		edit( id ) {
 			this.editing = id;
 			this.go( 'edit' );
 		},
 		toggleEffect( id ) {
-			toggle( selected(), id );
+			if ( ! this.many ) {
+				toggle( lead(), id );
+				return;
+			}
+			// All the same way: with one still showing, the eye hides them all.
+			const list = having( targets, id );
+			const hide = list.some( ( c ) => effectsOf( c ).some( ( e ) => e.id === id && ! e.off ) );
+			together( () => list.filter( ( c ) => effectsOf( c ).some( ( e ) => e.id === id && e.off !== hide ) ).forEach( ( c ) => toggle( c, id ) ) );
+		},
+		/** "2 of 3": how many of the selected elements have the effect. */
+		shareOf( e ) {
+			/* translators: 1: how many of the selected elements have the effect, 2: how many are selected. */
+			return sprintf( __( '%1$d of %2$d', 'weeline' ), e.count, e.total );
+		},
+		restLabel( e ) {
+			return addToRestLabel( e.missing );
+		},
+		addRest( id ) {
+			addToRest( targets, id );
 		},
 		removeEffect( id ) {
-			remove( selected(), id );
+			if ( this.many ) removeFromAll( targets, id );
+			else remove( lead(), id );
 			if ( this.editing === id ) this.view = 'list';
 		},
 
 		// Add and presets.
 		get addGroups() {
 			this.rev; // eslint-disable-line no-unused-expressions
-			const c = selected();
+			const list = this.many ? targets : [ lead() ];
 			const query = this.query.trim().toLowerCase();
 			const groups = addList().map( ( g ) => ( {
 				id: g.id,
 				head: g.head,
-				items: g.items.filter( ( e ) => supports( c, e.kind ) || elsewhere( c, e.kind ) ).map( ( e, i ) => {
+				items: g.items.filter( ( e ) => list.some( ( x ) => supports( x, e.kind ) || elsewhere( x, e.kind ) ) ).map( ( e, i ) => {
 					const kind = kindOf( e.kind );
+					// Of several elements, one that can take it answers for them all.
+					const c = list.find( ( x ) => supports( x, e.kind ) && ! blockedBy( x, e.kind, e ) && ( canAdd( x, e.kind ) || 'appear' === e.kind ) ) || list.find( ( x ) => supports( x, e.kind ) ) || list[ 0 ];
 					// For another kind of element (a Container's effect on a
 					// widget): dimmed, with why.
 					const away = elsewhere( c, e.kind );
@@ -446,14 +541,19 @@ function component() {
 			return proUrl();
 		},
 		pick( it ) {
-			const c = selected();
+			const c = lead();
 			if ( it.entry ) {
-				const values = 'function' === typeof it.entry.values ? it.entry.values( c ) : ( it.entry.values || {} );
-				const extra = 'split' === values.weeline_type ? splitStagger( c ) : {};
-				add( c, Object.assign( {}, it.entry, { values: Object.assign( {}, values, extra ) } ) );
+				const valuesFor = ( x ) => {
+					const values = 'function' === typeof it.entry.values ? it.entry.values( x ) : ( it.entry.values || {} );
+					return Object.assign( {}, values, 'split' === values.weeline_type ? splitStagger( x ) : {} );
+				};
+				if ( this.many ) addToAll( targets, it.entry, valuesFor );
+				else add( c, Object.assign( {}, it.entry, { values: valuesFor( c ) } ) );
 				this.edit( it.entry.kind );
 			} else if ( it.values ) {
-				write( c, 'function' === typeof it.values ? it.values( c ) : it.values );
+				const valuesOf = ( x ) => ( 'function' === typeof it.values ? it.values( x ) : it.values );
+				if ( this.many ) together( () => targets.forEach( ( x ) => write( x, onlyIts( x, valuesOf( x ) ) ) ) );
+				else write( c, valuesOf( c ) );
 				this.go( 'list' );
 			}
 		},
@@ -461,8 +561,13 @@ function component() {
 		// An effect's editor.
 		get editName() {
 			this.rev; // eslint-disable-line no-unused-expressions
-			const e = effectsOf( selected() ).find( ( x ) => x.id === this.editing );
+			const e = ( this.many ? effectsOfMany( targets ) : effectsOf( lead() ) ).find( ( x ) => x.id === this.editing );
 			return e ? e.name : '';
+		},
+		/** Under the effect's name: how many elements its editor changes. */
+		get editCount() {
+			this.rev; // eslint-disable-line no-unused-expressions
+			return this.many ? countLabel( this.group().length ) : '';
 		},
 		get editPlayable() {
 			return !! ( this.editing && kindOf( this.editing )?.playable );
@@ -470,33 +575,61 @@ function component() {
 		get editGroups() {
 			this.rev; // eslint-disable-line no-unused-expressions
 			const kind = kindOf( this.editing );
-			return kind ? groups( selected(), kind.groups ) : [];
+			if ( ! kind ) return [];
+			if ( ! this.many ) return groups( lead(), kind.groups );
+			const list = this.group();
+			let left = 0;
+			const out = kind.groups.map( ( [ head, names ] ) => {
+				const own = this.merged( ( c ) => rows( c, names ), ( n ) => {
+					left += n;
+				} );
+				// When each one starts, beside when they all do.
+				if ( 'appear' === this.editing && list.length > 1 && names.includes( 'weeline_delay' ) ) {
+					const at = own.findIndex( ( r ) => 'weeline_delay' === r.name );
+					own.splice( at > -1 ? at + 1 : own.length, 0, gapRow( list ) );
+				}
+				return { head, rows: own };
+			} ).filter( ( g ) => g.rows.length );
+			oneByOne = left;
+			return out;
 		},
 		/** What the effect says under its last group (registry.js `notes`). */
 		get editNotes() {
 			this.rev; // eslint-disable-line no-unused-expressions
 			const kind = kindOf( this.editing );
-			const c = selected();
-			const own = kind?.notes && c ? ( kind.notes( c ) || [] ).map( String ) : [];
+			if ( ! kind ) return [];
 			// A V4 element has no Weeline section in Elementor's panel: its tab's conflict lines show here.
-			const tab = { interaction: 'interaction', scroll: 'scroll' }[ kind?.group ] || 'entrance';
-			return kind && c ? own.concat( notesFor( c, tab ) ) : own;
+			const tab = { interaction: 'interaction', scroll: 'scroll' }[ kind.group ] || 'entrance';
+			const said = this.group().flatMap( ( c ) => ( kind.notes ? ( kind.notes( c ) || [] ).map( String ) : [] ).concat( notesFor( c, tab ) ) );
+			if ( this.many && oneByOne ) said.push( __( 'Some settings of this effect show when one element is selected.', 'weeline' ) );
+			return [ ...new Set( said ) ];
 		},
 		set( r, value ) {
-			const c = selected();
+			const c = this.subject();
 			const route = routeFor( r.name );
 			if ( route ) {
-				route.def.set?.( c, r.name, value );
+				this.forAll( () => route.def.set?.( c, r.name, value ) );
 				return;
 			}
 			if ( '@textfx' === r.name ) {
-				write( c, '' === value ? { weeline_type: 'reveal' } : Object.assign( { weeline_type: 'split', weeline_split_by: value }, splitStagger( c ) ) );
+				together( () => this.group().filter( ( x ) => controlsOf( x ).weeline_split_by ).forEach( ( x ) => {
+					write( x, '' === value ? { weeline_type: 'reveal' } : Object.assign( { weeline_type: 'split', weeline_split_by: value }, splitStagger( x ) ) );
+				} ) );
 				return;
 			}
-			write( c, { [ r.name ]: value } );
+			this.forAll( () => write( c, { [ r.name ]: value } ) );
 			this.showEdit();
 		},
 		setNumber( r, text ) {
+			// A Mixed field left empty: nothing was chosen.
+			if ( r.mixed && '' === String( text ).trim() ) return;
+			if ( GAP_ROW === r.name ) {
+				const gap = numberValue( r, text );
+				if ( undefined !== gap && '' !== gap ) setGap( this.group(), gap );
+				this.rev++;
+				this.showEdit();
+				return;
+			}
 			const v = numberValue( r, text );
 			if ( undefined === v ) {
 				this.rev++;
@@ -504,13 +637,15 @@ function component() {
 			}
 			const route = routeFor( r.name );
 			if ( route ) {
-				( route.def.setNumber || route.def.set )?.( selected(), r.name, v );
+				this.forAll( () => ( route.def.setNumber || route.def.set )?.( this.subject(), r.name, v ) );
 				return;
 			}
-			write( selected(), { [ r.name ]: v } );
+			this.forAll( () => write( this.subject(), { [ r.name ]: v } ) );
 			this.showEdit();
 		},
 		nudge( r, dir, event ) {
+			// Mixed: there is no number to go up from, and typing one says which.
+			if ( r.mixed ) return;
 			const step = 'any' === r.step || ! r.step ? ( Math.abs( Number( r.number ) || 0 ) < 2 ? 0.1 : 1 ) : Number( r.step );
 			const next = Math.round( ( ( Number( r.number ) || 0 ) + dir * step * ( event.shiftKey ? 10 : 1 ) ) * 1000 ) / 1000;
 			this.setNumber( r, String( next ) );
@@ -530,30 +665,32 @@ function component() {
 		pickMedia( r ) {
 			const media = window.wp?.media;
 			if ( 'function' !== typeof media ) return;
-			const c = selected();
 			const types = r.kinds.map( ( k ) => ( 'svg' === k ? 'image/svg+xml' : k ) );
 			const frame = media( { title: r.label, multiple: false, library: { type: types }, button: { text: __( 'Use this file', 'weeline' ) } } );
+			// The elements it was opened for, whatever is selected by the time one is picked.
+			const list = this.group();
+			const forThese = ( fn ) => ( list.length > 1 ? together( fn, list[ 0 ], list ) : fn() );
 			frame.on( 'select', () => {
 				const file = frame.state().get( 'selection' ).first()?.toJSON();
-				if ( file?.url ) write( c, { [ r.name ]: { id: Number( file.id ) || '', url: String( file.url ) } } );
+				if ( file?.url ) forThese( () => write( list[ 0 ], { [ r.name ]: { id: Number( file.id ) || '', url: String( file.url ) } } ) );
 			} );
 			frame.open();
 		},
 		clearMedia( r ) {
-			write( selected(), { [ r.name ]: { id: '', url: '' } } );
+			this.forAll( () => write( this.subject(), { [ r.name ]: { id: '', url: '' } } ) );
 		},
 		inPanel( name ) {
-			reveal( selected(), name, () => setFolded( false ) );
+			reveal( lead(), name, () => setFolded( false ) );
 		},
 
 		// A popover's controls (Stagger).
 		openPop( r ) {
-			if ( ! r.on ) write( selected(), { [ r.name ]: 'yes' } );
+			if ( ! r.on || r.mixed ) this.forAll( () => write( this.subject(), { [ r.name ]: 'yes' } ) );
 			this.pop = r.name;
 			this.go( 'pop' );
 		},
 		resetPop( r ) {
-			const c = selected();
+			const c = this.subject();
 			const controls = controlsOf( c );
 			const row = rows( c, [ r.name ] )[ 0 ];
 			const names = row && row.children ? row.children : [];
@@ -561,21 +698,22 @@ function component() {
 			names.forEach( ( n ) => {
 				if ( controls[ n ] && undefined !== controls[ n ].default ) values[ n ] = JSON.parse( JSON.stringify( controls[ n ].default ) );
 			} );
-			write( c, values );
+			this.forAll( () => write( c, values ) );
 		},
 		get popLabel() {
 			this.rev; // eslint-disable-line no-unused-expressions
-			return rows( selected(), [ this.pop ] )[ 0 ]?.label || '';
+			return rows( this.subject(), [ this.pop ] )[ 0 ]?.label || '';
 		},
 		get popRows() {
 			this.rev; // eslint-disable-line no-unused-expressions
-			const row = rows( selected(), [ this.pop ] )[ 0 ];
-			return row && row.children ? rows( selected(), row.children ) : [];
+			const row = rows( this.subject(), [ this.pop ] )[ 0 ];
+			return row && row.children ? this.merged( ( c ) => rows( c, row.children ) ) : [];
 		},
 
 		// Footer.
 		preview() {
-			replay( selected() );
+			if ( this.many ) replayAll( this.group() );
+			else replay( lead() );
 		},
 		/**
 		 * After an edit, show it: a Timeline's child plays from its start (the
@@ -584,7 +722,13 @@ function component() {
 		 */
 		showEdit() {
 			if ( ! this.editPlayable ) return;
-			const c = selected();
+			if ( this.many ) {
+				// Each is drawn again after its own change: then play them as they will on the page.
+				clearTimeout( this.showTimer );
+				this.showTimer = window.setTimeout( () => replayAll( this.group() ), REDRAW_MS );
+				return;
+			}
+			const c = lead();
 			if ( ! c || ! timelineOf( c ) ) return;
 			// Cue first: the canvas rebuilds the Timeline at the dock's
 			// playhead, so with the playhead already at this element's start
@@ -613,25 +757,25 @@ function component() {
 			this.showTimer = window.setTimeout( arm, 1200 );
 		},
 		openTimeline() {
-			const host = timelineOf( selected() );
+			const host = this.many ? sharedTimeline( targets ) : timelineOf( lead() );
 			if ( ! host ) return;
-			if ( host !== selected() ) window.$e.run( 'document/elements/select', { container: host } );
+			if ( this.many || host !== selected() ) window.$e.run( 'document/elements/select', { container: host } );
 			dock()?.open?.();
 		},
 		get canCopy() {
 			this.rev; // eslint-disable-line no-unused-expressions
-			return hasMotionSet( selected() );
+			return ! this.many && hasMotionSet( lead() );
 		},
 		get canPaste() {
 			this.rev; // eslint-disable-line no-unused-expressions
 			return clipboardApi.has();
 		},
 		copy() {
-			clipboardApi.copy( selected() );
+			clipboardApi.copy( lead() );
 			this.rev++;
 		},
 		paste() {
-			clipboardApi.paste( [ selected() ] );
+			clipboardApi.paste( targets.length ? targets : [ lead() ] );
 		},
 
 		// Header.

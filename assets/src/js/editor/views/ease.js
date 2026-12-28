@@ -16,6 +16,7 @@ import { controlsOf, get, visible, write } from '../elementor.js';
 import { rows } from '../fields.js';
 import { cssOf, pathOf, sample, toGraph } from '../curves.js';
 import { easeFor, sectionsAt } from '../registry.js';
+import { MIXED } from '../many.js';
 import { SELECT, FIELD, q, t } from '../ui.js';
 
 const GRAPH = { w: 293, h: 220 };
@@ -109,7 +110,9 @@ export function easeMixin( env ) {
 			this.rev; // eslint-disable-line no-unused-expressions
 			const own = this.easeOwner;
 			if ( own ) return own.value?.( c() ) || 'smooth';
-			return get( c(), this.ease ) ?? '';
+			// Several elements with an easing each: no one value to show (many.js).
+			const all = new Set( this.group().map( ( x ) => String( get( x, this.ease ) ?? '' ) ) );
+			return all.size > 1 ? MIXED : get( c(), this.ease ) ?? '';
 		},
 		get easeOptions() {
 			const own = this.easeOwner;
@@ -156,7 +159,8 @@ export function easeMixin( env ) {
 		/** The curve as CSS: a named easing's, or what an extension draws for a value it added. */
 		get easeCss() {
 			this.rev; // eslint-disable-line no-unused-expressions
-			const value = this.easeValue;
+			// Mixed: the first one's curve.
+			const value = MIXED === this.easeValue ? get( c(), this.ease ) ?? '' : this.easeValue;
 			const own = this.easeOwner;
 			const drawn = own ? own.css?.( c(), value ) : easeFor( '*' )?.css?.( c(), this.ease, value );
 			return drawn || cssOf( value );
@@ -194,7 +198,7 @@ export function easeMixin( env ) {
 			const values = this.restoreTime( {} );
 			if ( 'spring' === tab && ! isSpring( value ) && springs.length ) values[ this.ease ] = springs[ 0 ][ 0 ];
 			if ( 'curve' === tab && isSpring( value ) ) values[ this.ease ] = controlsOf( c() )[ this.ease ]?.default ?? '';
-			if ( Object.keys( values ).length ) write( c(), values );
+			if ( Object.keys( values ).length ) this.forAll( () => write( c(), values ) );
 			this.easeTab = tab;
 			this.ride();
 			this.showEdit();
@@ -202,7 +206,7 @@ export function easeMixin( env ) {
 		setInstant() {
 			const time = this.easeTiming.time;
 			if ( ! time ) return;
-			write( c(), { [ time ]: 0 } );
+			this.forAll( () => write( c(), { [ time ]: 0 } ) );
 			this.easeTab = 'instant';
 			this.ride();
 			this.showEdit();
@@ -215,7 +219,7 @@ export function easeMixin( env ) {
 				this.ride();
 				return;
 			}
-			write( c(), this.restoreTime( { [ this.ease ]: value } ) );
+			this.forAll( () => write( c(), this.restoreTime( { [ this.ease ]: value } ) ) );
 			// Drawn again now, not on the settings' next frame.
 			this.rev++;
 			this.easeTab = isSpring( value ) ? 'spring' : 'curve';

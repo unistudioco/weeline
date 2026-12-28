@@ -11,6 +11,7 @@
  * (@62ac893): the listbox's markup and methods.
  */
 import { __ } from '../lib/i18n.js';
+import { MIXED } from './many.js';
 import { t } from './ui.js';
 
 /** The listbox, once per panel. */
@@ -43,6 +44,7 @@ export function listboxMixin( env ) {
 		tileWatch: null,
 
 		optionLabel( list, value ) {
+			if ( MIXED === value ) return __( 'Mixed', 'weeline' );
 			const found = ( list || [] ).find( ( o ) => String( o[ 0 ] ) === String( value ?? '' ) );
 			return found ? found[ 1 ] : '';
 		},

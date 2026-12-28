@@ -71,6 +71,7 @@
 		"assets/src/js/editor/library-gallery.js",
 		"assets/src/js/editor/library-open.js",
 		"assets/src/js/editor/listbox.js",
+		"assets/src/js/editor/many.js",
 		"assets/src/js/editor/menu.js",
 		"assets/src/js/editor/panel.js",
 		"assets/src/js/editor/presets.js",

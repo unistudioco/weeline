@@ -68,7 +68,7 @@
  *                                      registerEase, registerView, registerSection,
  *                                      registerIcon, sharedRows, on, open, close,
  *                                      refresh, ui (editor/registry.js documents each)
- *   weeline.editor                  selected, get, write, writeMany, controlsOf,
+ *   weeline.editor                  selected, selectedAll, get, write, together, writeMany, controlsOf,
  *                                      visible, timelineOf, replay
  *   weeline.clipboard               has, copy, paste, reset, targets, typeHasMotion
  *   weeline.spec                    the Motion Spec: read, write, validate, describe,

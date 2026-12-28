@@ -7,8 +7,9 @@
  *
  *   weeline.config     the editor config from PHP (weeline_editor_config)
  *   weeline.panel      the Motion panel's extension points (editor/registry.js)
- *   weeline.editor     the panel's way into Elementor: selected, get, write,
- *                         writeMany, controlsOf, visible, timelineOf, replay,
+ *   weeline.editor     the panel's way into Elementor: selected, selectedAll
+ *                         (every selected element), get, write, together( fn )
+ *                         (the writes in it are one undo step), writeMany, controlsOf, visible, timelineOf, replay,
  *                         optionsOf( container, name ) (a select's choices as
  *                         [ value, label ] pairs, its groups flattened) and
  *                         optionLabel( container, name, value ) ('' for none),
@@ -50,7 +51,7 @@ import { clipboardApi, hookLinkSync } from './editor/copy-paste.js';
 import { libraryApi } from './editor/library-file.js';
 import { conflictsApi, startConflicts } from './editor/conflicts.js';
 import { dockApi, startDock } from './editor/dock/index.js';
-import { controlOptions, controlsOf, get, isContainer, optionLabel, replay, selected, timelineOf, visible, write, writeMany } from './editor/elementor.js';
+import { controlOptions, controlsOf, get, isContainer, optionLabel, replay, selected, selectedAll, timelineOf, together, visible, write, writeMany } from './editor/elementor.js';
 import { preview, specApi } from './spec/index.js';
 import { atomicApi } from './editor/atomic.js';
 
@@ -64,7 +65,7 @@ window.weeline = Object.assign( existing, {
 	version: existing.config?.version || '',
 	config: existing.config || {},
 	panel: api( ui ),
-	editor: { selected, get, write, writeMany, controlsOf, visible, timelineOf, replay, optionsOf: controlOptions, optionLabel, isContainer },
+	editor: { selected, selectedAll, get, write, writeMany, together, controlsOf, visible, timelineOf, replay, optionsOf: controlOptions, optionLabel, isContainer },
 	clipboard: clipboardApi,
 	library: libraryApi,
 	conflicts: conflictsApi,

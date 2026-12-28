@@ -43,6 +43,11 @@
  *                              ( c, name, control ) => text (Pro's Customize shows the
  *                              preset's own value in an empty field); else the control's.
  *                              A def with only a placeholder changes nothing else of the row.
+ *            { many( rows ) }   with several elements selected: their rows of this
+ *                              name (the first one's first) as what the one row
+ *                              shows, laid over the first. A row type with none is
+ *                              left out then. What its functions write to the first
+ *                              element goes to them all.
  *       A name starting with '@' is a row with no control (row() returns it or null).
  *       A row with `block: true` puts its label on a line of its own and its
  *       control the whole width under it (a slider's track first).

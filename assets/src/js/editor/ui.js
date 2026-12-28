@@ -93,7 +93,6 @@ export function SELECT( list, value, pick, label, cls = '' ) {
 
 /** A row's control, by its type (one template; Alpine picks the branch). */
 export function FIELD() {
-	const none = t( __( 'None', 'weeline' ) );
 	const repeats = [
 		[ 'off', 'none', t( __( 'Off', 'weeline' ) ) ],
 		[ 'loop', 'loop', t( __( 'Loop', 'weeline' ) ) ],
@@ -136,7 +135,7 @@ export function FIELD() {
 		</div>
 	</template>
 	<template x-if="r.type === 'switch'">
-		<div class="weeline-panel__ctl weeline-panel__ctl--end"><button type="button" class="weeline-panel__switch" role="switch" :aria-checked="r.on" :aria-label="r.label" @click="set( r, r.on ? '' : r.yes )"><i></i></button></div>
+		<div class="weeline-panel__ctl weeline-panel__ctl--end"><button type="button" class="weeline-panel__switch" role="switch" :aria-checked="r.mixed ? 'mixed' : r.on" :aria-label="r.label" @click="set( r, r.on ? '' : r.yes )"><i></i></button></div>
 	</template>
 	<template x-if="r.type === 'text'">
 		<div class="weeline-panel__ctl"><label class="weeline-panel__fld weeline-panel__fld--input"><input type="text" :aria-label="r.label" :value="r.value ?? ''" :placeholder="r.placeholder || ''" @change="set( r, $event.target.value )" @keydown.enter="$event.target.blur()"></label></div>
@@ -144,7 +143,7 @@ export function FIELD() {
 	<template x-if="r.type === 'color'">
 		<div class="weeline-panel__ctl"><div class="weeline-panel__color">
 			<button type="button" class="weeline-panel__swatch" :class="{ 'is-own': ! r.value }" :style="r.value ? 'background:' + swatchOf( r.value ) : ''" aria-haspopup="dialog" :aria-label="r.label" @click="openColor( $event, r.value, ( v ) => { set( r, v ) } )"></button>
-			<label class="weeline-panel__fld weeline-panel__fld--input"><input type="text" spellcheck="false" :aria-label="r.label" :value="r.value || ''" placeholder="${ none }" @change="set( r, colorText( $event.target.value ) )" @keydown.enter="$event.target.blur()"></label>
+			<label class="weeline-panel__fld weeline-panel__fld--input"><input type="text" spellcheck="false" :aria-label="r.label" :value="r.value || ''" :placeholder="r.mixed ? r.placeholder : ${ q( __( 'None', 'weeline' ) ) }" @change="set( r, colorText( $event.target.value ) )" @keydown.enter="$event.target.blur()"></label>
 		</div>
 			<template x-if="r.clearable && r.value">${ btn( 'x', t( __( 'Clear', 'weeline' ) ), '@click="set( r, \'\' )"' ) }</template></div>
 	</template>
@@ -167,7 +166,7 @@ export function FIELD() {
 			<template x-if="! r.url">
 				<button type="button" class="weeline-panel__media-file weeline-panel__media-file--empty" @click="pickMedia( r )">
 					<span class="weeline-panel__media-thumb">${ icon( 'add', 16 ) }</span>
-					<span class="weeline-panel__media-name" x-text="r.kinds.includes( 'video' ) && ! r.kinds.includes( 'image' ) ? ${ q( __( 'Choose a video', 'weeline' ) ) } : ${ q( __( 'Choose an image', 'weeline' ) ) }"></span>
+					<span class="weeline-panel__media-name" x-text="r.mixed ? ${ q( __( 'Mixed', 'weeline' ) ) } : r.kinds.includes( 'video' ) && ! r.kinds.includes( 'image' ) ? ${ q( __( 'Choose a video', 'weeline' ) ) } : ${ q( __( 'Choose an image', 'weeline' ) ) }"></span>
 				</button>
 			</template>
 			<template x-if="r.url">

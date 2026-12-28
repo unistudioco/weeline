@@ -14,7 +14,7 @@
  * (@62ac893): watchCanvasPointer(), onKey(), openFor(), contextMenu().
  */
 import { __ } from '../lib/i18n.js';
-import { nameOf, selected } from './elementor.js';
+import { nameOf, selectedAll } from './elementor.js';
 import { effectsOf, hasMotionSet } from './effects.js';
 import { clipboardApi as clip } from './copy-paste.js';
 import { libraryApi as library } from './library-file.js';
@@ -109,8 +109,8 @@ function watchCanvasPointer() {
  * "the element".
  */
 function select( container ) {
-	const current = selected();
-	if ( container && ( ! current || current.id !== container.id ) ) {
+	// One of several selected: the panel edits them all, so the selection stays.
+	if ( container && ! selectedAll().some( ( c ) => c.id === container.id ) ) {
 		try {
 			window.$e.run( 'document/elements/select', { container } );
 		} catch ( e ) {}

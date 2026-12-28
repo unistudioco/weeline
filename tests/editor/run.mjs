@@ -622,6 +622,129 @@ test( 'Clipboard: copy one element’s effects, paste them on another in one und
 	await until( ( i ) => '' === elementor.getContainer( i ).settings.get( 'weeline_type' ), '⌥⇧⌫', PLAIN );
 } );
 
+// ── Several elements at once (many.js) ──────────────────────────────────────
+
+/** Select several elements and open the panel on them (on an effect, when named). */
+async function openMany( ids, effect ) {
+	await page.evaluate( ( list ) => list.forEach( ( i, at ) => $e.run( 'document/elements/select', { container: elementor.getContainer( i ), append: at > 0 } ) ), ids );
+	await until( ( n ) => elementor.selection.getElements().length === n, 'the selection', ids.length );
+	await page.evaluate( ( e ) => window.weeline.panel.open( undefined, e ), effect );
+	await until( ( n ) => new RegExp( `^${ n } elements$` ).test( Alpine.$data( document.querySelector( '.weeline-panel' ) ).element ), 'the panel on them all', ids.length );
+}
+const settingsOf = ( ids, key ) => page.evaluate( ( [ list, k ] ) => list.map( ( i ) => elementor.getContainer( i ).settings.get( k ) ), [ ids, key ] );
+/** Wait for one setting of several elements to read `values` (as text). */
+const allRead = ( ids, key, values, what ) => until( ( [ list, k, v ] ) => JSON.stringify( list.map( ( i ) => String( elementor.getContainer( i ).settings.get( k ) ?? '' ) ) ) === JSON.stringify( v ), what, [ ids, key, values.map( String ) ] );
+const manyRow = ( name ) => panel( 'const r = d.editGroups.flatMap( ( g ) => g.rows ).flatMap( ( r ) => ( r.type === "pair" ? [ r.a, r.b ] : [ r ] ) ).find( ( r ) => r.name === a ); return r ? { value: r.value, number: r.number ?? null, mixed: !! r.mixed, placeholder: r.placeholder ?? "" } : null;', name );
+const typeIn = ( name, text ) => panel( 'const r = d.editGroups.flatMap( ( g ) => g.rows ).flatMap( ( r ) => ( r.type === "pair" ? [ r.a, r.b ] : [ r ] ) ).find( ( r ) => r.name === a[ 0 ] ); d.setNumber( r, a[ 1 ] );', [ name, text ] );
+
+test( 'Several: the list says how many have an effect, and gives it to the rest in one undo step', async () => {
+	await openMany( [ HEAD, PLAIN, BTN ] );
+	eq( await page.locator( '.weeline-panel__title b' ).first().textContent(), '3 elements', 'the title' );
+	eq( await effectNames( [ 'Appear' ] ), [ 'Appear' ], 'one line for an entrance they set differently' );
+	eq( await page.locator( '.weeline-panel__item-meta' ).textContent(), '2 of 3', 'how many have it' );
+	eq( ( await page.locator( '.weeline-panel__rest' ).textContent() ).trim(), 'Add to the other 1', 'the offer' );
+	await shot( 'several-list', '.weeline-panel' );
+	await page.locator( '.weeline-panel__rest' ).click();
+	await allRead( [ HEAD, PLAIN, BTN ], 'weeline_effect', [ 'fade-up', 'fade-up', 'blur-in' ], 'the first one’s entrance on the other' );
+	eq( await settingsOf( [ PLAIN ], 'weeline_type' ), [ 'reveal' ], 'it is on' );
+	await until( () => ! document.querySelector( '.weeline-panel__rest' ) && ! document.querySelector( '.weeline-panel__item-meta' ), 'nothing left to offer' );
+	await undo();
+	await allRead( [ HEAD, PLAIN, BTN ], 'weeline_type', [ 'reveal', '', 'reveal' ], 'one undo' );
+	// One element again: the panel is as it always was.
+	await openPanel( HEAD );
+	await until( () => 'Motion heading' === Alpine.$data( document.querySelector( '.weeline-panel' ) ).element || 'Heading' === Alpine.$data( document.querySelector( '.weeline-panel' ) ).element, 'the one element’s name' );
+	eq( await effectNames( [ 'Fade Up' ] ), [ 'Fade Up' ], 'and its own effect' );
+} );
+
+test( 'Several: a value they do not share reads Mixed and is left alone; a new one goes to all, one undo step', async () => {
+	await setSettings( HEAD, { weeline_duration: 1.2 } );
+	// Its own undo step: Elementor joins changes made within a moment of each other.
+	await pause( 1200 );
+	await openMany( [ HEAD, PLAIN, BTN ], 'appear' );
+	eq( await panel( 'return d.editCount;' ), '2 elements', 'the editor is for the two that have it' );
+	ok( ( await manyRow( 'weeline_effect' ) )?.mixed, 'the Preset is Mixed' );
+	const dur = await manyRow( 'weeline_duration' );
+	ok( dur?.mixed && 'Mixed' === dur.placeholder && '' === dur.number, 'so is the Duration: ' + JSON.stringify( dur ) );
+	await shot( 'several-mixed', '.weeline-panel' );
+	await typeIn( 'weeline_duration', '' );
+	eq( ( await settingsOf( [ HEAD ], 'weeline_duration' ) ).map( Number ), [ 1.2 ], 'leaving a Mixed field empty changes nothing' );
+	await typeIn( 'weeline_duration', '1.4' );
+	await allRead( [ HEAD, BTN ], 'weeline_duration', [ 1.4, 1.4 ], 'the Duration on both' );
+	eq( await settingsOf( [ HEAD, BTN ], 'weeline_effect' ), [ 'fade-up', 'blur-in' ], 'their Presets are kept' );
+	eq( await settingsOf( [ PLAIN ], 'weeline_type' ), [ '' ], 'the one without it still has none' );
+	eq( ( await manyRow( 'weeline_duration' ) ).mixed, false, 'no longer Mixed' );
+	await undo();
+	await until( ( i ) => 1.2 === Number( elementor.getContainer( i ).settings.get( 'weeline_duration' ) ), 'one undo', HEAD );
+	ok( 1.4 !== Number( ( await settingsOf( [ BTN ], 'weeline_duration' ) )[ 0 ] ), 'for both' );
+} );
+
+test( 'Several: an effect added goes to all; Gap starts them one after another, 0 together', async () => {
+	await setSettings( HEAD, { weeline_type: '' } );
+	await setSettings( BTN, { weeline_type: '' } );
+	// Picked bottom first: the Gap still follows the page.
+	await openMany( [ BTN, PLAIN, HEAD ] );
+	await page.locator( '.weeline-panel__section-head .weeline-panel__btn' ).nth( 1 ).click();
+	await until( () => 'add' === Alpine.$data( document.querySelector( '.weeline-panel' ) ).view, 'the Add list' );
+	await page.locator( '.weeline-panel__entry', { hasText: 'Fade in' } ).first().click();
+	await allRead( [ HEAD, PLAIN, BTN ], 'weeline_type', [ 'reveal', 'reveal', 'reveal' ], 'the entrance on all three' );
+	eq( ( await manyRow( '@gap' ) )?.number, 0, 'together at first' );
+	await typeIn( '@gap', '0.14' );
+	await allRead( [ HEAD, PLAIN, BTN ], 'weeline_delay', [ 0, 0.14, 0.28 ], 'the gap, in page order' );
+	eq( ( await manyRow( '@gap' ) ).number, 0.14, 'the row reads it back' );
+	await shot( 'several-gap', '.weeline-panel' );
+	await typeIn( '@gap', '0' );
+	await allRead( [ HEAD, PLAIN, BTN ], 'weeline_delay', [ 0, 0, 0 ], 'together again' );
+} );
+
+test( 'Several: in a Timeline the Gap sets Positions, and a new entrance starts them together', async () => {
+	await until( ( i ) => ( elementor.getContainer( i ).view.el._weelineTimelineMap?.rows || [] ).length > 2, 'the Timeline’s map', DOCK );
+	await openMany( [ DA, DB, DC ], 'appear' );
+	ok( ( await manyRow( '@gap' ) ).mixed, '0, 0.8, 1.5 is no even gap' );
+	await typeIn( '@gap', '0.2' );
+	await allRead( [ DA, DB, DC ], 'weeline_position', [ '0', '0.2', '0.4' ], 'the Positions' );
+	await undo();
+	await allRead( [ DA, DB, DC ], 'weeline_position', [ '', '0.8', '1.5' ], 'one undo' );
+	for ( const id of [ DB, DC ] ) await setSettings( id, { weeline_type: '', weeline_position: '', weeline_loop_on: '' } );
+	await pause( 900 );
+	await openMany( [ DB, DC ] );
+	await page.locator( '.weeline-panel__section-head .weeline-panel__btn' ).nth( 1 ).click();
+	await until( () => 'add' === Alpine.$data( document.querySelector( '.weeline-panel' ) ).view, 'the Add list' );
+	await page.locator( '.weeline-panel__entry', { hasText: 'Fade in' } ).first().click();
+	await allRead( [ DB, DC ], 'weeline_position', [ '1', '1' ], 'both after the one before them' );
+} );
+
+test( 'Several: the eye, Remove and Paste act on all, each in one undo step', async () => {
+	await openMany( [ HEAD, PLAIN, BTN ] );
+	await page.locator( '.weeline-panel__eye' ).first().click();
+	await allRead( [ HEAD, PLAIN, BTN ], 'weeline_off', [ 'appear:reveal', '', 'appear:reveal' ], 'hidden on both' );
+	await until( () => document.querySelector( '.weeline-panel__effect.is-off' ), 'listed as hidden' );
+	await page.locator( '.weeline-panel__eye' ).first().click();
+	await allRead( [ HEAD, PLAIN, BTN ], 'weeline_type', [ 'reveal', '', 'reveal' ], 'shown on both' );
+	await page.locator( '.weeline-panel__remove' ).first().click();
+	await allRead( [ HEAD, PLAIN, BTN ], 'weeline_type', [ '', '', '' ], 'off all' );
+	await undo();
+	await allRead( [ HEAD, PLAIN, BTN ], 'weeline_type', [ 'reveal', '', 'reveal' ], 'one undo' );
+	await openPanel( DC );
+	await page.locator( '.weeline-panel__copy' ).click();
+	await until( () => window.weeline.clipboard.has(), 'the clipboard' );
+	await openMany( [ HEAD, PLAIN, BTN ] );
+	ok( await page.locator( '.weeline-panel__copy' ).isDisabled(), 'Copy is for one element' );
+	await page.locator( '.weeline-panel__paste' ).click();
+	await allRead( [ HEAD, PLAIN, BTN ], 'weeline_loop', [ 'float', 'float', 'float' ], 'pasted on all' );
+	await undo();
+	await allRead( [ HEAD, PLAIN, BTN ], 'weeline_type', [ 'reveal', '', 'reveal' ], 'one undo of the paste' );
+} );
+
+test( 'Several: Weeline’s right-click entry keeps the selection it is pressed on', async () => {
+	await openMany( [ HEAD, PLAIN ] );
+	await page.evaluate( () => window.weeline.panel.close() );
+	await page.frameLocator( '#elementor-preview-iframe' ).locator( `.elementor-element-${ PLAIN }` ).click( { button: 'right' } );
+	const entry = page.locator( '.elementor-context-menu:visible .elementor-context-menu-list__item', { hasText: /effect|motion/i } ).first();
+	await entry.waitFor( { timeout: 6000 } );
+	await entry.click();
+	await until( () => /^2 elements$/.test( Alpine.$data( document.querySelector( '.weeline-panel' ) ).element ), 'the panel on both' );
+} );
+
 test( 'Live Preview: the shared row switches weeline_editor_preview; Off on mobile is beside it', async () => {
 	await openPanel( HEAD );
 	const labels = await page.evaluate( () => [ ...document.querySelectorAll( '.weeline-panel__shared .weeline-panel__label > span:first-child' ) ].map( ( n ) => n.textContent.trim() ) );
