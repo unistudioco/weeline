@@ -303,11 +303,11 @@ test( 'clearProps: a cleared transform leaves nothing for the next move to bring
         return { cleared, after: el.style.transform };
     } );
     ok( ! r.cleared, `nothing inline after clearing (${ r.cleared })` );
-    // rotateZ is the kit's off-grid turn (OFF_GRID), square again at rest: not a stale part.
+    // skew( x, y ) is the kit's off-grid lean (OFF_GRID), square again at rest: not a stale part.
     ok( ! /scale|rotate\(/.test( r.after ), `the next move carries no stale scale or rotation (${ r.after })` );
 } );
 
-test( 'Off grid: a move turns its elements a hair (OFF_GRID) while it runs, square again at rest; plain objects, opacity-only tweens and fixed elements untouched', async () => {
+test( 'Off grid: a move leans its elements a hair (OFF_GRID) while it runs, square again at rest; plain objects, opacity-only tweens and fixed elements untouched', async () => {
     const page = await fresh();
     await setup( page, '<div class="box" id="og"></div><div class="box" id="og2"></div><div style="position:fixed;top:0"><div class="box" id="og3"></div></div>' );
     const r = await page.evaluate( () => {
@@ -329,12 +329,12 @@ test( 'Off grid: a move turns its elements a hair (OFF_GRID) while it runs, squa
         to( fixed, { y: { from: 20, to: 0 }, duration: 1, autoplay: false } ).seek( 0.5 );
         return { OFF_GRID, during, after: el.style.transform, plainKeys: Object.keys( plain ), fading, step: fade.style.transform, fixed: fixed.style.transform };
     } );
-    ok( r.during.includes( `rotateZ(${ r.OFF_GRID }deg)` ), `turned while moving (${ r.during })` );
-    ok( /rotateZ\(0deg\)/.test( r.after ), `square at rest (${ r.after })` );
-    eq( r.plainKeys.join(), 'x', 'a plain object gets no rotateZ' );
+    ok( r.during.includes( `skew(0deg, ${ r.OFF_GRID }deg)` ), `leaning while moving (${ r.during })` );
+    ok( /skew\(0deg(, 0deg)?\)/.test( r.after ), `square at rest (${ r.after })` );
+    eq( r.plainKeys.join(), 'x', 'a plain object gets no lean' );
     eq( r.fading, '', 'an opacity-only tween writes no transform' );
-    ok( r.step.includes( `rotateZ(${ r.OFF_GRID }deg)` ), `a Timeline step that scales is turned too (${ r.step })` );
-    ok( ! /rotateZ/.test( r.fixed ), `not inside a fixed element, where the turn makes it worse (${ r.fixed })` );
+    ok( r.step.includes( `skew(0deg, ${ r.OFF_GRID }deg)` ), `a Timeline step that scales leans too (${ r.step })` );
+    ok( ! /skew/.test( r.fixed ), `not inside a fixed element, where the lean makes it worse (${ r.fixed })` );
 } );
 
 test( 'Off grid: square again when a move has played back to its start, on a timeline or alone, and turned while it goes (Q-164)', async () => {
@@ -374,17 +374,63 @@ test( 'Off grid: square again when a move has played back to its start, on a tim
     return page;
 } );
 
+test( 'Off grid: never with a blur (Chrome drops text that is both), on the element, a parent or a child, together or apart, and leaning again after', async () => {
+    const page = await fresh();
+    await setup( page, '<div class="box" id="b1"></div><div class="box" id="b2"></div><div id="b3"><div class="box" id="b3c"></div></div><div id="b4"><div class="box" id="b4c"></div></div><div class="box" id="b5" style="filter:blur(1px)"></div><div class="box" id="b6"></div>' );
+    const r = await page.evaluate( () => {
+        const { to, timeline, set } = window.kit;
+        const q = ( id ) => document.getElementById( id );
+        const leans = ( el ) => /skew\(0deg, 0\.05deg\)/.test( el.style.transform );
+        const half = { duration: 1, autoplay: false };
+        const move = { y: { from: 20, to: 0 } };
+        const blur = { filter: { from: 'blur(4px)', to: 'blur(1px)' } };
+        const out = {};
+        to( q( 'b1' ), { ...move, ...blur, ...half } ).seek( 0.5 );
+        out.together = leans( q( 'b1' ) );
+        // Apart, as Keyframes write them: the move is built before the blur.
+        const tl = timeline( { autoplay: false } );
+        tl.add( q( 'b2' ), { ...move, duration: 1 }, 0 );
+        tl.add( q( 'b2' ), { ...blur, duration: 1 }, 0 );
+        tl.seek( 0.5 );
+        out.apart = leans( q( 'b2' ) );
+        const parent = to( q( 'b3' ), { ...move, ...half } );
+        parent.seek( 0.2 );
+        out.before = leans( q( 'b3' ) );
+        set( q( 'b3c' ), { filter: 'blur(3px)' } );
+        parent.seek( 0.4 );
+        out.child = leans( q( 'b3' ) );
+        q( 'b3c' ).style.filter = '';
+        parent.seek( 0.6 );
+        out.after = leans( q( 'b3' ) );
+        // Once a blur is over, a later move (a hover) leans again.
+        to( q( 'b1' ), { ...blur, ...half } ).seek( 1 );
+        q( 'b1' ).style.filter = '';
+        to( q( 'b1' ), { scale: 1.1, ...half } ).seek( 0.5 );
+        out.later = leans( q( 'b1' ) );
+        const child = to( q( 'b4c' ), { ...move, ...half } );
+        to( q( 'b4' ), { ...blur, ...half } ).seek( 0.5 );
+        child.seek( 0.5 );
+        out.parent = leans( q( 'b4c' ) );
+        to( q( 'b5' ), { ...move, ...half } ).seek( 0.5 );
+        out.css = leans( q( 'b5' ) );
+        to( q( 'b6' ), { ...move, filter: { from: 'brightness(0.5)', to: 'brightness(1)' }, ...half } ).seek( 0.5 );
+        out.brightness = leans( q( 'b6' ) );
+        return out;
+    } );
+    eq( JSON.stringify( r ), JSON.stringify( { together: false, apart: false, before: true, child: false, after: true, later: true, parent: false, css: false, brightness: true } ), 'leans only where nothing near is blurred' );
+} );
+
 test( 'Off grid: text the kit scales grows evenly, frame to frame (no pixel-snapped baselines)', async () => {
     const page = await fresh( { width: 720, height: 300 } );
     await page.addStyleTag( { content: 'html,body{background:#fff!important}' } );
     await setup( page, '<div id="sh" style="position:absolute;top:0;left:0;width:720px;height:300px;display:flex;align-items:center;justify-content:center"><h1 style="margin:0;font:600 58px/1.08 -apple-system,Helvetica,sans-serif;color:#000;text-align:center">Your only limit<br>is your creativity.</h1></div>' );
-    // `flat`: the same move square (rotateZ 0), as Chrome draws it without the turn.
+    // `flat`: the same move square (skew 0), as Chrome draws it without the lean.
     const roughnessOf = async ( flat ) => {
         const spread = [];
         await page.evaluate( ( f ) => {
             const el = document.getElementById( 'sh' );
             const params = { scale: { from: 1, to: 1.0175 }, duration: 1, ease: 'linear', autoplay: false };
-            if ( f ) params.rotateZ = 0;
+            if ( f ) params.skew = '0deg, 0deg';
             window.__sh = window.kit.to( el, params );
         }, flat );
         for ( let i = 0; i < 26; i++ ) {
@@ -1621,13 +1667,13 @@ async function startScrollEffects( page ) {
     await frames( page, 1 );
 }
 
-/** An element's pose, read from its computed style (less the kit's off-grid turn while it moves). */
+/** An element's pose, read from its computed style (less the kit's off-grid lean while it moves). */
 const poseOf = ( page, sel = '#e' ) => page.evaluate( ( s ) => {
     const el = document.querySelector( s );
     const cs = getComputedStyle( el );
     const m = new DOMMatrixReadOnly( cs.transform );
     const blur = /blur\(([\d.]+)px\)/.exec( cs.filter );
-    const turn = /rotateZ\((-?[\d.]+)deg\)/.exec( el.style.transform );
+    const turn = /skew\(0deg, (-?[\d.]+)deg\)/.exec( el.style.transform );
     return { x: m.m41, y: m.m42, rot: Math.atan2( m.b, m.a ) * 180 / Math.PI - ( turn ? Number( turn[ 1 ] ) : 0 ), scale: Math.hypot( m.a, m.b ), opacity: Number( cs.opacity ), blur: blur ? Number( blur[ 1 ] ) : 0 };
 }, sel );
 
@@ -3454,6 +3500,83 @@ test( 'Animated Text, Split Reveal by lines: a start before the fonts are ready 
         }
     }
     return fresh();
+} );
+
+test( 'Timeline: a Split child by lines stays hidden while the fonts load, then plays from its start pose; reduced motion never hides it, Fade only does', async () => {
+    const line = '<p id="t" data-weeline-split="from: {y: 40, opacity: 0}; duration: 0.5; ease: \'linear\'; type: lines; position: 0.5">one two three</p>';
+    const seen = ( page ) => page.evaluate( () => ( { vis: getComputedStyle( $( '#t' ) ).visibility, inline: $( '#t' ).style.visibility, lines: [ ...document.querySelectorAll( '.weeline-split-line' ) ].map( ( l ) => +getComputedStyle( l ).opacity ) } ) );
+    const run = async ( how, reduced ) => {
+        const page = await fresh( { reduced } );
+        await setup( page, `<div id="o" data-weeline-timeline="${ how }"><div class="box" id="b" data-weeline-motion="from: {x: 100}; duration: 0.4; position: 0"></div>${ line }</div>` );
+        await holdFonts( page );
+        await page.evaluate( () => window.motionTimelines.initTimelines( document.getElementById( 'stage' ) ) );
+        await frames( page, 3 );
+        return page;
+    };
+    for ( const how of [ 'trigger: load', 'visible: true' ] ) {
+        const page = await run( how );
+        const waiting = await seen( page );
+        ok( 'hidden' === waiting.vis && ! waiting.lines.length, `${ how }: hidden while its lines wait for the fonts: ${ JSON.stringify( waiting ) }` );
+        await releaseFonts( page );
+        await frames( page, 2 );
+        const split = await seen( page );
+        ok( '' === split.inline && split.lines.length >= 1 && split.lines.every( ( v ) => v < 0.05 ), `${ how }: split, and in its start pose until its turn: ${ JSON.stringify( split ) }` );
+        await step( page, 2 );
+        const done = await seen( page );
+        ok( 'visible' === done.vis && done.lines.every( ( v ) => 1 === v ), `${ how }: ends fully visible: ${ JSON.stringify( done ) }` );
+        await page.evaluate( () => window.motionTimelines.destroyTimelines( document.getElementById( 'stage' ) ) );
+        ok( '' === ( await seen( page ) ).inline, `${ how }: nothing left on it after destroy` );
+        await page.ctx.close();
+    }
+    const gone = await run( 'trigger: load' );
+    await gone.evaluate( () => window.motionTimelines.destroyTimelines( document.getElementById( 'stage' ) ) );
+    ok( 'visible' === ( await seen( gone ) ).vis, 'destroyed before the fonts come: shown again' );
+    await gone.ctx.close();
+    const once = await run( 'trigger: load', true );
+    ok( 'visible' === ( await seen( once ) ).vis, 'reduced motion: the text is never hidden (nothing held it before)' );
+    await once.ctx.close();
+    const fade = await run( "trigger: load; reduced: 'fade'", true );
+    ok( 'hidden' === ( await seen( fade ) ).vis, 'reduced motion, Fade only: hidden until its fade, as the page held it' );
+    return fade;
+} );
+
+test( 'Timeline: a Split child whose fonts come after the Timeline has ended is shown, not left in its start pose', async () => {
+    const line = '<p id="t" data-weeline-split="from: {y: 40, opacity: 0}; duration: 0.5; ease: \'linear\'; type: lines; position: 0.5">one two three</p>';
+    const box = '<div class="box" id="b" data-weeline-motion="from: {x: 100}; duration: 0.4; position: 0"></div>';
+    const shown = ( page ) => page.evaluate( () => ( { vis: getComputedStyle( $( '#t' ) ).visibility, lines: [ ...document.querySelectorAll( '.weeline-split-line' ) ].map( ( l ) => +getComputedStyle( l ).opacity ) } ) );
+    for ( const [ what, how, inner, reduced ] of [
+        [ 'on load', 'trigger: load', box + line, false ],
+        [ 'on load, reduced motion', 'trigger: load', box + line, true ],
+        [ 'nothing but the text', 'trigger: load', line, false ],
+        [ 'nothing but the text, reduced motion', 'trigger: load', line, true ],
+    ] ) {
+        const page = await fresh( { reduced } );
+        await setup( page, `<div id="o" data-weeline-timeline="${ how }">${ inner }</div>` );
+        await holdFonts( page );
+        await page.evaluate( () => window.motionTimelines.initTimelines( document.getElementById( 'stage' ) ) );
+        await step( page, 2 );
+        await releaseFonts( page );
+        await step( page, 2 );
+        const s = await shown( page );
+        ok( 'visible' === s.vis && s.lines.length && s.lines.every( ( v ) => 1 === v ), `${ what }: shown at the end: ${ JSON.stringify( s ) }` );
+        await page.ctx.close();
+    }
+    // Followed by the scroll: where the page stands, not where the shorter one did.
+    const page = await fresh();
+    await setup( page, `<div style="height:2000px"></div><div id="o" data-weeline-timeline="trigger: load">${ box }${ line }</div><div style="height:2000px"></div>` );
+    await holdFonts( page );
+    await page.evaluate( () => {
+        window.motionTimelines.initTimelines( document.getElementById( 'stage' ) );
+        const player = $( '#o' )._weelineTimelinePlayer;
+        window.scrollTo( 0, $( '#o' ).getBoundingClientRect().top + window.scrollY - 400 );
+        window.kit.scene( { trigger: $( '#o' ), start: 'top 600', end: 'top 200', scrub: 0.3, animation: player } );
+    } );
+    await step( page, 1 );
+    await releaseFonts( page );
+    await step( page, 1 );
+    const at = await page.evaluate( () => { const p = $( '#o' )._weelineTimelinePlayer; return p.currentTime / p.duration; } );
+    near( at, 0.5, 0.03, 'half way down the range: half way through the longer Timeline' );
+    return page;
 } );
 
 test( 'Animated Text, Split Reveal by lines: hover keeps the finished text readable while the fonts load; reduced motion leaves it alone', async () => {

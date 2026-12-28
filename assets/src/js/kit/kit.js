@@ -61,39 +61,108 @@ const MOVES = new Set( [ 'x', 'y', 'z', 'translateX', 'translateY', 'translateZ'
  * is only a move or a scale, it snaps the baselines of its text to whole
  * pixels: text that grows, slides or settles steps a pixel at a time and seems
  * to shiver (a Swing In also pops in its last frames, as its rotation reaches
- * 0). A turn Chrome counts as one stops that: below about 0.02° it doesn't
+ * 0). A lean Chrome counts as one stops that: below about 0.02° it doesn't
  * count (Skia's tolerance), and scaling down shrinks the angle it sees, so 0.05°,
  * half a pixel across a 600 px line, only while the move runs.
  *
+ * A lean (skew), not a turn (rotateZ), which it was up to 1.1.0, and never
+ * together with a blur: Chrome drops text that is blurred and not quite square,
+ * at some sizes of the blur, for as long as both last (a card's title went out
+ * as it settled and came back when the move ended). Measured 2026-12-28 on
+ * Chrome 159, on the GPU and on the CPU alike: three still cards, 16 blurs from
+ * 6 to 0.01 px: square, none lost a word; leaned 0.05°, at 7 of the 16; turned
+ * 0.05°, at 15. A lean on a parent of what is blurred does it too.
+ *
  * Measured on frames (2026-12-14), frame-to-frame roughness of scaling text at
  * 2x: 4.4 → 0.3 (1x: 6.2 → 0.6). Not on an element Chrome draws on a layer of
- * its own (fixed, sticky, will-change: transform): there the turn made it worse
+ * its own (fixed, sticky, will-change: transform): there a turn made it worse
  * (4.4 → 11.6), and will-change itself only helped at 1x.
  */
 export const OFF_GRID = 0.05;
 
+const BLUR = /blur\(/;
+
+// What Weeline blurs, noted as it starts to: a move can lean an element that
+// another animation blurs, or a parent or child of it.
+const blurred = new Set(); // WeakRefs
+const shown = new WeakMap(); // element → whether its latest blur has been written yet
+let blurs = 0; // goes up with every new one, so a move knows when to look again
+
+/** Whether these params animate or set a blur (a value, a pair, a list of steps; a function is taken for one). */
+const blursIn = ( p ) => !! p && [ p.filter, p.keyframes ].some( ( v ) => 'function' === typeof v || ( v && BLUR.test( JSON.stringify( v ) ) ) );
+
 /**
- * Whether Chrome draws `el` on a layer of its own (it, or an ancestor, is
- * fixed or sticky or set to will-change a transform): there the turn makes
- * text shiver more, not less.
+ * Note elements something blurs (their inline `filter`), so nothing leans them.
+ *
+ * @param {*}       targets Elements or a selector.
+ * @param {boolean} over    The blur has been written, or is gone: from here on the inline `filter` tells.
+ */
+export function noteBlur( targets, over = false ) {
+    utils.$( targets ).forEach( ( el ) => {
+        if ( ! ( el instanceof Element ) ) return;
+        const known = shown.has( el );
+        shown.set( el, over );
+        if ( known ) return;
+        blurred.add( new WeakRef( el ) );
+        blurs++;
+    } );
+}
+
+/**
+ * A check for one move, asked on every frame: is one of its elements blurred
+ * (now, or about to be), or inside or around something that is?
+ *
+ * @param {Element[]} list
+ * @return {() => boolean}
+ */
+function blurWatch( list ) {
+    let seen = -1;
+    let near = [];
+    return () => {
+        if ( seen !== blurs ) {
+            seen = blurs;
+            near = [];
+            blurred.forEach( ( ref ) => {
+                const b = ref.deref();
+                if ( ! b ) blurred.delete( ref );
+                else if ( list.some( ( el ) => b.contains( el ) || el.contains( b ) ) ) near.push( b );
+            } );
+        }
+        // A blur that is still to come counts: in its first frame the move may be
+        // written before it, and that frame would lose the text.
+        return near.some( ( b ) => {
+            if ( ! BLUR.test( b.style.filter ) ) return ! shown.get( b );
+            shown.set( b, true );
+            return true;
+        } );
+    };
+}
+
+/**
+ * Whether `el` must stay square: Chrome draws it on a layer of its own (it, or
+ * an ancestor, is fixed or sticky or set to will-change a transform), where the
+ * lean makes text shiver more, not less; or the page's own CSS blurs it.
  *
  * @param {Element} el
  * @return {boolean}
  */
-function onOwnLayer( el ) {
+function staysSquare( el ) {
     for ( let n = el; n && n.nodeType === 1; n = n.parentElement ) {
         const cs = getComputedStyle( n );
-        if ( 'fixed' === cs.position || 'sticky' === cs.position || /transform/.test( cs.willChange ) ) return true;
+        if ( 'fixed' === cs.position || 'sticky' === cs.position || /transform/.test( cs.willChange ) || BLUR.test( cs.filter ) ) return true;
     }
     return false;
 }
+
+/** The lean as the engine writes it: `skew( x, y )`, a part of the transform no effect uses (they skew with skewX and skewY). */
+const leaning = ( deg ) => `0deg, ${ deg }deg`;
 
 /** An ease for a value that is on from the first moment of a move and off at its start. */
 const started = ( progress ) => ( progress > 0 ? 1 : 0 );
 
 /**
- * Add the off-grid turn to params that move elements, square again when the
- * move completes (at rest a turned image or hairline would stay a touch soft)
+ * Add the off-grid lean to params that move elements, square again when the
+ * move completes (at rest a leaning image or hairline would stay a touch soft)
  * and at its very start: a hover played back rests there, and Anime tells no
  * step of a timeline that it has come back to it (Q-164).
  * Not for plain objects, a raw `transform` string, params that turn on the Z
@@ -104,18 +173,29 @@ const started = ( progress ) => ( progress > 0 ? 1 : 0 );
  * @return {Object}
  */
 function offGrid( targets, p ) {
-    if ( ! p || 'object' !== typeof p || 'rotateZ' in p || 'transform' in p || ! Object.keys( p ).some( ( k ) => MOVES.has( k ) ) ) return p;
+    if ( blursIn( p ) ) {
+        noteBlur( targets );
+        const done = p.onComplete;
+        return {
+            ...p,
+            onComplete: ( anim ) => {
+                noteBlur( targets, true );
+                if ( done ) done( anim );
+            },
+        };
+    }
+    if ( ! p || 'object' !== typeof p || 'rotateZ' in p || 'skew' in p || 'transform' in p || ! Object.keys( p ).some( ( k ) => MOVES.has( k ) ) ) return p;
     const list = utils.$( targets );
     if ( ! list.length || ! list.every( ( el ) => el instanceof Element ) ) return p;
     // Pieces of one text share their ancestors: the first one answers for all.
-    if ( onOwnLayer( list[ 0 ] ) ) return p;
-    const turn = `${ OFF_GRID }deg`;
+    if ( staysSquare( list[ 0 ] ) ) return p;
+    const isBlurred = blurWatch( list );
     const own = p.onComplete;
     return {
         ...p,
-        rotateZ: { from: '0deg', to: turn, ease: started },
+        skew: { from: leaning( 0 ), to: leaning( OFF_GRID ), ease: ( progress ) => ( isBlurred() ? 0 : started( progress ) ) },
         onComplete: ( anim ) => {
-            utils.set( list, { rotateZ: 0 } );
+            utils.set( list, { skew: leaning( 0 ) } );
             if ( own ) own( anim );
         },
     };
@@ -155,6 +235,7 @@ export function fromTo( targets, fromProps, toProps = {} ) {
  * animated from), and those two keys would become properties to animate.
  */
 export function set( targets, props ) {
+    if ( blursIn( props ) ) noteBlur( targets, true );
     return utils.set( targets, { ...props } );
 }
 
@@ -186,7 +267,10 @@ export function timeline( props = {} ) {
     tl.add = ( a1, a2, a3 ) => add( a1, a2 && 'object' === typeof a2 && ! Array.isArray( a2 ) ? offGrid( a1, params( a2 ) ) : a2, a3 );
     // A set step gets a copy, as set() does: Anime writes into the object.
     const setStep = tl.set.bind( tl );
-    tl.set = ( targets, props, position ) => setStep( targets, props ? { ...props } : props, position );
+    tl.set = ( targets, props, position ) => {
+        if ( blursIn( props ) ) noteBlur( targets );
+        return setStep( targets, props ? { ...props } : props, position );
+    };
     return tl;
 }
 
@@ -226,7 +310,7 @@ export function cleanInline( animation ) {
 }
 
 // Every transform part the engine keeps a record of, per element.
-const TRANSFORM_PARTS = [ 'perspective', 'translateX', 'translateY', 'translateZ', 'rotate', 'rotateX', 'rotateY', 'rotateZ', 'scale', 'scaleX', 'scaleY', 'scaleZ', 'skewX', 'skewY' ];
+const TRANSFORM_PARTS = [ 'perspective', 'translateX', 'translateY', 'translateZ', 'rotate', 'rotateX', 'rotateY', 'rotateZ', 'scale', 'scaleX', 'scaleY', 'scaleZ', 'skew', 'skewX', 'skewY' ];
 // Names that mean "the transform" in what Weeline passes (the kit's and the earlier engine's).
 const TRANSFORM_WORDS = new Set( [ 'transform', 'x', 'y', 'z', 'xPercent', 'yPercent', 'scale', 'scaleX', 'scaleY', 'rotate', 'rotation', 'rotationX', 'rotationY', 'rotateX', 'rotateY', 'skewX', 'skewY', 'transformPerspective', 'perspective', ...TRANSFORM_PARTS ] );
 const kebab = ( name ) => name.replace( /[A-Z]/g, ( m ) => `-${ m.toLowerCase() }` );
@@ -255,7 +339,7 @@ export function clearProps( targets, props = 'all' ) {
             el.style.removeProperty( 'transform' );
             // Seed every part at rest with no inline value behind it, then
             // clean: the engine deletes each part from its record.
-            const reset = utils.set( el, Object.fromEntries( TRANSFORM_PARTS.map( ( p ) => [ p, p.startsWith( 'scale' ) ? 1 : 0 ] ) ) );
+            const reset = utils.set( el, Object.fromEntries( TRANSFORM_PARTS.map( ( p ) => [ p, p.startsWith( 'scale' ) ? 1 : 'skew' === p ? leaning( 0 ) : 0 ] ) ) );
             utils.cleanInlineStyles( reset );
             el.style.removeProperty( 'transform' );
         }

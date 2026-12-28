@@ -409,6 +409,7 @@ class Scene {
 
     seek( p ) {
         const a = this.o.animation;
+        this.length = a.duration;
         a.seek( p * a.duration );
     }
 
@@ -416,7 +417,8 @@ class Scene {
         const dt = this.lastTick ? Math.min( 0.1, ( now - this.lastTick ) / 1000 ) : 0;
         this.lastTick = now;
         const s = this.smooth;
-        if ( s.current === s.target ) return;
+        // An animation rebuilt to another length (its text split again) stands elsewhere now.
+        if ( s.current === s.target && ! ( this.length !== undefined && this.o.animation?.duration !== this.length ) ) return;
         const k = 1 - Math.exp( -dt / ( this.o.scrub * SCRUB_TAU ) );
         s.current += ( s.target - s.current ) * k;
         if ( Math.abs( s.target - s.current ) < 1e-5 ) s.current = s.target;

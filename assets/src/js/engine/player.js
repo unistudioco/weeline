@@ -15,6 +15,10 @@ import { prefersReducedMotion } from '../kit/index.js';
  * reverted animation's time can't be trusted. So: snapshot(), revert, build,
  * attach(): attach() uses the snapshot when there is one.
  *
+ * One that had ended stays ended, however long the new one is (text split by
+ * lines joins once its font is here, and a narrower text has more lines): its
+ * late pieces would wait in their start pose for a play that never comes.
+ *
  * The kit's scroll scenes drive it like an animation: play, pause, reverse,
  * restart, seek, duration. Timelines and standalone Keyframes use one too, so
  * the keyframes rebuilder (motion-engine.js) puts them back where they were.
@@ -28,11 +32,20 @@ export function createPlayer( { settles = false } = {} ) {
     let playing = false;
     let time = 0;
     let saved = null;
-    // finish() before there is an animation: attach() completes the new one.
+    // finish() was called and nothing moved it since: attach() completes the new one.
     let ended = false;
     const waiting = [];
 
-    const read = ( a ) => ( { t: a.currentTime, playing: ! a.paused && ! a.completed, reversed: !! a.reversed } );
+    const read = ( a ) => {
+        // Nothing in it yet (all its text waits for fonts): it is over before it began.
+        const empty = ! ( a.duration > 0 );
+        return {
+            t: a.currentTime,
+            playing: empty ? playing : ! a.paused && ! a.completed,
+            reversed: !! a.reversed,
+            over: ! empty && ! a.reversed && a.currentTime >= a.duration,
+        };
+    };
 
     const player = {
         /** Remember where the current animation is, before it is reverted. */
@@ -46,8 +59,7 @@ export function createPlayer( { settles = false } = {} ) {
             const state = saved || ( anim ? read( anim ) : { t: time, playing, reversed: false } );
             saved = null;
             anim = next;
-            if ( ended ) {
-                ended = false;
+            if ( ended || state.over ) {
                 anim.complete?.();
                 waiting.splice( 0 ).forEach( ( fn ) => anim.then( fn ) );
                 return player;
@@ -71,22 +83,24 @@ export function createPlayer( { settles = false } = {} ) {
         play() {
             if ( settles && prefersReducedMotion() ) return player.finish();
             playing = true;
+            ended = false;
             anim?.play();
             return player;
         },
         /** Jump to the end and stop (see `settles`). */
         finish() {
             playing = false;
-            if ( anim ) anim.complete?.();
-            else ended = true;
+            ended = true;
+            anim?.complete?.();
             return player;
         },
         pause() { playing = false; anim?.pause(); return player; },
         resume() { return player.play(); },
-        reverse() { anim?.reverse(); return player; },
+        reverse() { ended = false; anim?.reverse(); return player; },
         restart() {
             if ( settles && prefersReducedMotion() ) return player.finish();
             playing = true;
+            ended = false;
             anim?.restart();
             return player;
         },

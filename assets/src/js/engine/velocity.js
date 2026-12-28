@@ -30,7 +30,7 @@
  * Loaded only on a page that has `data-weeline-velocity-skew` (engine/index.js
  * imports it when the first one turns up), so other pages never download it.
  */
-import { follower, onFrame, whenMedia, clamp, easeFunction } from '../kit/index.js';
+import { follower, onFrame, whenMedia, clamp, easeFunction, noteBlur } from '../kit/index.js';
 import { parseModuleAttr } from './dsl.js';
 import { eachSafely } from './dom.js';
 import { leanBase, leanProp } from './lean.js';
@@ -155,7 +155,10 @@ function apply( el, c, p, lean ) {
         el.style.setProperty( BLUR, `${ p.blur }px` );
         // Added to whatever filter the element has (Scroll Effects' own read
         // CSS variables), and again if something writes the filter anew.
-        if ( ! el.style.filter.includes( BLUR ) ) el.style.filter = `${ el.style.filter } blur(var(${ BLUR }, 0px))`.trim();
+        if ( ! el.style.filter.includes( BLUR ) ) {
+            noteBlur( el );
+            el.style.filter = `${ el.style.filter } blur(var(${ BLUR }, 0px))`.trim();
+        }
     }
 }
 
@@ -166,6 +169,7 @@ function unapply( el, c ) {
     if ( c.blur ) {
         el.style.removeProperty( BLUR );
         el.style.filter = el.style.filter.replace( `blur(var(${ BLUR }, 0px))`, '' ).trim();
+        noteBlur( el, true );
     }
 }
 

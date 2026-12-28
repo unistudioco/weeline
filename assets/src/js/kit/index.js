@@ -7,7 +7,7 @@
  * (smooth, in-out, expo, sharp, overshoot, elastic, bounce, linear), CSS
  * curves, and the standard family names (see ease.js).
  */
-export { DEFAULTS, OFF_GRID, to, fromTo, set, kill, cleanInline, clearProps, timeline, stagger, holdDrawing, prefersReducedMotion, atOwnSpeed, clamp, lerp, damp, random, mapRange, snap, round, wrap, tools } from './kit.js';
+export { DEFAULTS, OFF_GRID, to, fromTo, set, kill, cleanInline, clearProps, noteBlur, timeline, stagger, holdDrawing, prefersReducedMotion, atOwnSpeed, clamp, lerp, damp, random, mapRange, snap, round, wrap, tools } from './kit.js';
 export { ease, easeFunction, DEFAULT_EASE } from './ease.js';
 export { onFrame, onFrameStart, after, adoptLenis, startClock } from './clock.js';
 export { scene, batch, refreshScenes, queueRefresh, parsePosition, allScenes } from './scroll.js';

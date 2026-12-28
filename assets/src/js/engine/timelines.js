@@ -346,13 +346,18 @@ function layoutOnto( tl, undo, timelineEl, children, splits, o ) {
         if ( gatedOff( config ) ) return;
         const targets = asArray( isSplit ? splits.get( child ).pieces() : resolveTarget( child, config, false ) );
         // Split text waiting for fonts has no pieces yet; the layout runs again
-        // once it splits. A dimmed entrance (Dim In) waits dim meanwhile,
-        // unless reduced motion plays it at once or as a fade from nothing.
+        // once it splits. Until then it is kept out of sight, as the page held
+        // it: the hold may be lifted before the fonts are here, and the text
+        // would show finished before its turn. A dimmed entrance (Dim In)
+        // waits dim instead. Not where reduced motion plays the Timeline at
+        // once (the text was never held there), but a fade from nothing hides
+        // even a dimmed one.
         if ( ! targets.length ) {
-            const dim = isSplit && ! o.reduce ? dimOf( child ) : '';
-            if ( dim ) {
-                child.style.opacity = dim;
-                undo.push( () => child.style.removeProperty( 'opacity' ) );
+            if ( isSplit && ( ! o.reduce || o.fadeOnly ) ) {
+                const dim = o.fadeOnly ? '' : dimOf( child );
+                const [ prop, value ] = dim ? [ 'opacity', dim ] : [ 'visibility', 'hidden' ];
+                child.style.setProperty( prop, value );
+                undo.push( () => child.style.removeProperty( prop ) );
             }
             return;
         }
