@@ -9,8 +9,8 @@
     "file": "assets/i18n-SgabxwNO.js",
     "name": "i18n"
   },
-  "_lean-DObiirrl.js": {
-    "file": "assets/lean-DObiirrl.js",
+  "_lean-D2qKsx5w.js": {
+    "file": "assets/lean-D2qKsx5w.js",
     "name": "lean",
     "imports": [
       "js/frontend.js"
@@ -51,7 +51,7 @@
     ]
   },
   "js/canvas.js": {
-    "file": "assets/canvas-C0uWOomh.js",
+    "file": "assets/canvas-BKLo9eRi.js",
     "name": "canvas",
     "src": "js/canvas.js",
     "isEntry": true,
@@ -60,7 +60,7 @@
     ]
   },
   "js/editor.js": {
-    "file": "assets/editor-BcchfuAr.js",
+    "file": "assets/editor-tbt22dLW.js",
     "name": "editor",
     "src": "js/editor.js",
     "isEntry": true,
@@ -74,11 +74,11 @@
       "js/editor/library-gallery.js"
     ],
     "css": [
-      "assets/editor-4tGxXmD0.css"
+      "assets/editor-CeuJkaOE.css"
     ]
   },
   "js/editor/library-gallery.js": {
-    "file": "assets/library-gallery-DzoAirGh.js",
+    "file": "assets/library-gallery-D41ylNpF.js",
     "name": "library-gallery",
     "src": "js/editor/library-gallery.js",
     "isDynamicEntry": true,
@@ -91,7 +91,7 @@
     ]
   },
   "js/engine/animated-text.js": {
-    "file": "assets/animated-text-Bc3s0YII.js",
+    "file": "assets/animated-text-BTRILulA.js",
     "name": "animated-text",
     "src": "js/engine/animated-text.js",
     "isDynamicEntry": true,
@@ -100,7 +100,7 @@
     ]
   },
   "js/engine/draw.js": {
-    "file": "assets/draw-BdduVTpl.js",
+    "file": "assets/draw-CxnZLLAH.js",
     "name": "draw",
     "src": "js/engine/draw.js",
     "isDynamicEntry": true,
@@ -108,8 +108,17 @@
       "js/frontend.js"
     ]
   },
+  "js/engine/image.js": {
+    "file": "assets/image-hTQkRnmk.js",
+    "name": "image",
+    "src": "js/engine/image.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "js/frontend.js"
+    ]
+  },
   "js/engine/mouse.js": {
-    "file": "assets/mouse-DxNs8_W9.js",
+    "file": "assets/mouse-CUGaXRc2.js",
     "name": "mouse",
     "src": "js/engine/mouse.js",
     "isDynamicEntry": true,
@@ -117,28 +126,37 @@
       "js/frontend.js"
     ]
   },
+  "js/engine/parallax.js": {
+    "file": "assets/parallax-CcPQw7YY.js",
+    "name": "parallax",
+    "src": "js/engine/parallax.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "js/frontend.js"
+    ]
+  },
   "js/engine/scroll-effects.js": {
-    "file": "assets/scroll-effects-3RL0nJel.js",
+    "file": "assets/scroll-effects-DVQcc4E_.js",
     "name": "scroll-effects",
     "src": "js/engine/scroll-effects.js",
     "isDynamicEntry": true,
     "imports": [
       "js/frontend.js",
-      "_lean-DObiirrl.js"
+      "_lean-D2qKsx5w.js"
     ]
   },
   "js/engine/velocity.js": {
-    "file": "assets/velocity-SJ31veR6.js",
+    "file": "assets/velocity-s3YFQG41.js",
     "name": "velocity",
     "src": "js/engine/velocity.js",
     "isDynamicEntry": true,
     "imports": [
       "js/frontend.js",
-      "_lean-DObiirrl.js"
+      "_lean-D2qKsx5w.js"
     ]
   },
   "js/frontend.js": {
-    "file": "assets/frontend-D3FNUJCQ.js",
+    "file": "assets/frontend-iDZqvDIX.js",
     "name": "frontend",
     "src": "js/frontend.js",
     "isEntry": true,
@@ -151,10 +169,12 @@
       "js/engine/draw.js",
       "js/engine/animated-text.js",
       "js/engine/scroll-effects.js",
+      "js/engine/image.js",
+      "js/engine/parallax.js",
       "../../node_modules/lenis/dist/lenis.mjs"
     ],
     "css": [
-      "assets/frontend-7HmdYj38.css"
+      "assets/frontend-B3qgI_UL.css"
     ]
   }
 }

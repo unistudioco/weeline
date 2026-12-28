@@ -12,6 +12,7 @@ namespace Weeline\Site;
 
 use Weeline\Elementor\Draw;
 use Weeline\Elementor\Module;
+use Weeline\Elementor\Vocabulary;
 use Weeline\Settings;
 use Weeline\Support\ElementorContext;
 
@@ -126,7 +127,9 @@ final class SiteMotion {
 			. ( $reduced ? '@media (prefers-reduced-motion:reduce){' . implode( ',', $reduced ) . '{visibility:hidden}}' : '' )
 			. self::dim_css( $held['motion'] )
 			. self::draw_hold_css()
-			. self::animated_text_hold_css();
+			. self::animated_text_hold_css()
+			. self::image_hold_css()
+			. self::parallax_hold_css();
 	}
 
 	/**
@@ -391,6 +394,59 @@ final class SiteMotion {
 		}
 
 		return '@media (prefers-reduced-motion:no-preference){' . implode( ',', $held ) . '{visibility:hidden}}';
+	}
+
+	/**
+	 * The Image widget's Reveal: its frame is hidden until the engine has put it
+	 * in its start pose (engine/image.js). Never the caption, so the layout and
+	 * the text stay. Not under reduced motion, where nothing is revealed.
+	 */
+	private static function image_hold_css(): string {
+		return '@media (prefers-reduced-motion:no-preference){.weeline-motion-hold [data-weeline-image] .weeline-image__frame{visibility:hidden}}';
+	}
+
+	/**
+	 * Image Parallax: a picture is drawn at its zoom from the first paint, so
+	 * it does not grow when the engine starts moving it (engine/parallax.js).
+	 * Shown, never hidden: it may be the page's largest paint.
+	 *
+	 * The zoom is `--weeline-px-zoom` on the element (Elementor\Module). An
+	 * element with a device gate (`media:`) has none and is left alone; so is
+	 * a Container's background, whose layer only the engine makes.
+	 */
+	private static function parallax_hold_css(): string {
+		return '@media (prefers-reduced-motion:no-preference){.weeline-motion-hold [data-weeline-parallax^="on: image"] img{'
+			. self::parallax_pose( 'var(--weeline-px-zoom,1)' ) . '}}';
+	}
+
+	/**
+	 * A picture zoomed in place: scaled, with a mask that keeps its own frame.
+	 *
+	 * @param string $zoom The zoom, a CSS number.
+	 */
+	public static function parallax_pose( string $zoom ): string {
+		$css = 'scale:' . $zoom . ';';
+
+		foreach ( array( '-webkit-mask', 'mask' ) as $mask ) {
+			$css .= $mask . ':linear-gradient(#000,#000) 50% 50%/calc(100%/' . $zoom . ') calc(100%/' . $zoom . ') no-repeat;';
+		}
+
+		return $css;
+	}
+
+	/**
+	 * How much larger Image Parallax draws a picture, as a CSS number; '' for
+	 * a value with none to draw before the engine runs (a Container's
+	 * background, a device gate).
+	 *
+	 * @param string $value A `data-weeline-parallax` value (ScrollTab::parallax_value()).
+	 */
+	public static function parallax_zoom( string $value ): string {
+		if ( str_contains( $value, 'media:' ) || ! preg_match( '/^on: (?:image|frame); strength: ([0-9.]+);/', $value, $m ) ) {
+			return '';
+		}
+
+		return Vocabulary::number( round( 1 + (float) $m[1] / 50, 4 ) );
 	}
 
 	/**

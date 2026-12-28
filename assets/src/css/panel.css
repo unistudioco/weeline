@@ -1873,6 +1873,10 @@ body.weeline-panel-moving #elementor-panel {
 	--weeline-widget-icon: url('../widget-icons/animated-text.svg');
 }
 
+.weeline-widget-icon-image {
+	--weeline-widget-icon: url('../widget-icons/image.svg');
+}
+
 /*
  * The Weeline tile in the corner of every Weeline widget in the Elements
  * panel, where Elementor marks a Pro widget with its lock and a V4 one with its

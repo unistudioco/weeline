@@ -360,6 +360,18 @@ final class Fields {
 				'key'  => 'weeline_sfx_origin',
 				'type' => 'enum',
 			),
+			'scroll.parallax.on'        => array(
+				'key'  => 'weeline_parallax',
+				'type' => 'bool',
+			),
+			'scroll.parallax.strength'  => array(
+				'key'  => 'weeline_parallax_strength',
+				'type' => 'number',
+			),
+			'scroll.parallax.dir'       => array(
+				'key'  => 'weeline_parallax_dir',
+				'type' => 'enum',
+			),
 			'scroll.sticky.on'          => array(
 				'key'  => 'weeline_sticky',
 				'type' => 'bool',

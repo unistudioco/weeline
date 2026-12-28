@@ -410,16 +410,27 @@ function speedValue( vocab, s ) {
 	return parts.join( ' ' );
 }
 
+/** ScrollTab::parallax_value(). */
+function parallaxValue( s, on ) {
+	const strength = isNumeric( s.weeline_parallax_strength ?? null ) ? Math.max( 2, Math.min( 40, toFloat( s.weeline_parallax_strength ) ) ) : 12;
+	const dir = toText( s.weeline_parallax_dir ?? '' );
+	return 'on: ' + on + '; strength: ' + number( strength ) + '; dir: ' + ( [ 'fast', 'left', 'right' ].includes( dir ) ? dir : 'slow' ) + ';';
+}
+
 /**
- * ScrollTab::apply(). Scroll Effects are written only where they play
- * (`effects`, Module::previews()): Sticky and Velocity Skew always.
+ * ScrollTab::apply(). Scroll Effects and Image Parallax are written only where
+ * they play (`effects`, Module::previews()): Sticky and Velocity Skew always.
  */
-function scrollTab( vocab, s, resolved, media, effects ) {
+function scrollTab( vocab, s, resolved, media, effects, container ) {
 	const attrs = {};
 	const off = resolved.off && 'object' === typeof resolved.off ? resolved.off : {};
 
 	const scrollFx = effects ? scrollEffectsValue( vocab, s, resolved ) : '';
 	if ( '' !== scrollFx ) attrs[ 'data-weeline-scroll' ] = withMedia( scrollFx, media );
+
+	if ( effects && 'yes' === ( s.weeline_parallax ?? '' ) ) {
+		attrs[ 'data-weeline-parallax' ] = withMedia( parallaxValue( s, container ? 'background' : 'image' ), media );
+	}
 
 	if ( 'yes' === ( s.weeline_sticky ?? '' ) && ! off.sticky ) attrs[ 'data-weeline-sticky' ] = withMedia( stickyValue( s ), media );
 
@@ -513,6 +524,6 @@ export function attributes( s, { vocab, container = false, canvas = false, mobil
 		...( preview ? entranceTab( vocab, s, resolved, media, canvas, effectValues, timelineTriggers ) : {} ),
 		...( preview ? drawTab( vocab, s, media ) : {} ),
 		...( preview ? interactionTab( vocab, s, resolved, media, effectValues ) : {} ),
-		...scrollTab( vocab, s, resolved, media, preview ),
+		...scrollTab( vocab, s, resolved, media, preview, !! container ),
 	};
 }

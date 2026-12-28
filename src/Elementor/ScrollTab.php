@@ -27,7 +27,7 @@ defined( 'ABSPATH' ) || exit;
  * Module after these controls) and write their attributes through
  * `weeline_resolve`.
  *
- * Writes `data-weeline-scroll` (Scroll Effects), `data-weeline-sticky` (engine/sticky.js) and `data-weeline-velocity-skew`
+ * Writes `data-weeline-scroll` (Scroll Effects), `data-weeline-parallax` (engine/parallax.js), `data-weeline-sticky` (engine/sticky.js) and `data-weeline-velocity-skew`
  * (engine/velocity.js).
  */
 final class ScrollTab {
@@ -53,8 +53,79 @@ final class ScrollTab {
 
 		( new ScrollEffects() )->register( $element );
 
+		$this->register_parallax( $element );
 		$this->register_sticky( $element );
 		$this->register_speed( $element );
+	}
+
+	/**
+	 * Image Parallax: a picture, or a Container's background image, drifts
+	 * inside its frame.
+	 *
+	 * @param \Elementor\Controls_Stack $element The control stack being built.
+	 */
+	private function register_parallax( $element ): void {
+		$element->add_control(
+			'weeline_parallax',
+			array(
+				'label'        => esc_html__( 'Image Parallax', 'weeline' ),
+				'type'         => Controls_Manager::POPOVER_TOGGLE,
+				'return_value' => 'yes',
+				'separator'    => 'before',
+				'description'  => esc_html__( 'The picture drifts inside its frame as the page scrolls. On a Container, its background image does.', 'weeline' ),
+			)
+		);
+
+		$element->start_popover();
+
+		$on = array( 'weeline_parallax' => 'yes' );
+
+		$element->add_control(
+			'weeline_parallax_strength',
+			array(
+				'label'       => esc_html__( 'Strength (%)', 'weeline' ),
+				'type'        => Controls_Manager::NUMBER,
+				'default'     => 12,
+				'min'         => 2,
+				'max'         => 40,
+				'description' => esc_html__( 'How far it drifts. A stronger drift shows the picture larger, so its edges never come into view.', 'weeline' ),
+				'condition'   => $on,
+			)
+		);
+
+		$element->add_control(
+			'weeline_parallax_dir',
+			array(
+				'label'       => esc_html__( 'Moves', 'weeline' ),
+				'type'        => Controls_Manager::SELECT,
+				'default'     => 'slow',
+				'description' => esc_html__( 'Slower trails behind the page, Faster runs ahead of it. Left and Right drift sideways.', 'weeline' ),
+				'options'     => array(
+					'slow'  => esc_html__( 'Slower', 'weeline' ),
+					'fast'  => esc_html__( 'Faster', 'weeline' ),
+					'left'  => esc_html__( 'Left', 'weeline' ),
+					'right' => esc_html__( 'Right', 'weeline' ),
+				),
+				'condition'   => $on,
+			)
+		);
+
+		$element->end_popover();
+	}
+
+	/**
+	 * A `data-weeline-parallax` value (engine/parallax.js), for the effect and
+	 * the Image widget: `on: image; strength: 12; dir: slow;`
+	 *
+	 * @param string $on       'image', 'background' or 'frame' (the Image widget).
+	 * @param mixed  $strength The Strength setting.
+	 * @param mixed  $dir      The Moves setting.
+	 */
+	public static function parallax_value( string $on, $strength, $dir ): string {
+		$strength = is_numeric( $strength ) ? max( 2.0, min( 40.0, (float) $strength ) ) : 12.0;
+		$dir      = in_array( $dir, array( 'fast', 'left', 'right' ), true ) ? $dir : 'slow';
+
+		return 'on: ' . $on . '; strength: ' . Vocabulary::number( $strength ) . '; dir: ' . $dir . ';';
 	}
 
 	/**
@@ -356,7 +427,7 @@ final class ScrollTab {
 	 * @param bool                    $container Whether the element is a Container.
 	 * @return array<string, string>
 	 */
-	public function apply( $element, array $settings, array $resolved, string $media, bool $container ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- The signature Module calls; Weeline has no Container-only scroll effects.
+	public function apply( $element, array $settings, array $resolved, string $media, bool $container ): array {
 		$attrs = array();
 		$off   = (array) ( $resolved['off'] ?? array() );
 
@@ -364,6 +435,13 @@ final class ScrollTab {
 
 		if ( '' !== $scroll_fx ) {
 			$attrs['data-weeline-scroll'] = Dsl::with_media( $scroll_fx, $media );
+		}
+
+		if ( 'yes' === ( $settings['weeline_parallax'] ?? '' ) ) {
+			$attrs['data-weeline-parallax'] = Dsl::with_media(
+				self::parallax_value( $container ? 'background' : 'image', $settings['weeline_parallax_strength'] ?? null, $settings['weeline_parallax_dir'] ?? '' ),
+				$media
+			);
 		}
 
 		if ( 'yes' === ( $settings['weeline_sticky'] ?? '' ) && empty( $off['sticky'] ) ) {

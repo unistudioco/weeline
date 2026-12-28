@@ -170,6 +170,19 @@ export function registerFreeKinds() {
 			[ advanced, [ 'weeline_sticky_pin_spacing', 'weeline_sticky_zindex', 'weeline_sticky_markers' ] ],
 		],
 	} );
+	registerEffectKind( 'parallax', {
+		label: __( 'Image Parallax', 'weeline' ),
+		group: 'scroll',
+		key: 'weeline_parallax',
+		icon: () => 'image',
+		owns: prefix( 'weeline_parallax' ),
+		groups: [ [ '', [ 'weeline_parallax_strength', 'weeline_parallax_dir' ] ] ],
+		// A picture to move: an image, or a Container's background.
+		needs: hasPicture,
+		needsText: __( 'For images, and Containers with a background image', 'weeline' ),
+		blockedBy: ( c ) => ( IMAGE_WIDGET === typeOf( c ) ? __( 'This widget has its own Parallax, in its Content tab', 'weeline' ) : '' ),
+		notes: parallaxNotes,
+	} );
 	registerEffectKind( 'speed', {
 		label: __( 'Scroll Speed', 'weeline' ),
 		group: 'scroll',
@@ -247,6 +260,23 @@ function drawNotes( c ) {
 		notes.push( sprintf( _n( 'Needs a stroke: %d shape has no stroke and is not drawn. Fill-only artwork has no outline to draw.', 'Needs a stroke: %d shapes have no stroke and are not drawn. Fill-only artwork has no outline to draw.', skipped, 'weeline' ), skipped ) );
 	}
 	return notes;
+}
+
+const IMAGE_WIDGET = 'weeline-image';
+const typeOf = ( c ) => c?.model?.get?.( 'widgetType' ) || '';
+
+/** Whether Image Parallax has something to move: the element is a Container, an image, or shows one. */
+function hasPicture( c ) {
+	const el = canvasEl( c );
+	return isContainer( c ) || [ 'image', 'e-image' ].includes( typeOf( c ) ) || 'IMG' === el?.tagName || !! el?.querySelector?.( 'img' );
+}
+
+/** Image Parallax on a Container that shows no background image: nothing would move. */
+function parallaxNotes( c ) {
+	const el = canvasEl( c );
+	if ( ! isContainer( c ) || ! el ) return [];
+	const painted = [ el, el.querySelector( ':scope > .weeline-parallax-bg > *' ) ].some( ( n ) => n && 'none' !== n.ownerDocument.defaultView.getComputedStyle( n ).backgroundImage );
+	return painted ? [] : [ __( 'This Container has no background image yet. Add one in its Style tab.', 'weeline' ) ];
 }
 
 const keyOf = ( kind, c ) => ( 'function' === typeof kind.key ? kind.key( c ) : kind.key );

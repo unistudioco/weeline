@@ -172,6 +172,12 @@ registerType( 'animated-text', { ...lazyType( '[data-weeline-animated-text]', ()
 // `hold`: the first-paint hold waits for its chunk, which poses the element where the scroll is (Q-068).
 registerType( 'scroll-effects', { ...lazyType( '[data-weeline-scroll]', () => import( './scroll-effects.js' ) ), order: 55, hold: true } );
 
+// The Image widget's Reveal: its frame is held (Site\SiteMotion) until the chunk has posed it.
+registerType( 'image', { ...lazyType( '[data-weeline-image]', () => import( './image.js' ) ), order: 47, hold: true } );
+// Image Parallax: writes the CSS properties `scale` and `translate`, never a
+// transform, so it adds to the layers above it (engine/parallax.js).
+registerType( 'parallax', { ...lazyType( '[data-weeline-parallax]', () => import( './parallax.js' ) ), order: 56 } );
+
 /** Run one type, so one broken type never stops the others. */
 function run( type, fn, root ) {
     try {

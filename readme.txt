@@ -47,6 +47,7 @@ Select any widget or Container, open the Motion panel (Alt+M, or Option+M on a M
 
 * **Scroll Effects**: move up or down, move sideways, fade, blur, rotate and scale an element as the page scrolls. Combine them freely. Each has its own direction, a speed from 0 to 10 and a range on the screen where it runs (by default the whole way through).
 * **Sticky**: pin an element while its section scrolls, with a top offset (a different one when scrolling up, if you like) and a clear end: the bottom of its parent or an element you choose.
+* **Image Parallax**: a picture, or a Container's background image, drifts inside its frame. Its edges never show and the layout never moves.
 * **Scroll Speed**: the element leans with the scroll, more as the visitor scrolls faster, and settles when the page stops.
 
 = Smooth scrolling for the whole site =
@@ -54,6 +55,13 @@ Select any widget or Container, open the Motion panel (Alt+M, or Option+M on a M
 * **Smooth scrolling** makes the page glide under the wheel or trackpad, with a smoothness setting from 1 to 10.
 * **Smooth anchor links** glide to a section of the same page and stop below your sticky header.
 * Both are off until you turn them on in Weeline's settings.
+
+= Pictures that move: the Motion Image widget =
+
+* **Parallax** inside the frame, slower or faster than the page, or sideways.
+* **Reveal** from any side, from the center, as a circle or fading up, with a zoom out.
+* **Hover**: a zoom, or a second image that fades, slides, zooms, wipes or sharpens in.
+* Aspect ratio, focal point, link and caption.
 
 = Headlines that move: the Animated Text widget =
 
@@ -92,7 +100,7 @@ Select any widget or Container, open the Motion panel (Alt+M, or Option+M on a M
 
 = What it is not =
 
-Weeline is not a page builder and not a widget pack. It adds motion to the pages you already build with Elementor, plus one widget, Animated Text, and an online library of ready motions and sections. It does not restyle your site, and it sends nothing anywhere unless you open that library (see External services). Weeline is an independent plugin by UniStudio. It is not made by, affiliated with or endorsed by Elementor.
+Weeline is not a page builder and not a widget pack. It adds motion to the pages you already build with Elementor, plus two widgets, Animated Text and Motion Image, and an online library of ready motions and sections. It does not restyle your site, and it sends nothing anywhere unless you open that library (see External services). Weeline is an independent plugin by UniStudio. It is not made by, affiliated with or endorsed by Elementor.
 
 = Source code =
 
@@ -149,7 +157,7 @@ Your pages keep working: elements show in place, without motion. The motion you 
 
 = Is Weeline translation ready? =
 
-Yes. Every text in the editor, the settings screen and the Animated Text widget can be translated. The names of the Motion Library's items come from the library as they are.
+Yes. Every text in the editor, the settings screen and the widgets can be translated. The names of the Motion Library's items come from the library as they are.
 
 = Is there a Pro version? =
 

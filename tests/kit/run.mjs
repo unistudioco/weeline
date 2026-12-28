@@ -1221,7 +1221,7 @@ test( 'Engine registry: a registered type runs, a broken one does not stop the o
         console.error = original;
         return { types: window.weeline.engine.types(), ran: window.ran, errors, hold: document.documentElement.classList.contains( 'weeline-motion-hold' ) };
     } );
-    ok( r.types.join() === 'timelines,sticky,probe-broken,entrances,draw,animated-text,interactions,scroll-effects,loops,mouse,probe,velocity', 'run order: ' + r.types.join() );
+    ok( r.types.join() === 'timelines,sticky,probe-broken,entrances,draw,animated-text,image,interactions,scroll-effects,parallax,loops,mouse,probe,velocity', 'run order: ' + r.types.join() );
     ok( r.ran[ 0 ] === true, 'the probe type ran on the document' );
     ok( 1 === r.errors.length && /probe-broken/.test( r.errors[ 0 ] ), 'the broken type is reported: ' + r.errors.join( ' | ' ) );
     ok( ! r.hold, 'the first-paint hold is lifted' );

@@ -54,5 +54,6 @@ final class Registrar {
 	 */
 	public static function add_widgets( $widgets ): void {
 		$widgets->register( new AnimatedText() );
+		$widgets->register( new Image() );
 	}
 }

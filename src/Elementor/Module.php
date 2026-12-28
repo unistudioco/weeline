@@ -11,6 +11,7 @@ namespace Weeline\Elementor;
 
 use Elementor\Controls_Manager;
 use Weeline\Elementor\Widgets\Registrar;
+use Weeline\Site\SiteMotion;
 use Weeline\Support\Assets;
 use Weeline\Support\ElementorContext;
 use Weeline\Support\Json;
@@ -322,6 +323,13 @@ final class Module {
 		$attrs  = self::motion_attributes( $element, $settings, 'container' === $element->get_name() );
 		$motion = false;
 
+		// Image Parallax's zoom, for the first paint (SiteMotion::parallax_hold_css()).
+		$zoom = SiteMotion::parallax_zoom( $attrs['data-weeline-parallax'] ?? '' );
+
+		if ( '' !== $zoom ) {
+			$element->add_render_attribute( '_wrapper', 'style', '--weeline-px-zoom:' . $zoom . ';' );
+		}
+
 		foreach ( $attrs as $name => $value ) {
 			$element->add_render_attribute( '_wrapper', $name, $value );
 
@@ -357,10 +365,10 @@ final class Module {
 
 		$scroll = self::$scroll->apply( $element, $settings, $resolved, $media, $container );
 
-		// Scroll Effects follow Live Preview in the editor canvas (D-45); Sticky
-		// and Velocity Skew do not.
+		// Scroll Effects and Image Parallax follow Live Preview in the editor
+		// canvas (D-45); Sticky and Velocity Skew do not.
 		if ( ! $preview ) {
-			unset( $scroll['data-weeline-scroll'] );
+			unset( $scroll['data-weeline-scroll'], $scroll['data-weeline-parallax'] );
 		}
 
 		$attrs = array_merge(
@@ -423,7 +431,7 @@ final class Module {
 	 *
 	 * @param array<string, mixed> $settings Element display settings.
 	 */
-	private static function previews( array $settings ): bool {
+	public static function previews( array $settings ): bool {
 		return 'yes' === ( $settings['weeline_editor_preview'] ?? 'yes' ) || ! ElementorContext::is_editor_canvas();
 	}
 
@@ -561,7 +569,7 @@ final class Module {
 
 		$data = get_post_meta( get_queried_object_id(), '_elementor_data', true );
 
-		if ( ! is_string( $data ) || 1 !== preg_match( '/"widgetType"\\s*:\\s*"weeline-animated-text"/', $data ) ) {
+		if ( ! is_string( $data ) || 1 !== preg_match( '/"widgetType"\\s*:\\s*"weeline-(?:animated-text|image)"/', $data ) ) {
 			return;
 		}
 
@@ -570,8 +578,8 @@ final class Module {
 	}
 
 	/**
-	 * Print the frontend stylesheet right before an Animated Text widget when
-	 * it is not on the page yet.
+	 * Print the frontend stylesheet right before a Weeline widget (Animated
+	 * Text, Image) when it is not on the page yet.
 	 *
 	 * The fallback for what enqueue_widget_style() cannot see: the widget in a
 	 * template, a popup or a header and footer, or a page whose first render

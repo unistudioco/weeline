@@ -913,7 +913,7 @@ test( 'Layering: Elementor’s Publish menu opens above the panel; docked, the c
 test( 'Probe: its effect kind is in the Add list, adds, edits with its own row type, and its preset is listed', async () => {
 	await openPanel( PLAIN );
 	await panel( 'd.go( "add" );' );
-	eq( await addGroup( 'Scroll' ), [ 'Sticky', 'Scroll Speed', 'Scroll Effects', 'Probe Wiggle' ], 'the Scroll group' );
+	eq( await addGroup( 'Scroll' ), [ 'Sticky', 'Image Parallax', 'Scroll Speed', 'Scroll Effects', 'Probe Wiggle' ], 'the Scroll group' );
 	ok( await page.locator( '.weeline-panel__pick', { hasText: 'Probe Wiggle' } ).locator( 'circle' ).count() === 1, 'its own icon (registerIcon)' );
 	await page.locator( '.weeline-panel__pick', { hasText: 'Probe Wiggle' } ).click();
 	await until( ( i ) => 'yes' === elementor.getContainer( i ).settings.get( 'weeline_probe_on' ), 'the probe on', PLAIN );
@@ -1118,7 +1118,7 @@ test( 'Add list: Scroll Effects (Scroll) and SVG Draw (Appear & leave, after Tex
 	eq( await page.locator( '.weeline-panel__body .weeline-panel__section-title' ).allTextContents().then( ( l ) => l.map( ( x ) => x.trim() ) ), [ 'Effects' ], 'one section: Effects' );
 	await panel( 'd.go( "add" );' );
 	eq( await addGroup( 'Appear & leave' ), [ 'Fade in', 'Rise in', 'Text Effects', 'SVG Draw' ], 'SVG Draw: Appear & leave, after Text Effects' );
-	eq( await addGroup( 'Scroll' ), [ 'Sticky', 'Scroll Speed', 'Scroll Effects', 'Probe Wiggle' ], 'Scroll Effects: Scroll, beside Sticky and Scroll Speed' );
+	eq( await addGroup( 'Scroll' ), [ 'Sticky', 'Image Parallax', 'Scroll Speed', 'Scroll Effects', 'Probe Wiggle' ], 'Scroll Effects: Scroll, beside Sticky and Scroll Speed' );
 	ok( ! ( await addGroup( 'Loop' ) ).some( ( n ) => /Scroll|Draw/.test( n ) ), 'and in no other group' );
 
 	// Adding is like the other kinds: the master key on, the effect editor.
@@ -2020,6 +2020,10 @@ const PARITY = [
 		// Dim In (D-122): data-weeline-dim, alone, with a Scroll Effect, and with the device gate.
 		PW( 51, { weeline_type: 'split', weeline_effect: 'dim-in', weeline_split_by: 'words', weeline_stagger: 'yes', weeline_stagger_duration: '0.04' } ),
 		PW( 52, { weeline_type: 'reveal', weeline_effect: 'dim-in', weeline_scroll_fx: 'yes', weeline_sfx_y: 'yes', weeline_mobile_off: 'yes' } ),
+		// Image Parallax: defaults, out of range with the device gate, Live Preview off, on a Container (below).
+		PW( 53, { weeline_parallax: 'yes' } ),
+		PW( 54, { weeline_parallax: 'yes', weeline_parallax_strength: '99', weeline_parallax_dir: 'left', weeline_mobile_off: 'yes' } ),
+		PW( 55, { weeline_parallax: 'yes', weeline_parallax_strength: '', weeline_parallax_dir: 'bogus', weeline_editor_preview: '' } ),
 	] ),
 	PC( 4, { weeline_type: 'reveal', weeline_effect: 'clip-bottom', weeline_stagger: 'yes', weeline_stagger_duration: 0.2, weeline_delay: '0', weeline_ease: 'unknown-ease' } ),
 	PC( 13, { weeline_type: 'timeline', weeline_timeline_trigger: 'visible', weeline_timeline_replay: 'first', weeline_timeline_repeat: 2, weeline_timeline_hold: 1, weeline_timeline_fade: '0.5', weeline_timeline_gap: 0.4, weeline_timeline_delay: 0.2, weeline_timeline_reduced: 'fade' }, [
@@ -2027,6 +2031,7 @@ const PARITY = [
 	] ),
 	PC( 15, { weeline_type: 'timeline', weeline_timeline_repeat: '-1', weeline_timeline_yoyo: 'yes', weeline_timeline_fade: 2, weeline_timeline_hold: 40, weeline_timeline_reduced: 'play', weeline_timeline_replay: 'first' } ),
 	PC( 19, { weeline_type: 'timeline' } ),
+	PC( 56, { weeline_parallax: 'yes', weeline_parallax_strength: 7.5, weeline_parallax_dir: 'fast' } ),
 	PC( 39, { weeline_loop_on: 'yes', weeline_loop: 'drift', weeline_loop_wave: 'yes', weeline_loop_wave_delay: 0.3, weeline_loop_count: 150 } ),
 ];
 const parityIds = () => {
@@ -2057,8 +2062,8 @@ const sorted = ( o ) => o && Object.fromEntries( Object.entries( o ).sort( ( a, 
 
 let parityId = 0;
 
-/** Cases with Live Preview off: the page plays them, the canvas only the Scroll tab's Sticky and Scroll Speed. */
-const PREVIEW_OFF = () => [ P( 37 ), P( 44 ), P( 48 ) ];
+/** Cases with Live Preview off: the page plays them, the canvas only the Scroll tab's Sticky and Scroll Speed (Image Parallax stops too). */
+const PREVIEW_OFF = () => [ P( 37 ), P( 44 ), P( 48 ), P( 55 ) ];
 
 test( 'Parity: for every case, the attributes PHP renders on the page are the ones the canvas writes in the editor', async () => {
 	const ids = parityIds();

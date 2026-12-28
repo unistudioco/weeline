@@ -59,6 +59,128 @@
 		opacity: 1;
 	}
 
+	/* ── Image widget (engine/parallax.js, engine/image.js) ──────────────
+	   The figure holds the frame and the caption; the frame clips the picture
+	   and is what Reveal uncovers; the media inside it is what Parallax moves;
+	   the images are what hover moves. */
+	.weeline-image {
+		--weeline-image-duration: 0.6s;
+		--weeline-image-ease: cubic-bezier(0.22, 1, 0.36, 1);
+		--weeline-image-zoom: 1.1;
+		display: block;
+		max-width: 100%;
+		margin: 0;
+	}
+
+	/* A one-cell grid: a height that comes from aspect-ratio is not a definite
+	   one for an ordinary child's `height: 100%`, but a stretched grid item's is. */
+	.weeline-image__frame {
+		position: relative;
+		display: grid;
+		overflow: hidden;
+		isolation: isolate;
+	}
+
+	.weeline-image__frame > *, .weeline-image__link > .weeline-image__media {
+		grid-area: 1 / 1;
+		min-width: 0;
+		min-height: 0;
+	}
+
+	.weeline-image__link {
+		display: grid;
+		color: inherit;
+	}
+
+	.weeline-image__media {
+		position: relative;
+		display: block;
+		height: 100%;
+	}
+
+	.weeline-image__img {
+		display: block;
+		width: 100%;
+		height: auto;
+		object-fit: cover;
+	}
+
+	/* The second image lies over the first. */
+	.weeline-image__img--second {
+		position: absolute;
+		inset: 0;
+		height: 100% !important;
+		opacity: 0;
+	}
+
+	.weeline-image--swap-slide .weeline-image__img--second {
+		opacity: 1;
+		translate: 0 100%;
+	}
+
+	.weeline-image--swap-zoom .weeline-image__img--second {
+		scale: 1.2;
+	}
+
+	.weeline-image--swap-clip .weeline-image__img--second {
+		opacity: 1;
+		clip-path: inset(0% 100% 0% 0%);
+	}
+
+	.weeline-image--swap-blur .weeline-image__img--second {
+		filter: blur(12px);
+	}
+
+	.weeline-image--zoom-out .weeline-image__img:not(.weeline-image__img--second) {
+		scale: var(--weeline-image-zoom);
+	}
+
+	.weeline-image--zoom-in:is(:hover, :focus-within) .weeline-image__img {
+		scale: var(--weeline-image-zoom);
+	}
+
+	.weeline-image--zoom-out:is(:hover, :focus-within) .weeline-image__img {
+		scale: 1;
+	}
+
+	.weeline-image--swap:is(:hover, :focus-within) .weeline-image__img--second {
+		opacity: 1;
+		translate: 0 0;
+		clip-path: inset(0% 0% 0% 0%);
+		filter: blur(0);
+	}
+
+	.weeline-image--swap-zoom:not(.weeline-image--zoom-in):is(:hover, :focus-within) .weeline-image__img--second {
+		scale: 1;
+	}
+
+	.weeline-image__caption {
+		display: block;
+		margin-top: 0.75em;
+	}
+
+	.weeline-image__caption--over {
+		position: absolute;
+		inset-inline: 0;
+		bottom: 0;
+		z-index: 2;
+		margin-top: 0;
+		padding: 1em;
+	}
+
+	/* Drawn at Parallax's zoom from the first paint. */
+	@media (prefers-reduced-motion: no-preference) {
+		.weeline-image[data-weeline-parallax] .weeline-image__media {
+			scale: var(--weeline-px-zoom, 1);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.weeline-image__img {
+			transition-duration: 0.01s !important;
+		}
+	}
+
 	/* ── Animated Text widget (engine/animated-text.js) ──────────────────
 	   Every effect's resting state is also its finished one — first line typed,
 	   first word showing, shape drawn — so these rules alone give a correct,

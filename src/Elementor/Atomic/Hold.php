@@ -76,7 +76,7 @@ final class Hold {
 			$css .= '@media (prefers-reduced-motion:reduce){' . $scoped . '{visibility:hidden}}';
 		}
 
-		return $css . self::draw( $scoped, $attrs ) . self::hidden( $scoped, $attrs );
+		return $css . self::draw( $scoped, $attrs ) . self::hidden( $scoped, $attrs ) . self::parallax( $scoped, $attrs );
 	}
 
 	/**
@@ -98,6 +98,19 @@ final class Hold {
 		$rule = $scoped . '{opacity:0}';
 
 		return '@layer weeline{' . ( in_array( 'weeline-reveal-touch', $classes, true ) ? $rule : '@media (hover:hover){' . $rule . '}' ) . '}';
+	}
+
+	/**
+	 * Image Parallax's zoom from the first paint (SiteMotion::parallax_hold_css()):
+	 * the element is the picture itself, or a link around it.
+	 *
+	 * @param string                $scoped The element's scoped selector.
+	 * @param array<string, string> $attrs  Its attributes.
+	 */
+	private static function parallax( string $scoped, array $attrs ): string {
+		$zoom = SiteMotion::parallax_zoom( $attrs['data-weeline-parallax'] ?? '' );
+
+		return '' === $zoom ? '' : '@media (prefers-reduced-motion:no-preference){' . str_replace( ' [', ' img[', $scoped ) . ',' . $scoped . ' img{' . SiteMotion::parallax_pose( $zoom ) . '}}';
 	}
 
 	/**

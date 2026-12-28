@@ -269,7 +269,7 @@ function inUseFor( v, s, container ) {
 	const used = {
 		entrance: !! ( s.weeline_type || loopType( v, s ) || 'yes' === s.weeline_draw ),
 		interaction: !! ( s.weeline_interaction || 'yes' === s.weeline_mouse_track || 'yes' === s.weeline_mouse_tilt || 'yes' === s.weeline_mouse_magnet ),
-		scroll: 'yes' === s.weeline_sticky || 'yes' === s.weeline_velocity_skew || scrollFxProps( v, s ).length > 0,
+		scroll: 'yes' === s.weeline_sticky || 'yes' === s.weeline_parallax || 'yes' === s.weeline_velocity_skew || scrollFxProps( v, s ).length > 0,
 	};
 	users.forEach( ( fn ) => {
 		try {
